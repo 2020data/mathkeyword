@@ -1,6 +1,4 @@
-[
-    # 一、浮點數算術、誤差分析與數值穩定性（NUM-01 ～ NUM-20）
-    {
+[{
         "id": "NUM-01",
         "category": "浮點數算術、誤差分析與數值穩定性",
         "zh": "IEEE 754 浮點數標準與正規化表示",
@@ -1003,5 +1001,5 @@
         "formula": r"x(t) = \tanh\left(\frac{\pi}{2}\sinh t\right), \qquad \frac{dx}{dt} = \frac{\frac{\pi}{2}\cosh t}{\cosh^2\left(\frac{\pi}{2}\sinh t\right)}",
         "links_and_code": "高精度物理奇異積分與任意精度積分庫；Python: mpmath.quad(method='tanh-sinh'), scipy.integrate.tanhsinh。",
         "tags": ["雙指數變換", "Tanh-Sinh", "奇異積分"]
-    },
+    }
 ]
