@@ -1,5 +1,816 @@
 [
   {
+  "id": "CALC-01",
+  "domain": "CALC",
+  "zh": "極限",
+  "en": "Limit",
+  "level": "直觀與幾何意義",
+  "bridges": [
+    "limit-convergence"
+  ],
+  "prerequisites": [
+    "實數系與鄰域概念"
+  ],
+  "applications": [
+    "CALC-06 導數",
+    "CALC-17 微積分基本定理",
+    "REAL-15 拓撲收斂"
+  ],
+  "intuition": "描述函數 $f(x)$ 在自變數 $x$ 無限趨近於某一點 $a$（或無窮大）時，函數值趨近的穩定目標值，不要求函數在 $x = a$ 處本身有定義。它是整個微積分的邏輯基石。",
+  "definition": "若對任意給定的 $\\varepsilon > 0$，皆存在 $\\delta > 0$，使得當 $0 < |x - a| < \\delta$ 時恆有 $|f(x) - L| < \\varepsilon$，則稱 $f(x)$ 當 $x$ 趨近 $a$ 時的極限為 $L$。",
+  "formula": "\\lim_{x \\to a} f(x) = L",
+  "numerical": "在浮點數運算中，直接取極小步長 $h$（如 $10^{-16}$）計算商差極限會引發災難性抵消（Catastrophic Cancellation），必須透過符號化簡或最佳步長中心差分平衡截斷誤差與捨入誤差。",
+  "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.limit(sp.sin(x)/x, x, 0))  # 1",
+  "matlab": "syms x\nlimit(sin(x)/x, x, 0)",
+  "latex": "\\lim_{x \\to a} f(x) = L",
+  "relatedIds": [
+    "CALC-03",
+    "CALC-06",
+    "CALC-14",
+    "REAL-73"
+  ]
+},
+  {
+    "id": "CALC-02",
+    "domain": "CALC",
+    "zh": "無窮小量",
+    "en": "Infinitesimal",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限"
+    ],
+    "applications": [
+      "CALC-14 泰勒級數與麥克勞林級數",
+      "CALC-52 佩亞諾餘項與局部逼近",
+      "數值截斷誤差階數分析"
+    ],
+    "intuition": "指在某一極限過程中，以 $0$ 為極限的變數（即比任何正實數都小、卻又不等於零的無限小變化量），常用於比較函數趨近零的速度階數（高階無窮小、同階無窮小）。",
+    "definition": "若 $\\lim_{x \\to a} \\alpha(x) = 0$ 且 $\\lim_{x \\to a} \\beta(x) = 0$，當 $\\lim_{x \\to a} \\frac{\\alpha(x)}{\\beta(x)} = 0$ 時，稱 $\\alpha(x)$ 為 $\\beta(x)$ 的高階無窮小，記作 $\\alpha(x) = o(\\beta(x))$。",
+    "formula": "\\lim_{x \\to a} \\frac{\\alpha(x)}{\\beta(x)} = 0 \\implies \\alpha(x) = o(\\beta(x))",
+    "numerical": "直接銜接數值分析中的截斷誤差階數分析（Big-$O$ 與 little-$o$ 符號），用來刻畫演算法隨步長 $h \\to 0$ 的收斂速率。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.series(sp.sin(x) - x, x, 0, 6))  # -x**3/6 + x**5/120 + O(x**6)",
+    "matlab": "syms x\ntaylor(sin(x) - x, x, \"Order\", 6)",
+    "latex": "\\lim_{x \\to a} \\frac{\\alpha(x)}{\\beta(x)} = 0 \\implies \\alpha(x) = o(\\beta(x))",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-07",
+      "CALC-14",
+      "CALC-52"
+    ]
+  },
+  {
+    "id": "CALC-03",
+    "domain": "CALC",
+    "zh": "連續性",
+    "en": "Continuity",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限"
+    ],
+    "applications": [
+      "CALC-04 中間值定理",
+      "CALC-29 極值定理",
+      "REAL-15 緊緻性與海涅-博雷爾定理"
+    ],
+    "intuition": "直觀上表示函數圖形在某區間內「沒有斷點、跳躍或空洞」，可以一筆畫完成。數學上要求函數在該點有定義、極限存在，且極限值等於該點函數值。",
+    "definition": "函數 $f$ 在點 $a$ 處連續，若且唯若 $f(a)$ 有定義、$\\lim_{x \\to a} f(x)$ 存在，且 $\\lim_{x \\to a} f(x) = f(a)$。",
+    "formula": "\\lim_{x \\to a} f(x) = f(a)",
+    "numerical": "高等微積分進一步區分為逐點連續、一致連續（Uniform Continuity）與 Lipschitz 連續；數值求解時若函數在間斷點附近跳躍，會導致差分與求根演算法失效。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nf = (x**2 - 1) / (x - 1)\nprint(sp.limit(f, x, 1, \"+\") == sp.limit(f, x, 1, \"-\"))  # True (可去間斷點)",
+    "matlab": "syms x\nisequal(limit((x^2 - 1)/(x - 1), x, 1, \"right\"), limit((x^2 - 1)/(x - 1), x, 1, \"left\"))",
+    "latex": "\\lim_{x \\to a} f(x) = f(a)",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-04",
+      "CALC-28",
+      "REAL-15"
+    ]
+  },
+  {
+    "id": "CALC-04",
+    "domain": "CALC",
+    "zh": "中間值定理",
+    "en": "Intermediate Value Theorem (IVT)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-03 連續性",
+      "實數完備性"
+    ],
+    "applications": [
+      "二分法數值求根",
+      "實係數奇次多項式必有實根證明"
+    ],
+    "intuition": "若連續函數 $f(x)$ 在閉區間 $[a, b]$ 兩端點的值異號（或取不同值），則在 $(a, b)$ 之間至少存在一點 $c$，使得 $f(c)$ 取得兩端點之間的任意指定值。",
+    "definition": "若 $f \\in C[a, b]$ 且 $f(a) \\cdot f(b) < 0$，則至少存在一點 $c \\in (a, b)$ 使得 $f(c) = 0$（勘根定理）。",
+    "formula": "f \\in C[a, b] \\land f(a) \\cdot f(b) < 0 \\implies \\exists\\, c \\in (a, b),\\; f(c) = 0",
+    "numerical": "是數值分析中「二分法（Bisection Method）」保證能以線性收斂速率鎖定方程式實根的理論依據，每迭代一次誤差區間折半。",
+    "python": "from scipy.optimize import bisect\nroot = bisect(lambda x: x**3 - x - 2, 1.0, 2.0, xtol=1e-12)\nprint(root)",
+    "matlab": "root = fzero(@(x) x^3 - x - 2, [1, 2]);",
+    "latex": "\\exists\\, c \\in (a, b) \\text{ s.t. } f(c) = 0",
+    "relatedIds": [
+      "CALC-03",
+      "CALC-40",
+      "NUM-35",
+      "REAL-15"
+    ]
+  },
+  {
+    "id": "CALC-05",
+    "domain": "CALC",
+    "zh": "夾擠定理",
+    "en": "Squeeze Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限"
+    ],
+    "applications": [
+      "三角函數關鍵極限證明",
+      "振盪衰減函數極限估計"
+    ],
+    "intuition": "當某個複雜函數在某點附近總是夾在兩個極限相同的函數之間時，該複雜函數在該點的極限也必然等於這個共同的極限值。",
+    "definition": "若在點 $a$ 的去心鄰域內恆有 $g(x) \\le f(x) \\le h(x)$，且 $\\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = L$，則 $\\lim_{x \\to a} f(x) = L$。",
+    "formula": "g(x) \\le f(x) \\le h(x) \\land \\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = L \\implies \\lim_{x \\to a} f(x) = L",
+    "numerical": "常用於推導三角函數關鍵極限 $\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1$，以及證明高頻振盪函數 $x^2 \\sin(1/x)$ 在原點的極限為零。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.limit(x**2 * sp.sin(1/x), x, 0))  # 0",
+    "matlab": "syms x\nlimit(x^2 * sin(1/x), x, 0)",
+    "latex": "g(x) \\le f(x) \\le h(x) \\land \\lim_{x \\to a} g(x) = \\lim_{x \\to a} h(x) = L \\implies \\lim_{x \\to a} f(x) = L",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-03",
+      "CALC-10"
+    ]
+  },
+  {
+    "id": "CALC-06",
+    "domain": "CALC",
+    "zh": "導數",
+    "en": "Derivative",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-01 極限"
+    ],
+    "applications": [
+      "CALC-07 微分",
+      "CALC-08 連鎖律",
+      "CALC-12 臨界點與極值",
+      "有限差分數值微分"
+    ],
+    "intuition": "函數在某一點的瞬時變化率；幾何上代表函數曲線在該點切線的斜率，物理上代表位移對時間的瞬時速度。",
+    "definition": "若極限 $\\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$ 存在，則稱函數 $f$ 在 $x$ 處可微，該極限值定義為導數 $f'(x)$。",
+    "formula": "f'(x) = \\frac{dy}{dx} = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}",
+    "numerical": "數值分析中使用有限差分（前向、後向與二階精度中心差分）近似導數；符號微分在 Python 使用 `sympy.diff(f, x)`，MATLAB 使用 `diff(f, x)`。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.diff(sp.exp(-x**2) * sp.sin(x), x))",
+    "matlab": "syms x\ndiff(exp(-x^2) * sin(x), x)",
+    "latex": "f'(x) = \\frac{\\mathrm{d}y}{\\mathrm{d}x} = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-07",
+      "CALC-08",
+      "CALC-11"
+    ]
+  },
+  {
+    "id": "CALC-07",
+    "domain": "CALC",
+    "zh": "微分",
+    "en": "Differential",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-06 導數"
+    ],
+    "applications": [
+      "誤差傳遞估計",
+      "CALC-39 線性近似與切線逼近",
+      "GEO-138 微分形式"
+    ],
+    "intuition": "用切線（線性函數）來局部逼近原曲線在微小增量 $\\Delta x$ 下的變化量。當 $\\Delta x$ 極小時，函數的真實增量 $\\Delta y$ 可用微分 $dy$ 近似。",
+    "definition": "若 $y = f(x)$ 可微，令自變數微分 $dx = \\Delta x$，則因變數的主線性增量定義為微分 $dy = f'(x)\\,dx$，滿足 $\\Delta y = dy + o(\\Delta x)$。",
+    "formula": "dy = f'(x)\\,dx",
+    "numerical": "延伸至幾何學中的切空間（Tangent Space）與微分形式（Differential Forms），並在工程量測中以全微分估算多參數誤差傳遞放大。",
+    "python": "import sympy as sp\nx, dx = sp.symbols(\"x dx\")\nf = x**3 + 2*x\ndy = sp.diff(f, x) * dx\nprint(dy)",
+    "matlab": "syms x dx\nf = x^3 + 2*x;\ndy = diff(f, x) * dx;",
+    "latex": "\\mathrm{d}y = f'(x)\\,\\mathrm{d}x",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-08",
+      "CALC-39",
+      "GEO-138"
+    ]
+  },
+  {
+    "id": "CALC-08",
+    "domain": "CALC",
+    "zh": "連鎖律",
+    "en": "Chain Rule",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-06 導數"
+    ],
+    "applications": [
+      "CALC-09 隱函數微分",
+      "CALC-142 多變數連鎖律",
+      "深度學習反向傳播演算法"
+    ],
+    "intuition": "計算「複合函數」導數的核心法則，原理是將整體變化率拆解為外層函數變化率與內層函數變化率的乘積。",
+    "definition": "若 $g$ 在 $x$ 處可微且 $f$ 在 $g(x)$ 處可微，則複合函數 $h(x) = f(g(x))$ 在 $x$ 處可微，其導數為 $h'(x) = f'(g(x)) \\cdot g'(x)$。",
+    "formula": "\\frac{d}{dx} f(g(x)) = f'(g(x)) \\cdot g'(x)",
+    "numerical": "在多變數微積分中推廣為雅可比矩陣（Jacobian）相乘，也是現代深度學習「反向傳播演算法（Backpropagation）」與自動微分的數學核心。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nf, g = sp.Function(\"f\"), sp.Function(\"g\")\nprint(sp.diff(f(g(x)), x))",
+    "matlab": "syms x\nsyms f(u) g(x)\ndiff(f(g(x)), x)",
+    "latex": "\\frac{\\mathrm{d}}{\\mathrm{d}x} f(g(x)) = f'(g(x)) \\cdot g'(x)",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-09",
+      "CALC-18",
+      "CALC-142",
+      "CALC-143"
+    ]
+  },
+  {
+    "id": "CALC-09",
+    "domain": "CALC",
+    "zh": "隱函數微分",
+    "en": "Implicit Differentiation",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-08 連鎖律",
+      "CALC-22 偏導數"
+    ],
+    "applications": [
+      "CALC-144 隱函數定理",
+      "隱式曲線切線斜率求解"
+    ],
+    "intuition": "當變數 $y$ 無法輕易改寫成 $y = f(x)$ 的顯式形式（如圓方程式 $x^2 + y^2 = 1$）時，直接將 $y$ 視為 $x$ 的函數，對方程式兩側同時對 $x$ 微分並套用連鎖律求解 $\\frac{dy}{dx}$。",
+    "definition": "對光滑隱式關係 $F(x, y) = 0$ 兩側對 $x$ 求全導數，當 $\\frac{\\partial F}{\\partial y} \\ne 0$ 時可唯一解得 $\\frac{dy}{dx} = -\\frac{F_x}{F_y}$。",
+    "formula": "\\frac{d}{dx} F(x, y) = \\frac{\\partial F}{\\partial x} + \\frac{\\partial F}{\\partial y}\\frac{dy}{dx} = 0 \\implies \\frac{dy}{dx} = -\\frac{F_x}{F_y}",
+    "numerical": "連結高等微積分中的「隱函數定理（Implicit Function Theorem）」，也是數值延拓法（Continuation Methods）追蹤非線性方程解曲線的基礎。",
+    "python": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nprint(sp.idiff(x**2 + y**2 - 1, y, x))  # -x/y",
+    "matlab": "syms x y\nF = x^2 + y^2 - 1;\ndydx = -diff(F, x) / diff(F, y)",
+    "latex": "\\frac{\\mathrm{d}y}{\\mathrm{d}x} = -\\frac{\\partial F / \\partial x}{\\partial F / \\partial y} = -\\frac{F_x}{F_y}",
+    "relatedIds": [
+      "CALC-08",
+      "CALC-22",
+      "CALC-144",
+      "REAL-81"
+    ]
+  },
+  {
+    "id": "CALC-10",
+    "domain": "CALC",
+    "zh": "羅必達法則",
+    "en": "L'Hôpital's Rule",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限",
+      "CALC-06 導數",
+      "CALC-42 柯西均值定理"
+    ],
+    "applications": [
+      "CALC-48 不定型極限分類",
+      "避免浮點數災難性抵消重寫"
+    ],
+    "intuition": "當兩個函數的商在某點出現 $\\frac{0}{0}$ 或 $\\frac{\\infty}{\\infty}$ 等不定型極限時，可透過分別對分子與分母求導數後再取極限來簡化計算。",
+    "definition": "若 $f, g$ 在點 $a$ 的去心鄰域內可微、$g'(x) \\ne 0$，且 $\\lim_{x \\to a} \\frac{f(x)}{g(x)}$ 為 $\\frac{0}{0}$ 或 $\\frac{\\infty}{\\infty}$ 型，當右側極限 $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)}$ 存在（或為 $\\pm\\infty$）時，兩極限相等。",
+    "formula": "\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}",
+    "numerical": "在數值分析中，直接計算 $\\frac{0}{0}$ 附近的值會引發災難性抵消（Catastrophic Cancellation），工程程式常改用羅必達極限值或泰勒展開重寫分段公式。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.limit((sp.exp(x) - 1 - x) / x**2, x, 0))  # 1/2",
+    "matlab": "syms x\nlimit((exp(x) - 1 - x) / x^2, x, 0)",
+    "latex": "\\lim_{x \\to a} \\frac{f(x)}{g(x)} = \\lim_{x \\to a} \\frac{f'(x)}{g'(x)}",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-05",
+      "CALC-11",
+      "CALC-14",
+      "CALC-48"
+    ]
+  },
+  {
+    "id": "CALC-11",
+    "domain": "CALC",
+    "zh": "均值定理",
+    "en": "Mean Value Theorem (MVT)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-03 連續性",
+      "CALC-06 導數",
+      "CALC-41 羅爾定理"
+    ],
+    "applications": [
+      "多項式插值誤差上界估計",
+      "函數單調性與不等式證明"
+    ],
+    "intuition": "若函數在閉區間連續、開區間可微，則區間內至少存在一點，其切線斜率等於連接區間兩端點的割線平均斜率。它是連接「局部導數性質」與「整體函數行為」的橋樑。",
+    "definition": "若 $f$ 在閉區間 $[a, b]$ 上連續且在開區間 $(a, b)$ 內可微，則至少存在一點 $c \\in (a, b)$ 使得 $f'(c) = \\frac{f(b) - f(a)}{b - a}$。",
+    "formula": "f'(c) = \\frac{f(b) - f(a)}{b - a},\\quad c \\in (a, b)",
+    "numerical": "數值分析中用來推導拉格朗日插值多項式誤差、數值積分餘項與函數 Lipschitz 常數上界的核心理論工具。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nf = x**3 - x\nslope = (f.subs(x, 2) - f.subs(x, 0)) / (2 - 0)\nprint(sp.solve(sp.Eq(sp.diff(f, x), slope), x))",
+    "matlab": "syms x\nf = x^3 - x;\nslope = (subs(f, x, 2) - subs(f, x, 0)) / 2;\nsolve(diff(f, x) == slope, x)",
+    "latex": "f'(c) = \\frac{f(b) - f(a)}{b - a},\\quad c \\in (a, b)",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-10",
+      "CALC-41",
+      "CALC-42",
+      "CALC-51"
+    ]
+  },
+  {
+    "id": "CALC-12",
+    "domain": "CALC",
+    "zh": "臨界點與極值",
+    "en": "Critical Point & Extrema",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-06 導數"
+    ],
+    "applications": [
+      "CALC-43 單調性與一階導數檢定法",
+      "CALC-47 最佳化應用問題",
+      "無約束數值最佳化"
+    ],
+    "intuition": "函數導數為零或導數不存在的點稱為「臨界點」；函數在局部區域內達到的最大值或最小值稱為「局部極值（Local Extrema）」，所有局部極值必發生在臨界點或端點上。",
+    "definition": "若 $c$ 在函數 $f$ 的定義域內且滿足 $f'(c) = 0$ 或 $f'(c)$ 不存在，則稱 $c$ 為臨界點；費馬定理指出任何內部可微極值點必滿足 $f'(c) = 0$。",
+    "formula": "f'(c) = 0 \\;\\text{ 或 }\\; f'(c) \\text{ 不存在}",
+    "numerical": "直接對應最佳化理論（Optimization）的一階必要條件；Python 可用 `scipy.optimize.minimize()` 求解，MATLAB 使用 `fminbnd()` 或 `fminunc()`。",
+    "python": "from scipy.optimize import minimize_scalar\nres = minimize_scalar(lambda x: x**4 - 3*x**2 + 2, bounds=(0, 3), method=\"bounded\")\nprint(res.x, res.fun)",
+    "matlab": "[x_min, f_min] = fminbnd(@(x) x^4 - 3*x^2 + 2, 0, 3);",
+    "latex": "f'(c) = 0 \\quad \\text{or} \\quad f'(c) \\text{ does not exist}",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-13",
+      "CALC-43",
+      "CALC-44",
+      "CALC-45"
+    ]
+  },
+  {
+    "id": "CALC-13",
+    "domain": "CALC",
+    "zh": "反曲點與凹凸性",
+    "en": "Inflection Point & Concavity",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-06 導數",
+      "CALC-12 臨界點與極值"
+    ],
+    "applications": [
+      "CALC-44 二階導數檢定法",
+      "CALC-46 漸近線與函數描繪",
+      "凸最佳化理論"
+    ],
+    "intuition": "二階導數 $f''(x) > 0$ 表示曲線向上凹（Convex / Concave Up），$f''(x) < 0$ 表示向下凹（Concave Down）；曲線凹凸方向發生改變的點稱為「反曲點」。",
+    "definition": "若函數 $f$ 在點 $c$ 連續，且二階導數 $f''(x)$ 在 $c$ 兩側改變正負號（通常伴隨 $f''(c) = 0$ 或不存在），則稱 $(c, f(c))$ 為反曲點。",
+    "formula": "f''(c) = 0 \\;\\text{（或不存在）且 }\\; f''(x) \\text{ 在 } c \\text{ 兩側異號}",
+    "numerical": "凸性（Convexity，對應多變數黑塞矩陣半正定）是凸最佳化（Convex Optimization）保證局部極小即全域唯一最佳解的關鍵性質。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nf = x**3 - 3*x**2 + 2\nprint(sp.solve(sp.Eq(sp.diff(f, x, 2), 0), x))  # [1]",
+    "matlab": "syms x\nf = x^3 - 3*x^2 + 2;\nsolve(diff(f, x, 2) == 0, x)",
+    "latex": "f''(x) > 0 \\;(\\text{Concave Up}), \\qquad f''(c) = 0",
+    "relatedIds": [
+      "CALC-12",
+      "CALC-44",
+      "CALC-46",
+      "CALC-127"
+    ]
+  },
+  {
+    "id": "CALC-14",
+    "domain": "CALC",
+    "zh": "泰勒級數與麥克勞林級數",
+    "en": "Taylor Series & Maclaurin Series",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-06 導數",
+      "CALC-21 級數收斂與發散"
+    ],
+    "applications": [
+      "CALC-51 泰勒多項式與拉格朗日餘項",
+      "CALC-107 帕德逼近",
+      "有限差分與 Runge-Kutta 推導"
+    ],
+    "intuition": "利用函數在某一點 $a$ 的各階導數資訊，建構無窮次多項式來逼近原函數；當展開中心 $a = 0$ 時，特稱為麥克勞林級數。",
+    "definition": "若函數 $f$ 在點 $a$ 鄰域內無窮次可微且拉格朗日餘項 $R_n(x) \\to 0$，則 $f(x)$ 可展開為冪級數 $\\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n$。",
+    "formula": "f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n",
+    "numerical": "數值分析的靈魂工具（所有有限差分公式、牛頓求根法與 Runge-Kutta ODE 積分器皆由泰勒展開推導）；Python 使用 `f.series(x, a, n)`，MATLAB 使用 `taylor(f, x, a)`。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.cos(x).series(x, 0, 8))",
+    "matlab": "syms x\ntaylor(cos(x), x, 0, \"Order\", 8)",
+    "latex": "f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x - a)^n",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-02",
+      "CALC-21",
+      "CALC-51",
+      "CALC-106",
+      "CALC-107"
+    ]
+  },
+  {
+    "id": "CALC-15",
+    "domain": "CALC",
+    "zh": "不定積分（反導數）",
+    "en": "Indefinite Integral (Antiderivative)",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-06 導數"
+    ],
+    "applications": [
+      "CALC-17 微積分基本定理",
+      "CALC-121 可分離變數微分方程"
+    ],
+    "intuition": "微分的逆運算，尋找所有導數等於給定函數 $f(x)$ 的原函數族（因常數導數為零，故必須加上任意常數 $C$）。",
+    "definition": "若在區間 $I$ 上恆有 $F'(x) = f(x)$，則稱 $F(x)$ 為 $f(x)$ 的一個反導數，所有反導數之集合記為不定積分 $\\int f(x)\\,dx = F(x) + C$。",
+    "formula": "\\int f(x)\\,dx = F(x) + C \\iff F'(x) = f(x)",
+    "numerical": "並非所有初等函數都具備初等反導數（例如 $e^{-x^2}$ 或 $\\frac{\\sin x}{x}$），此類問題須仰賴特殊函數或數值求積；符號積分在 Python 用 `sympy.integrate(f, x)`，MATLAB 用 `int(f, x)`。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x * sp.exp(x), x))",
+    "matlab": "syms x\nint(x * exp(x), x)",
+    "latex": "\\int f(x)\\,\\mathrm{d}x = F(x) + C \\iff F'(x) = f(x)",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-16",
+      "CALC-17",
+      "CALC-18",
+      "CALC-19"
+    ]
+  },
+  {
+    "id": "CALC-16",
+    "domain": "CALC",
+    "zh": "定積分與黎曼和",
+    "en": "Definite Integral & Riemann Sum",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-01 極限",
+      "CALC-03 連續性"
+    ],
+    "applications": [
+      "CALC-17 微積分基本定理",
+      "CALC-24 多重積分與雅可比行列式",
+      "CALC-108 函數內積與正交函數系",
+      "高斯求積與辛普森數值積分"
+    ],
+    "intuition": "將區間分割成無數個寬度趨近於零的細長矩形，將所有矩形面積加總取極限，幾何上代表函數曲線與 $x$ 軸之間的有向面積（累積總量）。",
+    "definition": "當分割網格最大寬度 $\\|P\\| \\to 0$ 時，若黎曼和 $\\sum_{i=1}^n f(x_i^*)\\Delta x_i$ 的極限存在且與取點無關，則該極限稱為 $f$ 在 $[a, b]$ 上的黎曼定積分。",
+    "formula": "\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty} \\sum_{i=1}^n f(x_i^*)\\,\\Delta x",
+    "numerical": "數值分析中以梯形法、辛普森法（Simpson's Rule）或高斯求積法（Gaussian Quadrature）近似計算；Python 用 `scipy.integrate.quad()`，MATLAB 用 `integral()`。",
+    "python": "import scipy.integrate as spi\nimport numpy as np\nval, err = spi.quad(lambda x: np.exp(-x**2), 0, 1)\nprint(val, err)",
+    "matlab": "val = integral(@(x) exp(-x.^2), 0, 1);",
+    "latex": "\\int_a^b f(x)\\,\\mathrm{d}x = \\lim_{n \\to \\infty} \\sum_{i=1}^n f(x_i^*)\\,\\Delta x",
+    "relatedIds": [
+      "CALC-15",
+      "CALC-17",
+      "CALC-24",
+      "CALC-108",
+      "CALC-182",
+      "CALC-183"
+    ]
+  },
+  {
+    "id": "CALC-17",
+    "domain": "CALC",
+    "zh": "微積分基本定理",
+    "en": "Fundamental Theorem of Calculus (FTC)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-06 導數",
+      "CALC-15 不定積分",
+      "CALC-16 定積分與黎曼和"
+    ],
+    "applications": [
+      "CALC-25 格林、史托克與散度定理",
+      "CALC-186 線積分基本定理",
+      "CALC-197 廣義史托克定理"
+    ],
+    "intuition": "確立了「微分」與「定積分」互為逆運算的本質關聯：第一部分說明累積面積函數的導數即原函數；第二部分指出定積分只需透過反導數在上下限相減即可求得，無需硬算黎曼和。",
+    "definition": "若 $f$ 在 $[a, b]$ 上連續，則 $\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)$；且若 $F' = f$，則 $\\int_a^b f(x)\\,dx = F(b) - F(a)$（牛頓-萊布尼茲公式）。",
+    "formula": "\\int_a^b f(x)\\,dx = F(b) - F(a)",
+    "numerical": "在多變數與流形上推廣為廣義史托克定理（Generalized Stokes' Theorem），揭示了區域內部微分總和等於邊界積分的深層對偶性。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nF = sp.integrate(sp.sin(x), x)\nprint(F.subs(x, sp.pi) - F.subs(x, 0))  # 2",
+    "matlab": "syms x\nint(sin(x), x, 0, pi)",
+    "latex": "\\frac{\\mathrm{d}}{\\mathrm{d}x}\\int_a^x f(t)\\,\\mathrm{d}t = f(x), \\qquad \\int_a^b f(x)\\,\\mathrm{d}x = F(b) - F(a)",
+    "relatedIds": [
+      "CALC-01",
+      "CALC-15",
+      "CALC-16",
+      "CALC-25",
+      "CALC-186",
+      "CALC-197"
+    ]
+  },
+  {
+    "id": "CALC-18",
+    "domain": "CALC",
+    "zh": "變數變換法（代換積分）",
+    "en": "Integration by Substitution (u-Substitution)",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-08 連鎖律",
+      "CALC-15 不定積分"
+    ],
+    "applications": [
+      "CALC-24 多重積分與雅可比行列式",
+      "CALC-62 三角代換法",
+      "CALC-177 多重積分的一般變數變換定理"
+    ],
+    "intuition": "連鎖律在積分中的對應技巧，透過引入新變數 $u = g(x)$ 與微分轉換 $du = g'(x)\\,dx$，將複雜的被積函數轉換為標準基本積分形式。",
+    "definition": "若 $u = g(x)$ 連續可微且 $f$ 連續，則 $\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du$；計算定積分時須同步轉換積分上下限為 $g(a)$ 與 $g(b)$。",
+    "formula": "\\int f(g(x))g'(x)\\,dx = \\int f(u)\\,du",
+    "numerical": "在多維度積分中需搭配雅可比行列式絕對值 $\\left|\\det J_T\\right|$ 處理體積伸縮比例；數值計算瑕積分時也常透過變數變換將無窮區間映射至有限區間。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(2*x * sp.cos(x**2), x))  # sin(x**2)",
+    "matlab": "syms x\nint(2*x * cos(x^2), x)",
+    "latex": "\\int f(g(x))g'(x)\\,\\mathrm{d}x = \\int f(u)\\,\\mathrm{d}u",
+    "relatedIds": [
+      "CALC-08",
+      "CALC-15",
+      "CALC-24",
+      "CALC-62",
+      "CALC-177"
+    ]
+  },
+  {
+    "id": "CALC-19",
+    "domain": "CALC",
+    "zh": "分部積分法",
+    "en": "Integration by Parts",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-15 不定積分",
+      "CALC-34 乘法法則與除法法則"
+    ],
+    "applications": [
+      "CALC-196 格林第一與第二恆等式",
+      "有限元素法（FEM）弱形式推導",
+      "分布導數（弱導數）定義"
+    ],
+    "intuition": "乘法微分法則的逆向應用，將兩個函數相乘的積分轉化為另一個較易計算的積分，常用於多項式乘上指數、對數或三角函數。",
+    "definition": "若 $u(x)$ 與 $v(x)$ 連續可微，由 $(uv)' = u'v + uv'$ 兩側積分可得 $\\int u\\,dv = uv - \\int v\\,du$。",
+    "formula": "\\int u\\,dv = uv - \\int v\\,du",
+    "numerical": "在偏微分方程與數值分析（有限元素法 FEM）中，分部積分（高維對應格林第一恆等式）是將微分方程強形式（Strong Form）轉為弱形式（Weak Form）並降低測試函數光滑度要求的核心步驟。",
+    "python": "import sympy as sp\nx = sp.Symbol(\"x\")\nprint(sp.integrate(x**2 * sp.log(x), x))",
+    "matlab": "syms x\nint(x^2 * log(x), x)",
+    "latex": "\\int u\\,\\mathrm{d}v = uv - \\int v\\,\\mathrm{d}u",
+    "relatedIds": [
+      "CALC-15",
+      "CALC-18",
+      "CALC-65",
+      "CALC-196",
+      "NUM-145"
+    ]
+  },
+  {
+    "id": "CALC-20",
+    "domain": "CALC",
+    "zh": "瑕積分（廣義積分）",
+    "en": "Improper Integral",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限",
+      "CALC-16 定積分與黎曼和"
+    ],
+    "applications": [
+      "CALC-68 伽瑪函數與貝塔函數",
+      "CALC-116 傅立葉變換入門",
+      "連續型機率密度期望值定義"
+    ],
+    "intuition": "當定積分的積分區間延伸至無窮大（如 $[a, \\infty)$），或被積函數在區間內存在無窮間斷點（奇異點）時，透過先取有限區間再對端點取極限來定義的積分。",
+    "definition": "第一類無窮區間瑕積分定義為 $\\int_a^{\\infty} f(x)\\,dx = \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx$；若極限為有限實數則稱該瑕積分收斂，否則發散。",
+    "formula": "\\int_a^{\\infty} f(x)\\,dx = \\lim_{t \\to \\infty} \\int_a^t f(x)\\,dx",
+    "numerical": "機率論中常態分布等連續機率密度函數的歸一化與期望值、拉普拉斯變換與傅立葉變換皆依賴瑕積分定義；SciPy `quad` 支援直接傳入 `np.inf` 自動套用區間變換求值。",
+    "python": "import scipy.integrate as spi\nimport numpy as np\nval, _ = spi.quad(lambda x: np.exp(-x**2), -np.inf, np.inf)\nprint(val)  # sqrt(pi)",
+    "matlab": "val = integral(@(x) exp(-x.^2), -Inf, Inf);",
+    "latex": "\\int_a^{\\infty} f(x)\\,\\mathrm{d}x = \\lim_{t \\to \\infty} \\int_a^t f(x)\\,\\mathrm{d}x",
+    "relatedIds": [
+      "CALC-16",
+      "CALC-66",
+      "CALC-68",
+      "CALC-116",
+      "CALC-180"
+    ]
+  },
+  {
+    "id": "CALC-21",
+    "domain": "CALC",
+    "zh": "級數收斂與發散",
+    "en": "Convergence & Divergence of Series",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限",
+      "CALC-76 無窮數列與單調有界定理"
+    ],
+    "applications": [
+      "CALC-14 泰勒級數與麥克勞林級數",
+      "CALC-105 魏爾斯特拉斯 M-檢定法",
+      "REAL-60 逐項積分與逐項微分定理"
+    ],
+    "intuition": "判斷無窮多個數相加（無窮級數）的部分和數列是否趨近於一個有限實數（收斂），常用比值審斂法、根值審斂法、積分審斂法或交錯級數審斂法判定。",
+    "definition": "定義第 $N$ 項部分和 $S_N = \\sum_{n=1}^N a_n$；若極限 $\\lim_{N \\to \\infty} S_N = L$ 存在且有限，則稱無窮級數收斂且其和為 $L$，否則稱發散。",
+    "formula": "\\sum_{n=1}^{\\infty} a_n = \\lim_{N \\to \\infty} S_N = L",
+    "numerical": "高等微積分中進一步探討函數級數的「一致收斂（Uniform Convergence）」，決定能否交換極限與微積分運算次序；數值加總慢收斂級數時常搭配 Aitken 加速或 Kahan 補償求和減少捨入誤差。",
+    "python": "import sympy as sp\nn = sp.Symbol(\"n\", integer=True, positive=True)\nprint(sp.Sum(1 / n**2, (n, 1, sp.oo)).doit())  # pi**2 / 6",
+    "matlab": "syms n\nsymsum(1 / n^2, n, 1, Inf)",
+    "latex": "\\sum_{n=1}^{\\infty} a_n = \\lim_{N \\to \\infty} \\sum_{n=1}^{N} a_n = L",
+    "relatedIds": [
+      "CALC-14",
+      "CALC-81",
+      "CALC-87",
+      "CALC-105",
+      "REAL-60"
+    ]
+  },
+  {
+    "id": "CALC-22",
+    "domain": "CALC",
+    "zh": "偏導數",
+    "en": "Partial Derivative",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-06 導數"
+    ],
+    "applications": [
+      "CALC-23 梯度、散度與旋度",
+      "CALC-141 切平面與法線方程式",
+      "CALC-143 雅可比矩陣",
+      "偏微分方程（PDE）"
+    ],
+    "intuition": "針對多變數函數 $f(x_1, x_2, \\dots, x_n)$，固定其他所有變數為常數，僅讓單一指定變數變化時的瞬時變化率。",
+    "definition": "多變數函數 $f(x, y)$ 對變數 $x$ 的一階偏導數定義為固定 $y$ 不變時的單變數導數極限 $\\frac{\\partial f}{\\partial x} = \\lim_{h \\to 0} \\frac{f(x + h, y) - f(x, y)}{h}$。",
+    "formula": "\\frac{\\partial f}{\\partial x} = \\lim_{h \\to 0} \\frac{f(x + h, y) - f(x, y)}{h}",
+    "numerical": "偏微分方程（PDE）的基礎；所有一階偏導數組成的矩陣即為雅可比矩陣（Jacobian Matrix），高階混合偏導數在連續條件下滿足施瓦茨對稱定理（$f_{xy} = f_{yx}$）。",
+    "python": "import sympy as sp\nx, y = sp.symbols(\"x y\")\nprint(sp.diff(x**2 * sp.sin(y), x))  # 2*x*sin(y)",
+    "matlab": "syms x y\ndiff(x^2 * sin(y), x)",
+    "latex": "\\frac{\\partial f}{\\partial x} = \\lim_{h \\to 0} \\frac{f(x + h, y) - f(x, y)}{h}",
+    "relatedIds": [
+      "CALC-06",
+      "CALC-09",
+      "CALC-23",
+      "CALC-143",
+      "REAL-76"
+    ]
+  },
+  {
+    "id": "CALC-23",
+    "domain": "CALC",
+    "zh": "梯度、散度與旋度",
+    "en": "Gradient, Divergence & Curl",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-22 偏導數"
+    ],
+    "applications": [
+      "CALC-25 格林、史托克與散度定理",
+      "梯度下降法最佳化",
+      "麥克斯韋方程組與流體力學"
+    ],
+    "intuition": "向量微積分三大核心微分算子：梯度（$\\nabla f$）指向純量場上升最快的方向；散度（$\\nabla \\cdot \\mathbf{F}$）衡量向量場在某點的發散源頭強度；旋度（$\\nabla \\times \\mathbf{F}$）衡量向量場在該點的局部旋轉趨勢。",
+    "definition": "利用哈密頓微分算子 $\\nabla = \\left(\\frac{\\partial}{\\partial x}, \\frac{\\partial}{\\partial y}, \\frac{\\partial}{\\partial z}\\right)$，分別作用於純量場 $f$ 得梯度向量，對向量場 $\\mathbf{F}$ 取點積得散度純量，取外積得旋度向量。",
+    "formula": "\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z}\\right),\\; \\operatorname{div}\\mathbf{F} = \\nabla \\cdot \\mathbf{F},\\; \\operatorname{curl}\\mathbf{F} = \\nabla \\times \\mathbf{F}",
+    "numerical": "Python 可用 `numpy.gradient()` 計算離散網格數值梯度，MATLAB 提供 `gradient()`、`divergence()` 與 `curl()`；恆等式 $\\nabla \\times (\\nabla f) = \\mathbf{0}$ 與 $\\nabla \\cdot (\\nabla \\times \\mathbf{F}) = 0$ 在微分幾何中統一為外微分 $d^2 = 0$。",
+    "python": "import numpy as np\nx = np.linspace(-1, 1, 20)\nX, Y = np.meshgrid(x, x)\nf_grid = X**2 + Y**2\ngrad_y, grad_x = np.gradient(f_grid, x[1] - x[0])",
+    "matlab": "[X, Y] = meshgrid(linspace(-1, 1, 20));\nF = X.^2 + Y.^2;\n[Fx, Fy] = gradient(F, X(1,2) - X(1,1));",
+    "latex": "\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}, \\frac{\\partial f}{\\partial z}\\right), \\quad \\nabla \\cdot \\mathbf{F}, \\quad \\nabla \\times \\mathbf{F}",
+    "relatedIds": [
+      "CALC-22",
+      "CALC-25",
+      "CALC-141",
+      "GEO-138"
+    ]
+  },
+  {
+    "id": "CALC-24",
+    "domain": "CALC",
+    "zh": "多重積分與雅可比行列式",
+    "en": "Multiple Integral & Jacobian Determinant",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-16 定積分與黎曼和",
+      "CALC-18 變數變換法"
+    ],
+    "applications": [
+      "CALC-175 圓柱坐標系",
+      "CALC-176 球面坐標系",
+      "CALC-177 多重積分的一般變數變換定理",
+      "CALC-181 聯合機率密度與期望值"
+    ],
+    "intuition": "將單變數定積分推廣至二維區域（二重積分求體積／質量）與三維空間（三重積分）；進行坐標變換（如直角坐標轉極坐標、球坐標）時，必須乘上雅可比行列式的絕對值以修正微元面積／體積的縮放比例。",
+    "definition": "透過光滑雙射 $(x, y) = T(u, v)$ 變換積分區域 $R$ 至 $S$ 時，面積微元滿足 $dx\\,dy = \\left|\\frac{\\partial(x, y)}{\\partial(u, v)}\\right| du\\,dv$。",
+    "formula": "\\iint_R f(x, y)\\,dx\\,dy = \\iint_S f(x(u, v), y(u, v))\\left|\\frac{\\partial(x, y)}{\\partial(u, v)}\\right| du\\,dv",
+    "numerical": "直接串連線性代數的行列式幾何意義（局部線性變換下的體積伸縮倍率）；數值上可使用 SciPy `dblquad`/`tplquad` 或高維蒙地卡羅積分估算。",
+    "python": "import scipy.integrate as spi\nval, _ = spi.dblquad(lambda y, x: x * y, 0, 1, 0, 1)\nprint(val)  # 0.25",
+    "matlab": "val = integral2(@(x, y) x .* y, 0, 1, 0, 1);",
+    "latex": "\\iint_R f(x, y)\\,\\mathrm{d}x\\,\\mathrm{d}y = \\iint_S f(x(u, v), y(u, v))\\left|\\frac{\\partial(x, y)}{\\partial(u, v)}\\right| \\mathrm{d}u\\,\\mathrm{d}v",
+    "relatedIds": [
+      "CALC-16",
+      "CALC-18",
+      "CALC-143",
+      "CALC-177",
+      "REAL-86"
+    ]
+  },
+  {
+    "id": "CALC-25",
+    "domain": "CALC",
+    "zh": "格林、史托克與散度定理",
+    "en": "Green's, Stokes' & Divergence Theorems",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "CALC-17 微積分基本定理",
+      "CALC-23 梯度、散度與旋度"
+    ],
+    "applications": [
+      "CALC-187 格林定理",
+      "CALC-194 史托克定理",
+      "CALC-195 高斯散度定理",
+      "CALC-197 廣義史托克定理"
+    ],
+    "intuition": "將一維微積分基本定理推廣至高維空間的三大積分定理，核心精神皆為「區域內部的微分總和（旋度或散度），等於區域邊界上的積分通量或環流量」。",
+    "definition": "以三維高斯散度定理為代表：有向封閉曲面邊界 $\\partial V$ 向外的向量場總通量，恆等於內部體積 $V$ 上向量場散度的三重積分。",
+    "formula": "\\iiint_V (\\nabla \\cdot \\mathbf{F})\\,dV = \\oiint_{\\partial V} \\mathbf{F} \\cdot d\\mathbf{S}",
+    "numerical": "在微分幾何學中統一寫為簡潔的流形外微分形式 $\\int_M d\\omega = \\int_{\\partial M} \\omega$；數值計算流體力學的有限體積法（FVM）即直接建構於散度定理的網格通量守恆性質之上。",
+    "python": "import sympy as sp\n# 驗證向量場 F = [x, y, z] 在半徑 R 球體內散度積分 = 3 * (4/3)*pi*R**3 = 4*pi*R**3\nrho, phi, th, R = sp.symbols(\"rho phi theta R\", positive=True)\ndiv_F = 3\nflux = sp.integrate(div_F * rho**2 * sp.sin(phi), (rho, 0, R), (phi, 0, sp.pi), (th, 0, 2*sp.pi))\nprint(flux)",
+    "matlab": "syms rho phi theta R positive\nflux = int(int(int(3 * rho^2 * sin(phi), rho, 0, R), phi, 0, pi), theta, 0, 2*pi);",
+    "latex": "\\iiint_V (\\nabla \\cdot \\mathbf{F})\\,\\mathrm{d}V = \\oiint_{\\partial V} \\mathbf{F} \\cdot \\mathrm{d}\\mathbf{S}",
+    "relatedIds": [
+      "CALC-17",
+      "CALC-23",
+      "CALC-187",
+      "CALC-194",
+      "CALC-195",
+      "CALC-197",
+      "GEO-138"
+    ]
+  },
+  {
     "id": "CALC-26",
     "domain": "CALC",
     "zh": "單側極限",
