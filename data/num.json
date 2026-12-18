@@ -998,5 +998,1005 @@
     "formula": "x(t) = \\tanh\\left(\\frac{\\pi}{2}\\sinh t\\right), \\qquad \\frac{dx}{dt} = \\frac{\\frac{\\pi}{2}\\cosh t}{\\cosh^2\\left(\\frac{\\pi}{2}\\sinh t\\right)}",
     "links_and_code": "高精度物理奇異積分與任意精度積分庫；Python: mpmath.quad(method='tanh-sinh'), scipy.integrate.tanhsinh。",
     "tags": ["雙指數變換", "Tanh-Sinh", "奇異積分"]
+  },
+  {
+    "id": "NUM-101",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "顯式歐拉法與局部／全域截斷誤差",
+    "en": "Explicit Euler Method & Local/Global Truncation Error",
+    "summary": "最基礎的一階顯式單步 ODE 積分器：以當前切線斜率線性推進一步；每步引入的局部截斷誤差為 O(h^2)，累積 N=T/h 步後的全域截斷誤差降為一階 O(h)，條件穩定域為圓盤 |1+hλ|≤1。",
+    "formula": "y_{n+1} = y_n + h f(t_n, y_n), \\qquad \\tau_{n+1} = O(h^2), \\quad |y(t_N) - y_N| = O(h)",
+    "links_and_code": "所有單步與多步 ODE 誤差分析的教學起點；步長受剛性問題嚴格限制。",
+    "tags": ["顯式歐拉法", "截斷誤差", "ODE初值問題"]
+  },
+  {
+    "id": "NUM-102",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "隱式（後向）歐拉法",
+    "en": "Implicit Backward Euler Method",
+    "summary": "利用下一步未知斜率 f(t_{n+1}, y_{n+1}) 構建的一階隱式單步法，每步須以牛頓法求解非線性方程，但穩定域涵蓋整個左半複平面（A-穩定且 L-穩定），能強力阻尼高頻剛性衰減模態。",
+    "formula": "y_{n+1} = y_n + h f(t_{n+1}, y_{n+1}), \\qquad R(z) = \\frac{1}{1 - z}, \\quad \\lim_{z \\to -\\infty} R(z) = 0",
+    "links_and_code": "剛性化學動力學、電路模擬與熱傳導隱式時間步進的穩健基石。",
+    "tags": ["隱式歐拉法", "L-穩定", "剛性ODE"]
+  },
+  {
+    "id": "NUM-103",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "梯形法則與隱式中點法",
+    "en": "Trapezoidal Rule & Implicit Midpoint Method",
+    "summary": "兩大對稱二階 A-穩定隱式單步法：梯形法取區間端點斜率平均，隱式中點法則在中點求斜率並額外具備辛幾何保結構性質；兩者在線性問題上皆對應穩定函數 R(z)=(1+z/2)/(1-z/2)（[1/1] 帕德逼近），但不具 L-穩定性。",
+    "formula": "y_{n+1} = y_n + \\frac{h}{2}\\left[f(t_n, y_n) + f(t_{n+1}, y_{n+1})\\right], \\qquad R(z) = \\frac{1 + z/2}{1 - z/2}",
+    "links_and_code": "PDE 時間離散化即導出 Crank-Nicolson 格式；MATLAB: ode23t。",
+    "tags": ["梯形法", "隱式中點法", "A-穩定"]
+  },
+  {
+    "id": "NUM-104",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "單步法相容性、零穩定性與收斂定理",
+    "en": "One-Step Consistency, Zero-Stability & Convergence",
+    "summary": "刻畫一般單步法 y_{n+1}=y_n+hΦ(t_n,y_n;h) 收斂性的核心定理：若增量函數 Φ 對 y 滿足利普希茨連續條件（保證零穩定性），且局部截斷誤差隨 h→0 趨於零（相容性），則數值解於有限區間必收斂至真解且全域誤差階數等於局部截斷誤差階數。",
+    "formula": "|e_N| \\le \\frac{e^{L(T-t_0)} - 1}{L} \\max_n |\\tau_n| = O(h^p)",
+    "links_and_code": "連結微積分皮卡-林德洛夫利普希茨條件與離散格朗沃爾（Gronwall）不等式。",
+    "tags": ["相容性", "零穩定性", "收斂定理"]
+  },
+  {
+    "id": "NUM-105",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "顯式龍格-庫塔法與布徹表（經典 RK4）",
+    "en": "Explicit Runge-Kutta Methods & Butcher Tableau",
+    "summary": "在單一步長內多次計算中間階段斜率並加權組合以匹配高階泰勒展開，免去計算高階導數的繁瑣；所有 RK 格式的係數皆可緊湊表示於布徹表（A, b, c），經典四階 RK4 每步需 4 次函數求值達 O(h^4) 精度。",
+    "formula": "k_i = f\\left(t_n + c_i h,\\; y_n + h\\sum_{j=1}^{i-1} a_{ij} k_j\\right), \\quad y_{n+1} = y_n + h\\sum_{i=1}^{s} b_i k_i",
+    "links_and_code": "非剛性物理模擬與教學實作首選；高階條件與有根樹（Butcher Trees）組合結構一一對應。",
+    "tags": ["龍格-庫塔", "RK4", "布徹表"]
+  },
+  {
+    "id": "NUM-106",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "嵌入式自適應步長龍格-庫塔法（RKF45 與 Dormand-Prince）",
+    "en": "Embedded Adaptive Runge-Kutta: RKF45 & Dormand-Prince",
+    "summary": "共享同一組階段斜率 k_i 同時構造 p 階與 p+1 階兩組近似解（如 Dormand-Prince 5(4) 具備 FSAL 首末相同性質），兩者之差即為廉價的局部誤差估計，據此動態縮放步長 h 以在指定容限內最小化計算量。",
+    "formula": "h_{\\text{new}} = 0.9\\, h \\left(\\frac{\\text{tol}}{\\|y_{n+1} - \\hat{y}_{n+1}\\|}\\right)^{\\frac{1}{p+1}}",
+    "links_and_code": "科學計算非剛性 ODE 預設黃金標準；Python: scipy.integrate.solve_ivp(method='RK45')；MATLAB: ode45。",
+    "tags": ["自適應步長", "Dormand-Prince", "RK45"]
+  },
+  {
+    "id": "NUM-107",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "隱式龍格-庫塔法（高斯-勒讓德與 Radau IIA）",
+    "en": "Implicit Runge-Kutta: Gauss-Legendre & Radau IIA",
+    "summary": "當布徹矩陣 A 為滿陣或下三角（DIRK/SDIRK）時形成隱式 RK 法；s 階高斯-勒讓德法達最高階 2s 且保辛與 A-穩定，Radau IIA 法達 2s-1 階且具強阻尼 L-穩定與剛性精確性，是極度剛性系統高精度求解主力。",
+    "formula": "Y_i = y_n + h\\sum_{j=1}^{s} a_{ij} f(t_n + c_j h, Y_j), \\quad \\text{Gauss: } p=2s,\\; \\text{Radau IIA: } p=2s-1",
+    "links_and_code": "高精度剛性 ODE 與指數 1~3 DAE 求解器；Python: scipy.integrate.solve_ivp(method='Radau')；MATLAB: ode15s 替代高精度選項。",
+    "tags": ["隱式RK", "Radau IIA", "高斯配置"]
+  },
+  {
+    "id": "NUM-108",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "線性多步法（亞當斯-巴什福斯與亞當斯-莫爾頓）",
+    "en": "Linear Multistep Methods: Adams-Bashforth & Adams-Moulton",
+    "summary": "利用過去 k 步的歷史解與導數值對 f(t,y) 做多項式插值積分推進下一步，每步僅需極少新函數求值；顯式亞當斯-巴什福斯（AB）不含 f_{n+1}，隱式亞當斯-莫爾頓（AM）包含 f_{n+1} 並擁有更小誤差常數與較大穩定域。",
+    "formula": "\\sum_{j=0}^{k} \\alpha_j y_{n+j} = h \\sum_{j=0}^{k} \\beta_j f_{n+j}, \\qquad y_{n+1} = y_n + \\int_{t_n}^{t_{n+1}} P(t)\\,dt",
+    "links_and_code": "函數求值代價極高的天體軌道與分子動力學模擬；MATLAB: ode113（變階亞當斯法）。",
+    "tags": ["線性多步法", "亞當斯法", "歷史重用"]
+  },
+  {
+    "id": "NUM-109",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "預測-校正演算法（PECE 模式）",
+    "en": "Predictor-Corrector Methods: PECE Mode",
+    "summary": "結合顯式多步法作為「預測子（P）」給出初估 y^*_{n+1}，經求值（E）後代入隱式多步「校正子（C）」精化並再次求值（E）；無須求解非線性方程即可繼承隱式校正子的高階精度，且預測與校正之差可直接提供誤差估計（Milne 估計）。",
+    "formula": "y_{n+1}^{(0)} = y_n + h\\sum_{j=0}^{k-1} \\beta_j^* f_{n-j} \\xrightarrow{\\text{E}} y_{n+1} = y_n + h\\beta_k f(t_{n+1}, y_{n+1}^{(0)}) + h\\sum_{j=0}^{k-1} \\beta_j f_{n-j}",
+    "links_and_code": "經典 ABM4（四階亞當斯-巴什福斯-莫爾頓）預測校正架構；SUNDIALS CVODE 非剛性模式。",
+    "tags": ["預測校正", "PECE", "ABM法"]
+  },
+  {
+    "id": "NUM-110",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "後向差分公式（BDF / Gear 演算法）",
+    "en": "Backward Differentiation Formulas / Gear's Method",
+    "summary": "以通過過去 k 步與當前未知點 y_{n+1} 的插值多項式導數逼近 y'(t_{n+1})，形成僅含單一右端項 β_k f_{n+1} 的隱式多步法族；1~6 階具零穩定性與極寬廣的剛性穩定域（A(α)-穩定），是大型剛性系統與化學反應網路的工業標準。",
+    "formula": "\\sum_{j=0}^{k} \\alpha_j y_{n+1-j} = h \\beta f(t_{n+1}, y_{n+1}), \\qquad \\text{Zero-stable iff } 1 \\le k \\le 6",
+    "links_and_code": "SUNDIALS CVODE/IDA 核心；Python: scipy.integrate.solve_ivp(method='BDF')；MATLAB: ode15s。",
+    "tags": ["BDF", "Gear法", "剛性求解器"]
+  },
+  {
+    "id": "NUM-111",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "達爾奎斯特等價定理與穩定性障礙定理",
+    "en": "Dahlquist Equivalence & Stability Barriers",
+    "summary": "達爾奎斯特證明線性多步法收斂等價於相容加零穩定（第一特徵多項式 ρ(ζ) 滿足根條件：所有根 |ζ|≤1 且單位圓上無重根）；第一障礙定理限制零穩定 k 步法最高階數不超過 k+2（偶 k）或 k+1（奇 k），第二障礙定理更指出 A-穩定線性多步法最高僅達二階（梯形法最優）。",
+    "formula": "\\rho(\\zeta) = \\sum_{j=0}^{k} \\alpha_j \\zeta^j = 0 \\implies |\\zeta_i| \\le 1,\\; \\text{simple on } |\\zeta|=1; \\qquad \\text{A-stable LMM} \\implies p \\le 2",
+    "links_and_code": "解釋為何高階剛性求解器須改用隱式 RK（避開第二障礙）或放寬為 A(α)-穩定的 BDF。",
+    "tags": ["達爾奎斯特障礙", "根條件", "零穩定性"]
+  },
+  {
+    "id": "NUM-112",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "剛性常微分方程與絕對穩定域（A-穩定與 L-穩定）",
+    "en": "Stiff ODEs & Absolute Stability Regions: A/L-Stability",
+    "summary": "當系統雅可比矩陣存在尺度相差懸殊的負實部特徵值（快慢時間尺度並存）時稱為剛性問題：顯式法被迫以最快衰減模態定步長而陷入停滯；以測試方程 y'=λy 定義絕對穩定域 S={z=hλ: |R(z)|≤1}，A-穩定要求覆蓋左半複平面，L-穩定更要求 z→-∞ 時 R(z)→0。",
+    "formula": "\\mathcal{S} = \\{z \\in \\mathbb{C} : |R(z)| \\le 1\\}, \\quad \\text{A-stable: } \\mathbb{C}^- \\subseteq \\mathcal{S}, \\quad \\text{L-stable: } \\lim_{\\text{Re}(z)\\to -\\infty} R(z) = 0",
+    "links_and_code": "區分非剛性（RK45）與剛性（BDF/Radau）求解器選用的核心理論指標。",
+    "tags": ["剛性系統", "絕對穩定域", "A-穩定"]
+  },
+  {
+    "id": "NUM-113",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "辛積分器與幾何數值積分（Störmer-Verlet 蛙跳法）",
+    "en": "Symplectic Integrators & Störmer-Verlet / Leapfrog Method",
+    "summary": "針對哈密頓力學系統，傳統 RK4 在長時間積分下會產生系統性能量漂移；辛積分器嚴格保持相空間辛二形式 dq∧dp 不變（由後向誤差分析知其精確守恆鄰近的修正哈密頓量），Störmer-Verlet（速度蛙跳法）為顯式二階時間可逆辛法，廣泛用於億步長尺度模擬。",
+    "formula": "p_{n+1/2} = p_n - \\frac{h}{2}\\nabla_q V(q_n), \\quad q_{n+1} = q_n + h M^{-1} p_{n+1/2}, \\quad p_{n+1} = p_{n+1/2} - \\frac{h}{2}\\nabla_q V(q_{n+1})",
+    "links_and_code": "分子動力學（GROMACS/LAMMPS）、天體力學長期軌道模擬與哈密頓蒙地卡羅（HMC）核心積分器。",
+    "tags": ["辛積分器", "Verlet蛙跳法", "保結構演算法"]
+  },
+  {
+    "id": "NUM-114",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "微分代數方程（DAE）與指標約化",
+    "en": "Differential-Algebraic Equations & Index Reduction",
+    "summary": "結合微分演化方程與純代數約束的系統 F(t, y, y')=0（如剛體多體動力學約束或電路基爾霍夫定律）；將代數約束微分並化為顯式 ODE 所需的最少微分次數稱為「微分指標（Index）」，高指標（≥2）DAE 數值上極度病態，常透過 Pantelides 演算法與 Baumgarte 穩定化降指標處理。",
+    "formula": "M(t, y)y' = f(t, y) \\quad (M \\text{ singular}), \\qquad \\begin{cases} y' = f(y, z) \\\\ 0 = g(y, z) \\end{cases}",
+    "links_and_code": "多體系統、化工流程與 Modelica/Simulink 模擬引擎；MATLAB: ode15s (Mass option), ode15i；SUNDIALS IDA。",
+    "tags": ["DAE", "微分指標", "約束動力學"]
+  },
+  {
+    "id": "NUM-115",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "算子分裂法（Lie-Trotter 與 Strang 分裂）",
+    "en": "Operator Splitting: Lie-Trotter & Strang Splitting",
+    "summary": "將右端項含不同物理機制（如擴散加非線性反應）的系統 u'=(A+B)u 拆解為各自易解的子流交替推進；Lie-Trotter 分裂具一階精度，對稱的 Strang 分裂以半步-整步-半步組合消去一階交換子誤差 [A,B] 而達二階精度且保對稱與辛性質。",
+    "formula": "e^{h(A+B)} = e^{\\frac{h}{2}A} e^{hB} e^{\\frac{h}{2}A} + O(h^3) \\quad (\\text{Strang Splitting})",
+    "links_and_code": "分裂步傅立葉法（非線性薛丁格方程）、反應擴散方程與量子 Trotter 化模擬核心。",
+    "tags": ["算子分裂", "Strang分裂", "BCH公式"]
+  },
+  {
+    "id": "NUM-116",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "指數積分器與指數時間差分法（ETD-RK）",
+    "en": "Exponential Integrators & ETD-RK Methods",
+    "summary": "針對半線性剛性系統 u'=Lu+N(u)，利用常數變異公式將剛性線性算子 L 以矩陣指數 e^(hL) 與 φ_k(hL) 函數精確積分，僅對非剛性非線性項 N(u) 做多項式逼近，既免去隱式非線性求解又大幅放寬步長限制。",
+    "formula": "u(t_n+h) = e^{hL}u(t_n) + h\\varphi_1(hL)N(u_n) + \\dots, \\qquad \\varphi_1(z) = \\frac{e^z - 1}{z}",
+    "links_and_code": "譜方法剛性 PDE（Kuramoto-Sivashinsky、Cahn-Hilliard 方程）高階時間推進利器；Julia: DifferentialEquations.jl。",
+    "tags": ["指數積分器", "ETD-RK", "半線性PDE"]
+  },
+  {
+    "id": "NUM-117",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "邊值問題打靶法與多重打靶法",
+    "en": "Shooting & Multiple Shooting Methods for BVPs",
+    "summary": "將兩點邊值問題（BVP）轉化為猜測初始斜率 s 的初值問題（IVP），並以牛頓法或割線法調整 s 使終點滿足右邊界條件；當解具指數發散模態時單重打靶極度病態，改將區間切分為多段同時積分並強制段間連續即為穩健的多重打靶法。",
+    "formula": "F(s) = y(b; s) - \\beta = 0, \\qquad s_{k+1} = s_k - \\left[\\frac{\\partial y(b; s_k)}{\\partial s}\\right]^{-1} F(s_k)",
+    "links_and_code": "最優控制龐特里亞金極大值原理軌跡求解與氣動邊界層 Blasius 方程求解。",
+    "tags": ["打靶法", "多重打靶", "邊值問題"]
+  },
+  {
+    "id": "NUM-118",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "邊值問題有限差分法與延遲修正",
+    "en": "Finite Difference Methods for BVPs & Deferred Correction",
+    "summary": "將邊值問題全域離散於網格點上以有限差分取代各階導數，直接組裝並一次求解全域帶狀線性或非線性代數方程組，徹底避開打靶法的指數成長不穩定性；透過估計主導截斷誤差並回代修正右端項（延遲修正）可用低階算子高效提升至高階精度。",
+    "formula": "\\frac{y_{i-1} - 2y_i + y_{i+1}}{h^2} + p(x_i)\\frac{y_{i+1}-y_{i-1}}{2h} + q(x_i)y_i = r(x_i)",
+    "links_and_code": "兩點 BVP 與 Sturm-Liouville 特徵值問題標準離散法；三對角矩陣以托馬斯演算法 O(N) 求解。",
+    "tags": ["BVP有限差分", "延遲修正", "帶狀系統"]
+  },
+  {
+    "id": "NUM-119",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "邊值問題多項式配置法（Lobatto IIIA / bvp4c）",
+    "en": "Collocation Methods for BVPs & Lobatto IIIA",
+    "summary": "於每個網格單元上構造連續分段多項式 S(x)，要求其在特定配置點（如高斯點或洛巴托點）精確滿足微分方程與端點邊界條件；四階 Lobatto IIIA 配置法搭配殘差控制自適應網格加密構成主流 BVP 通用求解器。",
+    "formula": "S'(x_{i,j}) = f\\left(x_{i,j},\\, S(x_{i,j})\\right) \\quad \\forall j=1,\\dots,s, \\qquad g(S(a), S(b)) = 0",
+    "links_and_code": "現代標準 BVP 函式庫；Python: scipy.integrate.solve_bvp；MATLAB: bvp4c, bvp5c。",
+    "tags": ["配置法", "Lobatto IIIA", "bvp4c"]
+  },
+  {
+    "id": "NUM-120",
+    "category": "常微分方程數值解（初值與邊值問題）",
+    "zh": "譜延遲修正法與時間並行演算法（Parareal）",
+    "en": "Spectral Deferred Corrections & Parareal Algorithm",
+    "summary": "譜延遲修正法（SDC）將皮卡積分方程在高斯求積節點上以低階掃描迭代修正，無痛構造任意高階穩定格式；Parareal 演算法則打破時間演化的序列瓶頸，以粗解析度序列預測器搭配各時間片並行精細積分器迭代收斂，實現時間維度並行計算。",
+    "formula": "U_{n+1}^{k+1} = \\mathcal{G}(U_n^{k+1}) + \\mathcal{F}(U_n^k) - \\mathcal{G}(U_n^k)",
+    "links_and_code": "超級電腦跨時間並行模擬前沿（PinT）；Python: pySDC。",
+    "tags": ["時間並行", "Parareal", "譜延遲修正"]
+  },
+  {
+    "id": "NUM-121",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "偏微分方程有限差分法與五點拉普拉斯模板",
+    "en": "Finite Difference Method & Five-Point Laplacian Stencil",
+    "summary": "於結構化網格上以中心差分近似二階偏導數，將二維泊松方程 -∇²u=f 離散為以中心點與上下左右四鄰點組成的五點差分模板，生成對稱正定稀疏 M-矩陣系統，具 O(h^2) 空間收斂階與離散極值原理。",
+    "formula": "-\\frac{u_{i-1,j} + u_{i+1,j} + u_{i,j-1} + u_{i,j+1} - 4u_{i,j}}{h^2} = f_{i,j} + O(h^2)",
+    "links_and_code": "橢圓型 PDE 離散化教學與高效能結構網格求解標準；可搭配快速泊松求解器或多重網格法 O(N) 求解。",
+    "tags": ["有限差分", "五點模板", "泊松方程"]
+  },
+  {
+    "id": "NUM-122",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "拉克斯等價定理（相容性、穩定性與收斂性）",
+    "en": "Lax Equivalence Theorem: Consistency, Stability & Convergence",
+    "summary": "線性適定（Well-Posed）初值偏微分方程數值分析的根本定理：對一個與原 PDE 相容的線性差分格式，其數值解隨網格細化收斂至真解的充要條件是該差分格式具備數值穩定性（放大算子冪次一致有界）。",
+    "formula": "\\text{Consistent} + \\text{Stable} \\iff \\text{Convergent} \\quad (\\|B_h^n\\| \\le C \\;\\forall n\\Delta t \\le T)",
+    "links_and_code": "連接泛函分析一致有界原理（Banach-Steinhaus 定理）與所有時間演化 PDE 差分格式驗證的基石。",
+    "tags": ["拉克斯等價定理", "穩定性", "收斂性"]
+  },
+  {
+    "id": "NUM-123",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "馮·諾伊曼穩定性分析與放大因子",
+    "en": "Von Neumann Stability Analysis & Amplification Factor",
+    "summary": "對常係數週期線性差分格式，將誤差展開為傅立葉諧波模態 e^(ikx) 並代入差分方程，求得單步時間推進的複數放大因子 G(k)；穩定性條件要求所有波數 k 的振幅倍率滿足 |G(k)| ≤ 1 + O(Δt)。",
+    "formula": "u_j^n = G(k)^n e^{i k j \\Delta x}, \\qquad \\text{Stable} \\iff |G(k)| \\le 1 + C\\Delta t \\;\\; \\forall k\\Delta x \\in [-\\pi, \\pi]",
+    "links_and_code": "快速檢驗顯式與隱式 PDE 差分格式時間步長穩定界限的標準解析工具。",
+    "tags": ["馮諾伊曼分析", "放大因子", "傅立葉模態"]
+  },
+  {
+    "id": "NUM-124",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "庫朗-弗里德里希斯-列維條件（CFL 條件）",
+    "en": "Courant-Friedrichs-Lewy (CFL) Condition",
+    "summary": "雙曲型 PDE 顯式差分格式收斂的必要幾何條件：數值格式的依賴域必須完整包含偏微分方程物理特徵線的真實依賴域，即無因次庫朗數 ν = |a|Δt/Δx 不得超過 1（單步波傳播距離不得跨越一個網格）。",
+    "formula": "\\text{CFL} = \\nu = \\frac{|a|\\Delta t}{\\Delta x} \\le 1 \\quad (\\text{1D explicit advection})",
+    "links_and_code": "計算流體力學（CFD）、地震波模擬與電磁時域有限差分（FDTD）時間步長設定鐵律。",
+    "tags": ["CFL條件", "庫朗數", "依賴域"]
+  },
+  {
+    "id": "NUM-125",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "擴散方程顯式 FTCS 格式與步長限制",
+    "en": "Explicit FTCS Scheme for Diffusion Equations",
+    "summary": "對熱傳導（拋物型）方程 u_t = α u_xx 採用時間前向差分與空間中心差分（FTCS），雖實作極簡且易並行，但馮·諾伊曼穩定性要求嚴苛的拋物型條件 r = αΔt/Δx^2 ≤ 1/2（d 維為 1/(2d)），空間加密一倍時時間步數須暴增四倍。",
+    "formula": "u_j^{n+1} = u_j^n + r(u_{j+1}^n - 2u_j^n + u_{j-1}^n), \\qquad r = \\frac{\\alpha\\Delta t}{\\Delta x^2} \\le \\frac{1}{2}",
+    "links_and_code": "說明拋物型問題加密網格時為何必須轉用隱式 Crank-Nicolson 或多重網格法。",
+    "tags": ["FTCS", "熱傳導方程", "拋物型穩定界"]
+  },
+  {
+    "id": "NUM-126",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "克蘭克-尼科爾森格式（Crank-Nicolson）",
+    "en": "Crank-Nicolson Scheme",
+    "summary": "對擴散方程在時間上採用梯形法平均 n 與 n+1 層空間差分，實現時間與空間雙二階精度 O(Δt^2 + Δx^2) 且無條件穩定；一維每步僅解一次三對角線性系統，但對不連續初值在大步長下可能產生高頻非物理振盪（因非 L-穩定）。",
+    "formula": "\\frac{u_j^{n+1}-u_j^n}{\\Delta t} = \\frac{\\alpha}{2\\Delta x^2}\\left[(u_{j+1}^{n+1}-2u_j^{n+1}+u_{j-1}^{n+1}) + (u_{j+1}^n-2u_j^n+u_{j-1}^n)\\right]",
+    "links_and_code": "金融工程布萊克-舒爾斯期權定價 PDE 與一維擴散熱傳模擬主力格式。",
+    "tags": ["Crank-Nicolson", "無條件穩定", "二階精度"]
+  },
+  {
+    "id": "NUM-127",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "交替方向隱式法（ADI 分裂法）",
+    "en": "Alternating Direction Implicit (ADI) Method",
+    "summary": "為避免二維／三維隱式擴散格式求解大型寬帶矩陣的昂貴開銷，皮斯曼-拉赫福德（Peaceman-Rachford）ADI 法將單一時間步拆為兩個半步，分別僅在 x 方向與 y 方向隱式求解一維三對角系統，同時保有二階精度、無條件穩定與 O(N) 計算量。",
+    "formula": "\\left(I - \\frac{\\Delta t}{2}D_x\\right)u^{n+1/2} = \\left(I + \\frac{\\Delta t}{2}D_y\\right)u^n, \\qquad \\left(I - \\frac{\\Delta t}{2}D_y\\right)u^{n+1} = \\left(I + \\frac{\\Delta t}{2}D_x\\right)u^{n+1/2}",
+    "links_and_code": "多維拋物型熱傳導與油藏數值模擬經典快速演算法。",
+    "tags": ["ADI法", "方向分裂", "三對角求解"]
+  },
+  {
+    "id": "NUM-128",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "雙曲平流方程迎風格式與拉克斯-溫德羅夫格式",
+    "en": "Upwind & Lax-Wendroff Schemes for Hyperbolic Advection",
+    "summary": "平流方程 u_t + a u_x = 0 的 FTCS 格式無條件不穩定；一階迎風格式依據波速方向取上游差分以滿足物理因果律（穩定且保單調但耗散較強）；拉克斯-溫德羅夫格式由二階時間泰勒展開導出，具二階精度但在震波附近會出現吉布斯振盪。",
+    "formula": "u_j^{n+1} = u_j^n - \\frac{\\nu}{2}(u_{j+1}^n - u_{j-1}^n) + \\frac{\\nu^2}{2}(u_{j+1}^n - 2u_j^n + u_{j-1}^n) \\quad (\\text{Lax-Wendroff})",
+    "links_and_code": "雙曲守恆律 CFD 格式演化的起點：揭示精度與無振盪之間的根本權衡。",
+    "tags": ["迎風格式", "拉克斯溫德羅夫", "雙曲平流"]
+  },
+  {
+    "id": "NUM-129",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "數值耗散、數值色散與修正微分方程分析",
+    "en": "Numerical Dissipation, Dispersion & Modified Equation Analysis",
+    "summary": "將差分格式反向泰勒展開還原出其「實際高階精確求解的偏微分方程（修正方程）」：偶階導數誤差項（如 u_xx）表現為抹平振幅的人工黏滯（數值耗散），奇階導數誤差項（如 u_xxx）則導致不同波長以錯誤相速度傳播並引發尾隨波紋（數值色散）。",
+    "formula": "u_t + a u_x = \\underbrace{\\frac{a\\Delta x}{2}(1-\\nu)u_{xx}}_{\\text{耗散 (Upwind)}} \\quad \\text{vs.} \\quad u_t + a u_x = \\underbrace{-\\frac{a\\Delta x^2}{6}(1-\\nu^2)u_{xxx}}_{\\text{色散 (Lax-Wendroff)}}",
+    "links_and_code": "診斷 CFD 震波抹平、相速度誤差與高頻寄生振盪的利器。",
+    "tags": ["數值耗散", "數值色散", "修正方程"]
+  },
+  {
+    "id": "NUM-130",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "有限體積法（FVM）與守恆律積分形式",
+    "en": "Finite Volume Method & Integral Conservation Laws",
+    "summary": "將計算域切分為控制體積單元，直接對守恆律微分方程在單元上積分並套用高斯散度定理，以單元平均量與界面數值通量進出差值更新解；因相鄰單元共享相同界面通量，即使在非結構化網格與震波間斷面處依然嚴格滿足全域與局部物理量守恆。",
+    "formula": "\\bar{U}_i^{n+1} = \\bar{U}_i^n - \\frac{\\Delta t}{\\Delta x}\\left(F_{i+1/2}^n - F_{i-1/2}^n\\right)",
+    "links_and_code": "現代工業界計算流體力學軟體（OpenFOAM、ANSYS Fluent、STAR-CCM+）的絕對核心離散方法。",
+    "tags": ["有限體積法", "FVM", "數值通量守恆"]
+  },
+  {
+    "id": "NUM-131",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "黎曼問題與戈杜諾夫一階迎風格式",
+    "en": "Riemann Problem & Godunov's First-Order Method",
+    "summary": "戈杜諾夫將每個單元解視為分段常數，則相鄰單元交界面構成局部間斷初值「黎曼問題」；透過精確求解界面處的震波、接觸間斷與稀疏波結構得到精確界面通量，自然捕捉震波並滿足熵條件，奠定現代高解析度震波捕捉法基石。",
+    "formula": "F_{i+1/2} = f\\left(U^{\\mathcal{R}}(0; U_i^n, U_{i+1}^n)\\right)",
+    "links_and_code": "可壓縮歐拉氣體動力學與超音速震波模擬基石；軟體：Clawpack。",
+    "tags": ["戈杜諾夫法", "黎曼問題", "震波捕捉"]
+  },
+  {
+    "id": "NUM-132",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "近似黎曼求解器（Roe、HLL 與 HLLC 通量）",
+    "en": "Approximate Riemann Solvers: Roe, HLL & HLLC Fluxes",
+    "summary": "為免去精確求解非線性黎曼問題的昂貴迭代，Roe 求解器在界面構造滿足通量差恆等式的局部線性化雅可比矩陣；HLL 與補回接觸間斷波的 HLLC 則僅估計左右最大波速即可顯式算出保正性、無需熵修正的穩健數值通量。",
+    "formula": "F_{i+1/2}^{\\text{Roe}} = \\frac{1}{2}(f(U_L)+f(U_R)) - \\frac{1}{2}|\\tilde{A}(U_L, U_R)|(U_R - U_L)",
+    "links_and_code": "航太高速空氣動力學、天體磁流體力學（MHD）與淺水波方程 FVM 求解器標準通量模組。",
+    "tags": ["Roe通量", "HLLC", "近似黎曼求解器"]
+  },
+  {
+    "id": "NUM-133",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "戈杜諾夫階數障礙定理與總變差不增格式（TVD）",
+    "en": "Godunov's Order Barrier & Total Variation Diminishing (TVD) Schemes",
+    "summary": "戈杜諾夫定理證明「任何保持單調性的線性格式最高僅能達到一階精度」；為同時實現二階高精度與震波無振盪，Harten 提出非線性總變差不增（TVD）準則 TV(u^{n+1}) ≤ TV(u^n)，透過依解光滑度自適應調整係數繞過線性階數障礙。",
+    "formula": "\\text{TV}(u^n) = \\sum_j |u_{j+1}^n - u_j^n|, \\qquad \\text{TV}(u^{n+1}) \\le \\text{TV}(u^n)",
+    "links_and_code": "現代高解析度震波捕捉（HRSC）格式的理論核心框架。",
+    "tags": ["TVD", "戈杜諾夫障礙", "無振盪格式"]
+  },
+  {
+    "id": "NUM-134",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "通量限制器與斜率限制器（MUSCL 重建）",
+    "en": "Flux/Slope Limiters & MUSCL Reconstruction",
+    "summary": "van Leer 的 MUSCL 格式以分段線性重建單元兩側界面值來提升戈杜諾夫法至二階精度，並透過非線性限制器函數 φ(r)（如 Minmod、van Leer、MC、Superbee）在光滑區保持二階斜率、於震波極值處退化為零斜率以嚴格維持 TVD 性質。",
+    "formula": "U_{i+1/2}^L = U_i + \\frac{1}{2}\\phi(r_i)(U_i - U_{i-1}), \\qquad r_i = \\frac{U_{i+1}-U_i}{U_i-U_{i-1}}",
+    "links_and_code": "OpenFOAM 與工業 CFD 二階有界對流離散（limitedLinear / vanLeer）的核心機制。",
+    "tags": ["MUSCL", "通量限制器", "高解析度格式"]
+  },
+  {
+    "id": "NUM-135",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "基本無振盪與加權基本無振盪格式（ENO / WENO）",
+    "en": "ENO & Weighted Essentially Non-Oscillatory (WENO) Schemes",
+    "summary": "為突破 TVD 在光滑極值點必降為一階的限制，ENO 動態挑選最光滑子模板重建高階多項式；五階 WENO5 更以非線性光滑指標 β_k 凸加權所有候選子模板：光滑區自動恢復最優五階精度，跨震波時權重自動歸零避開間斷。",
+    "formula": "\\hat{f}_{i+1/2} = \\sum_{k=0}^{r-1} \\omega_k \\hat{f}_{i+1/2}^{(k)}, \\qquad \\omega_k = \\frac{\\alpha_k}{\\sum_m \\alpha_m}, \\quad \\alpha_k = \\frac{d_k}{(\\varepsilon + \\beta_k)^2}",
+    "links_and_code": "高超音速湍流直接數值模擬（DNS）、計算氣動聲學與天體物理震波模擬首選高階格式。",
+    "tags": ["WENO", "ENO", "高階震波捕捉"]
+  },
+  {
+    "id": "NUM-136",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "不可壓縮流體交錯網格與投影法（Chorin / SIMPLE）",
+    "en": "Staggered Grids & Projection / SIMPLE Methods for Incompressible Flow",
+    "summary": "求解不可壓縮納維-斯托克斯方程面臨壓力-速度強耦合與同位網格棋盤壓力振盪；MAC 交錯網格將壓力置於單元中心、速度置於面中心消除振盪；Chorin 投影法先求中間速度 u* 再解壓力泊松方程投影至無散子空間，穩態問題則常用 SIMPLE/PISO 壓力修正迭代。",
+    "formula": "\\nabla^2 p^{n+1} = \\frac{\\rho}{\\Delta t}\\nabla \\cdot \\mathbf{u}^*, \\qquad \\mathbf{u}^{n+1} = \\mathbf{u}^* - \\frac{\\Delta t}{\\rho}\\nabla p^{n+1}",
+    "links_and_code": "不可壓縮 CFD 模擬、電腦圖學流體動畫與 OpenFOAM（simpleFoam / pimpleFoam）核心演算法。",
+    "tags": ["投影法", "SIMPLE", "交錯網格", "CFD"]
+  },
+  {
+    "id": "NUM-137",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "水平集方法（Level Set）與流體體積法（VOF）",
+    "en": "Level Set Method & Volume of Fluid (VOF)",
+    "summary": "追蹤多相流移動自由界面的兩大歐拉法：水平集以隱式有號距離函數 φ=0 表示界面並以漢密爾頓-雅可比方程演化，天然處理拓撲合併分裂與曲率計算；VOF 則直接追蹤各單元流體體積分率 α∈[0,1]，天生嚴格守恆質量。",
+    "formula": "\\frac{\\partial \\phi}{\\partial t} + \\mathbf{u}\\cdot\\nabla\\phi = 0, \\qquad \\kappa = \\nabla \\cdot \\left(\\frac{\\nabla\\phi}{|\\nabla\\phi|}\\right)",
+    "links_and_code": "氣泡沸騰、波浪破碎、影像分割（主動輪廓）與半導體蝕刻製程模擬；耦合 CLSVOF 兼取兩者優勢。",
+    "tags": ["水平集", "VOF", "多相流界面"]
+  },
+  {
+    "id": "NUM-138",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "浸入邊界法（IBM）與切割網格法",
+    "en": "Immersed Boundary Method & Cut-Cell Methods",
+    "summary": "避免複雜移動幾何體（如跳動心臟瓣膜或拍翅昆蟲）每步重新生成貼體網格的昂貴代價：將固體邊界浸入固定笛卡兒背景網格中，IBM 透過離散狄拉克核函數在邊界附近施加等效體力，切割網格法則在跨界單元局部截斷重建守恆控制體積。",
+    "formula": "\\mathbf{f}(\\mathbf{x}, t) = \\int_{\\Gamma} \\mathbf{F}(s, t)\\,\\delta_h(\\mathbf{x} - \\mathbf{X}(s, t))\\,ds",
+    "links_and_code": "生物流固耦合（FSI）、柔性結構流場模擬與快速幾何前處理 CFD 求解器（IBAMR）。",
+    "tags": ["浸入邊界法", "切割網格", "流固耦合"]
+  },
+  {
+    "id": "NUM-139",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "結構化網格、非結構化網格與德勞內三角剖分",
+    "en": "Structured/Unstructured Meshes & Delaunay Triangulation",
+    "summary": "結構化網格具規則陣列索引與高快取效率但難以貼合複雜幾何；非結構化三角形／四面體網格可靈活剖分任意幾何，其中德勞內（Delaunay）三角剖分滿足空外接圓性質並最大化所有三角形的最小內角，有效避免狹長畸形單元導致的剛度矩陣病態。",
+    "formula": "\\forall T_k \\in \\mathcal{T}:\\; \\text{Circumcircle}(T_k) \\cap P = \\emptyset \\quad (\\text{Empty Circle Property})",
+    "links_and_code": "前處理網格引擎核心（Gmsh、Triangle、TetGen）；Python: scipy.spatial.Delaunay；MATLAB: delaunayTriangulation。",
+    "tags": ["德勞內三角剖分", "非結構網格", "網格品質"]
+  },
+  {
+    "id": "NUM-140",
+    "category": "偏微分方程數值解：有限差分法與有限體積法",
+    "zh": "完美匹配層（PML）與無反射吸收邊界條件",
+    "en": "Perfectly Matched Layer (PML) & Absorbing Boundary Conditions",
+    "summary": "在有限計算域內模擬無界開放空間的電磁、聲學或彈性波傳播時，人為截斷邊界會引發虛假反射；貝倫格（Berenger）完美匹配層透過複座標拉伸在邊界外層構造對所有入射角與頻率波阻抗皆零反射且指數衰減的人工吸收介質。",
+    "formula": "\\tilde{x} = x + \\frac{i}{\\omega}\\int_0^x \\sigma(s)\\,ds \\implies \\frac{\\partial}{\\partial \\tilde{x}} = \\frac{1}{1 + i\\sigma(x)/\\omega}\\frac{\\partial}{\\partial x}",
+    "links_and_code": "電磁 FDTD（Meep）、地震學波動模擬與聲學有限元素無界域截斷標準技術。",
+    "tags": ["PML", "吸收邊界", "複座標拉伸"]
+  },
+  {
+    "id": "NUM-141",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "變分原理、強形式與弱形式（分部積分降階）",
+    "en": "Variational Formulation: Strong vs. Weak Form",
+    "summary": "將原 PDE（強形式）乘以測試函數 v 並於定義域積分，再利用格林第一恆等式（高維分部積分）將二階導數平均分攤至試解函數 u 與測試函數 v 上，大幅降低解的光滑度要求（從 C^2 放寬至索伯列夫空間 H^1），並使紐曼邊界條件自然融入右端項。",
+    "formula": "\\text{Find } u \\in V:\\; a(u, v) = \\int_\\Omega \\nabla u \\cdot \\nabla v\\,dx = \\int_\\Omega f v\\,dx = L(v) \\quad \\forall v \\in V",
+    "links_and_code": "連結微積分分部積分（CALC-19）與泛函分析索伯列夫空間，為整個有限元素法之理論基石。",
+    "tags": ["弱形式", "變分原理", "索伯列夫空間"]
+  },
+  {
+    "id": "NUM-142",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "拉克斯-米爾格拉姆定理與雙線性型強制性",
+    "en": "Lax-Milgram Theorem & Coercivity",
+    "summary": "希爾伯特空間上弱形式問題 a(u,v)=L(v) 存在唯一解且連續依賴資料的根本定理：只要雙線性型 a 有界連續且滿足強制性（橢圓正定性 α‖u‖^2 ≤ a(u,u)），右端泛函 L 連續，則解存在唯一且對任意閉子空間 V_h 皆成立。",
+    "formula": "|a(u,v)| \\le M\\|u\\|\\|v\\|, \\quad a(u,u) \\ge \\alpha\\|u\\|^2 \\implies \\exists!\\, u \\in V,\\; \\|u\\|_V \\le \\frac{1}{\\alpha}\\|L\\|_{V^*}",
+    "links_and_code": "連結泛函分析里斯表示定理與橢圓 PDE 有限元素離散系統可逆性保證。",
+    "tags": ["拉克斯米爾格拉姆", "強制性", "適定性"]
+  },
+  {
+    "id": "NUM-143",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "伽遼金正交性與塞亞引理（最佳逼近估計）",
+    "en": "Galerkin Orthogonality & Céa's Lemma",
+    "summary": "伽遼金有限元素解 u_h 的誤差 e=u-u_h 在雙線性型內積下與整個離散子空間 V_h 嚴格正交；由此立得塞亞引理：有限元素解在能量範數意義下準最優（對稱時為嚴格最佳逼近），將 PDE 誤差分析直接轉化為函數空間多項式插值逼近問題。",
+    "formula": "a(u - u_h, v_h) = 0 \\;\\forall v_h \\in V_h \\implies \\|u - u_h\\|_V \\le \\frac{M}{\\alpha}\\inf_{v_h \\in V_h}\\|u - v_h\\|_V",
+    "links_and_code": "有限元素先驗誤差收斂階 O(h^p) 證明的兩大支柱定理。",
+    "tags": ["伽遼金正交", "塞亞引理", "先驗誤差"]
+  },
+  {
+    "id": "NUM-144",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "奧班-尼奇對偶論證與 L² 誤差估計",
+    "en": "Aubin-Nitsche Duality Argument & L² Error Estimate",
+    "summary": "透過構造以誤差 e=u-u_h 為右端項的伴隨（對偶）橢圓問題並結合伽遼金正交性與橢圓正則性，證明線性有限元素解在 L^2 範數下比能量範數 H^1 多收穫一階收斂精度（從 O(h) 提升至 O(h^2)）。",
+    "formula": "\\|u - u_h\\|_{L^2(\\Omega)} \\le C h \\|u - u_h\\|_{H^1(\\Omega)} \\le C' h^{p+1}\\|u\\|_{H^{p+1}(\\Omega)}",
+    "links_and_code": "揭示有限元素位移場與應力（梯度）場收斂速率相差一階的經典對偶技巧。",
+    "tags": ["奧班尼奇技巧", "對偶論證", "L2誤差估計"]
+  },
+  {
+    "id": "NUM-145",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "有限元素法（FEM）弱形式、形函數與剛度矩陣組裝",
+    "en": "Finite Element Method: Weak Form, Shape Functions & Stiffness Assembly",
+    "summary": "將複雜幾何域剖分為有限個子單元，透過分部積分建立弱形式，並在局部緊支撐分段多項式基底（帽函數／拉格朗日形函數 φ_i）上執行伽遼金離散化，逐單元計算局部剛度矩陣並依節點拓撲組裝為全域稀疏對稱線性系統 Ku=f。",
+    "formula": "u_h(x) = \\sum_{j=1}^{N} U_j \\phi_j(x), \\qquad K_{ij} = \\int_\\Omega \\nabla\\phi_j \\cdot \\nabla\\phi_i\\,dx, \\qquad K\\mathbf{U} = \\mathbf{F}",
+    "links_and_code": "連結微積分分部積分（CALC-19）與現代工程 CAE 核心；Python: FEniCSx, Firedrake, scikit-fem；MATLAB: PDE Toolbox。",
+    "tags": ["有限元素法", "FEM", "剛度矩陣", "形函數"]
+  },
+  {
+    "id": "NUM-146",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "參考單元、等參變換與高斯求積組裝",
+    "en": "Reference Elements, Isoparametric Mapping & Quadrature",
+    "summary": "將任意形狀（甚至曲邊）物理單元透過與場變數相同的形函數映射至標準參考單元（如 [-1,1]^2 或單位單純形），配合雅可比矩陣變換梯度與面積元，即可統一採用固定高斯求積點與權重高效組裝所有單元剛度與質量矩陣。",
+    "formula": "\\mathbf{x}(\\boldsymbol{\\xi}) = \\sum_a N_a(\\boldsymbol{\\xi})\\mathbf{x}_a, \\qquad \\int_K \\nabla\\phi_i\\cdot\\nabla\\phi_j\\,dx = \\int_{\\hat{K}} (J^{-T}\\hat{\\nabla}\\hat{\\phi}_i)\\cdot(J^{-T}\\hat{\\nabla}\\hat{\\phi}_j)|\\det J|\\,d\\boldsymbol{\\xi}",
+    "links_and_code": "所有通用有限元素軟體（Abaqus、ANSYS、deal.II）處理任意曲邊幾何的標準計算管線。",
+    "tags": ["等參單元", "參考單元", "雅可比變換"]
+  },
+  {
+    "id": "NUM-147",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "混合有限元素法與 LBB（inf-sup）穩定性條件",
+    "en": "Mixed Finite Element Methods & LBB inf-sup Condition",
+    "summary": "針對鞍點問題（如不可壓縮 Stokes 流體的速度-壓力耦合或不可壓縮彈性體），若隨意選用同階單元（如 P1-P1）將引發壓力棋盤鎖死；Ladyzhenskaya-Babuška-Brezzi（LBB）inf-sup 條件刻畫了穩定混合單元對（如 Taylor-Hood P2-P1 或 Raviart-Thomas 單元）必須滿足的相容不等式。",
+    "formula": "\\inf_{q_h \\in Q_h} \\sup_{\\mathbf{v}_h \\in \\mathbf{V}_h} \\frac{b(\\mathbf{v}_h, q_h)}{\\|\\mathbf{v}_h\\|_V \\|q_h\\|_Q} \\ge \\beta > 0",
+    "links_and_code": "不可壓縮流體有限元素、電磁邊單元（Nédélec）與達西滲流混合法設計準則。",
+    "tags": ["混合有限元素", "LBB條件", "Taylor-Hood"]
+  },
+  {
+    "id": "NUM-148",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "彼得羅夫-伽遼金法與流線迎風穩定化（SUPG）",
+    "en": "Petrov-Galerkin & Streamline Upwind Petrov-Galerkin (SUPG)",
+    "summary": "當對流遠大於擴散（高佩克萊數 Pe≫1）時，標準伽遼金法會產生嚴重的全域鋸齒振盪；彼得羅夫-伽遼金法允許測試空間異於試解空間，SUPG 透過沿流線方向對測試函數添加殘差相容擾動，在不引入橫向人工擴散的前提下消除振盪且維持高階精度。",
+    "formula": "a(u_h, v_h) + \\sum_K \\int_K \\tau_K (\\mathbf{b}\\cdot\\nabla v_h)\\,\\mathcal{R}(u_h)\\,dx = L(v_h)",
+    "links_and_code": "高雷諾數流體有限元素與對流主導傳質問題穩定化標準方法。",
+    "tags": ["SUPG", "彼得羅夫伽遼金", "對流主導"]
+  },
+  {
+    "id": "NUM-149",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "間斷伽遼金有限元素法（DG-FEM）",
+    "en": "Discontinuous Galerkin Finite Element Method",
+    "summary": "結合有限體積法的界面數值通量與有限元素法單元內任意高階多項式逼近：允許解在單元邊界間斷，質量矩陣呈塊對角可廉價求逆（極利顯式時間推進與 GPU 並行），自然支援局部守恆、非協調網格與 hp 自適應加密。",
+    "formula": "\\int_K u_t v\\,dx - \\int_K f(u)\\cdot\\nabla v\\,dx + \\int_{\\partial K} \\hat{f}(u^-, u^+; \\mathbf{n})\\,v^-\\,ds = 0",
+    "links_and_code": "高階可壓縮 CFD、波動傳播與電磁計算前沿方法；軟體：MFEM、PyFR、Nektar++。",
+    "tags": ["DG-FEM", "間斷伽遼金", "高階守恆"]
+  },
+  {
+    "id": "NUM-150",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "後驗誤差估計與自適應網格加密（AMR / hp-FEM）",
+    "en": "A Posteriori Error Estimation & Adaptive Mesh Refinement",
+    "summary": "在未知真解的情況下，僅憑當前計算解 u_h 的單元內部殘差與邊界法向導數跳躍量計算局部誤差指標 η_K，依「求解→估計→標記（Dörfler 準則）→加密」閉環自動在奇異角點或邊界層加密網格（h-加密）或提高多項式次數（p-加密），hp-FEM 可達指數收斂。",
+    "formula": "\\eta_K^2 = h_K^2\\|f + \\Delta u_h\\|_{L^2(K)}^2 + \\frac{1}{2}h_K\\|[\\nabla u_h \\cdot \\mathbf{n}]\\|_{L^2(\\partial K)}^2",
+    "links_and_code": "裂紋尖端應力奇異點與多尺度場自動求解核心；deal.II、FEniCSx 內建自適應模組。",
+    "tags": ["後驗誤差", "自適應網格", "hp-FEM"]
+  },
+  {
+    "id": "NUM-151",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "等幾何分析（IGA）",
+    "en": "Isogeometric Analysis",
+    "summary": "由 T. J. R. Hughes 提出，直接使用 CAD 幾何系統中的 B-樣條與非均勻有理 B-樣條（NURBS）作為有限元素場變數基底，徹底消除從 CAD 模型轉換至近似多邊形網格的幾何誤差，並天然具備 C^(p-1) 高階單元間光滑性。",
+    "formula": "u_h(\\boldsymbol{\\xi}) = \\sum_i R_{i,p}(\\boldsymbol{\\xi})\\, d_i, \\qquad R_{i,p}(\\xi) = \\frac{B_{i,p}(\\xi) w_i}{\\sum_j B_{j,p}(\\xi) w_j}",
+    "links_and_code": "薄殼結構力學（Kirchhoff-Love 殼四階 PDE）與設計-分析一體化 CAE 平台。",
+    "tags": ["等幾何分析", "IGA", "NURBS"]
+  },
+  {
+    "id": "NUM-152",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "邊界元素法（BEM）與基本解積分方程",
+    "en": "Boundary Element Method & Boundary Integral Equations",
+    "summary": "利用線性常係數 PDE 的格林基本解與格林第三恆等式，將體積區域問題完全轉化為僅在幾何邊界 ∂Ω 上的邊界積分方程，使離散維度降低一維且天然精確滿足無窮遠輻射條件；產生的稠密非對稱矩陣常搭配快速多極子法（FMM）加速至 O(N)。",
+    "formula": "c(\\mathbf{x})u(\\mathbf{x}) = \\int_{\\partial\\Omega} \\left[G(\\mathbf{x},\\mathbf{y})\\frac{\\partial u}{\\partial n_y} - u(\\mathbf{y})\\frac{\\partial G(\\mathbf{x},\\mathbf{y})}{\\partial n_y}\\right] dS_y",
+    "links_and_code": "外場聲學散射、天線電磁輻射、靜電場與線彈性斷裂力學標準工具；Python: bempp-cl。",
+    "tags": ["邊界元素法", "BEM", "格林基本解"]
+  },
+  {
+    "id": "NUM-153",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "傅立葉譜方法與快速微分矩陣",
+    "en": "Fourier Spectral Methods & Spectral Differentiation",
+    "summary": "對週期性定義域上的無窮光滑函數，以三角多項式全域基底展開並透過 FFT 轉入頻域，使空間求導簡化為單純乘以 ik（m 階導數乘以 (ik)^m），誤差以超越任何多項式階數的指數速度 O(e^(-cN)) 衰減（譜精度）。",
+    "formula": "\\widehat{\\left(\\frac{\\partial^m u}{\\partial x^m}\\right)}_k = (ik)^m \\hat{u}_k, \\qquad \\text{Cost} = O(N\\log N)",
+    "links_and_code": "均勻各向同性湍流 DNS、週期晶體量子模擬與孤子方程；Python: numpy.fft, Dedalus。",
+    "tags": ["傅立葉譜方法", "譜精度", "頻域微分"]
+  },
+  {
+    "id": "NUM-154",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "切比雪夫譜配置法與切比雪夫微分矩陣",
+    "en": "Chebyshev Spectral Collocation & Differentiation Matrices",
+    "summary": "針對非週期有限區間 [-1,1] 的 PDE，於切比雪夫-高斯-洛巴托節點 x_j=cos(jπ/N) 上構造全域插值多項式並求導，形成 (N+1)×(N+1) 切比雪夫微分矩陣 D_N（或以快速餘弦變換施加），兼具免疫龍格現象與解析解指數收斂特性。",
+    "formula": "u'(x_i) \\approx \\sum_{j=0}^{N} (D_N)_{ij} u(x_j), \\qquad x_j = \\cos\\left(\\frac{j\\pi}{N}\\right)",
+    "links_and_code": "流體穩定性 Orr-Sommerfeld 特徵值問題與高精度一維／二維非週期 PDE；MATLAB: Chebfun；Python: Dedalus。",
+    "tags": ["切比雪夫配置法", "譜微分矩陣", "非週期譜法"]
+  },
+  {
+    "id": "NUM-155",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "偽譜法與混疊誤差消去（3/2 規則）",
+    "en": "Pseudospectral Methods & Dealiasing 3/2 Rule",
+    "summary": "處理非線性項（如 u·∇u）時，在頻域直接計算捲積耗費 O(N^2)；偽譜法改在物理空間逐點相乘再以 FFT 切回頻域降至 O(N log N)，但二次乘積會產生高頻回折至低頻的混疊誤差，透過在頻域補零擴展至 3N/2 點（Orszag 3/2 規則）可徹底消除二次混疊。",
+    "formula": "\\widehat{u v} = \\mathcal{F}\\left(\\mathcal{F}^{-1}_{3N/2}(\\hat{u}) \\odot \\mathcal{F}^{-1}_{3N/2}(\\hat{v})\\right)_{|k| \\le N/2}",
+    "links_and_code": "全球大氣環流譜模式、湍流偽譜模擬器與非線性光學模擬必備去混疊技巧。",
+    "tags": ["偽譜法", "混疊誤差", "3/2規則"]
+  },
+  {
+    "id": "NUM-156",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "譜元素法（SEM）與高斯-洛巴托-勒讓德節點",
+    "en": "Spectral Element Method & Gauss-Lobatto-Legendre Nodes",
+    "summary": "融合有限元素處理複雜幾何的彈性與譜方法的高階指數收斂性：於每個六面體／四邊形單元內採用高次（p=5~12）張量積高斯-洛巴托-勒讓德（GLL）節點，令插值節點與求積節點重合從而獲得嚴格對角質量矩陣，並以和分解（Sum-Factorization）將運算從 O(p^6) 降至 O(p^4)。",
+    "formula": "M_{ij}^K = \\sum_{q} w_q \\phi_i(\\xi_q)\\phi_j(\\xi_q) |\\det J(\\xi_q)| = w_i |\\det J(\\xi_i)|\\,\\delta_{ij}",
+    "links_and_code": "全球地震波傳播（SPECFEM3D）與百萬核超級電腦湍流模擬（Nek5000 / NekRS）核心架構。",
+    "tags": ["譜元素法", "SEM", "GLL節點", "和分解"]
+  },
+  {
+    "id": "NUM-157",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "徑向基函數（RBF）無網格插值與 PDE 求解",
+    "en": "Radial Basis Function (RBF) Meshfree Methods",
+    "summary": "僅依據散亂點間歐氏距離 r=‖x-x_j‖ 構造全域或局部無網格逼近（如高斯核、多二次核 MQ、薄板樣條 TPS 或緊支撐 Wendland 核）；完全無須生成拓撲網格且對空間維度不敏感，Kansa 配置法與局部 RBF-FD 已廣泛用於球面大氣與散亂資料 PDE 求解。",
+    "formula": "s(\\mathbf{x}) = \\sum_{j=1}^{N} \\lambda_j \\phi\\left(\\|\\mathbf{x} - \\mathbf{x}_j\\|_2\\right) + \\sum_{k=1}^{M} \\gamma_k p_k(\\mathbf{x})",
+    "links_and_code": "高維代理模型、散亂點雲曲面重建與球面地質流體；Python: scipy.interpolate.RBFInterpolator。",
+    "tags": ["徑向基函數", "RBF", "無網格法"]
+  },
+  {
+    "id": "NUM-158",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "移動最小平方法與無單元伽遼金法（EFG）",
+    "en": "Moving Least Squares & Element-Free Galerkin Method",
+    "summary": "在每個查詢點 x 鄰域內以緊支撐權重函數執行局部加權最小平方多項式擬合（移動最小平方 MLS），生成僅依賴節點雲而不需單元拓撲連接的高階光滑形函數；代入弱形式即構成無單元伽遼金法，極適合裂紋動態擴展與大變形固體模擬。",
+    "formula": "J(\\mathbf{a}(\\mathbf{x})) = \\sum_{I=1}^{n} w(\\mathbf{x} - \\mathbf{x}_I)\\left[\\mathbf{p}^T(\\mathbf{x}_I)\\mathbf{a}(\\mathbf{x}) - u_I\\right]^2",
+    "links_and_code": "動態斷裂力學、衝擊大變形模擬與點雲曲面平滑重建（MLS Surface）。",
+    "tags": ["移動最小平方", "MLS", "無單元伽遼金"]
+  },
+  {
+    "id": "NUM-159",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "光滑粒子流體動力學（SPH）",
+    "en": "Smoothed Particle Hydrodynamics",
+    "summary": "純拉格朗日無網格粒子法：將連續流體離散為攜帶質量、速度與能量的移動粒子群，透過光滑核函數 W(r, h) 捲積近似場量及其空間導數；天生滿足質量守恆且能輕鬆模擬飛濺、潰壩、天體碰撞與爆炸碎裂等極端自由表面大變形。",
+    "formula": "A(\\mathbf{r}_i) \\approx \\sum_j m_j \\frac{A_j}{\\rho_j} W(\\|\\mathbf{r}_i - \\mathbf{r}_j\\|, h), \\qquad \\nabla A_i \\approx \\sum_j m_j \\frac{A_j}{\\rho_j} \\nabla_i W_{ij}",
+    "links_and_code": "星系演化天體物理、海工波浪衝擊模擬（DualSPHysics）與電影特效流體引擎。",
+    "tags": ["SPH", "粒子法", "拉格朗日流體"]
+  },
+  {
+    "id": "NUM-160",
+    "category": "有限元素法、譜方法與無網格法",
+    "zh": "物理資訊神經網路（PINNs）與神經算子（FNO / DeepONet）",
+    "en": "Physics-Informed Neural Networks & Neural Operators",
+    "summary": "科學機器學習兩大典範：PINNs 以自動微分計算神經網路輸出對時空座標的精確導數，將 PDE 殘差與邊界條件納入損失函數實現無網格求解與反問題參數辨識；傅立葉神經算子（FNO）與 DeepONet 則直接學習無窮維函數空間間的解算子映射，達成跨解析度毫秒級推論。",
+    "formula": "\\mathcal{L}(\\theta) = \\lambda_{\\text{pde}}\\|\\mathcal{N}[u_\\theta] - f\\|_{\\Omega}^2 + \\lambda_{\\text{bc}}\\|\\mathcal{B}[u_\\theta] - g\\|_{\\partial\\Omega}^2 + \\lambda_{\\text{data}}\\|u_\\theta - u_{\\text{obs}}\\|^2",
+    "links_and_code": "結合自動微分、偏微分方程與深度學習的新一代科學計算；Python: DeepXDE, NVIDIA Modulus, NeuralOperator。",
+    "tags": ["PINNs", "神經算子", "FNO", "科學機器學習"]
+  },
+  {
+    "id": "NUM-161",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "凸最佳化一階／二階最優性條件與 KKT 系統",
+    "en": "Convex Optimization Optimality & KKT Conditions",
+    "summary": "無約束光滑問題的局部極小點必滿足一階駐點 ∇f(x*)=0 與二階半正定 ∇²f(x*)⪰0；對含等式與不等式約束問題，KKT 條件統一了原始可行性、對偶非負性、互補鬆弛性與拉格朗日駐點條件，在凸問題且滿足 Slater 條件下為全域最優的充要條件。",
+    "formula": "\\nabla f(x^*) + \\sum_i \\lambda_i \\nabla h_i(x^*) + \\sum_j \\mu_j \\nabla g_j(x^*) = 0, \\quad \\mu_j \\ge 0,\\; \\mu_j g_j(x^*) = 0",
+    "links_and_code": "連結微積分拉格朗日乘數（CALC-153）與所有數值約束最佳化求解器停止判準；Python: CVXPY。",
+    "tags": ["KKT條件", "凸最佳化", "最優性條件"]
+  },
+  {
+    "id": "NUM-162",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "最速下降法與條件數鋸齒現象",
+    "en": "Steepest Descent & Condition-Number Zigzagging",
+    "summary": "沿負梯度方向 -∇f(x_k) 推進的最基礎一階最佳化演算法；在正定二次函數上，相鄰搜尋方向彼此正交導致在狹長橢圓等高線峽谷中劇烈鋸齒震盪，線性收斂速率受限於 (κ-1)/(κ+1)，病態問題（κ≫1）收斂極為緩慢。",
+    "formula": "x_{k+1} = x_k - \\alpha_k \\nabla f(x_k), \\qquad \\frac{f(x_{k+1})-f(x^*)}{f(x_k)-f(x^*)} \\le \\left(\\frac{\\kappa(H)-1}{\\kappa(H)+1}\\right)^2",
+    "links_and_code": "對比共軛梯度法（√κ 依賴）與牛頓法（尺度不變性）的經典基準。",
+    "tags": ["最速下降法", "梯度下降", "鋸齒收斂"]
+  },
+  {
+    "id": "NUM-163",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "線搜尋條件（Armijo、Wolfe 與強 Wolfe 條件）",
+    "en": "Line Search Conditions: Armijo, Wolfe & Strong Wolfe",
+    "summary": "精確一維極小化代價過高，實務採用非精確線搜尋選取步長 α_k：Armijo 條件確保函數值充分下降（防止步長過大），曲率條件則防止步長過小並確保 BFGS 擬牛頓更新維持正定性（s_k^T y_k > 0），合稱 Wolfe 條件。",
+    "formula": "f(x_k+\\alpha p_k) \\le f(x_k) + c_1\\alpha\\nabla f_k^T p_k, \\qquad |\\nabla f(x_k+\\alpha p_k)^T p_k| \\le c_2|\\nabla f_k^T p_k| \\; (0<c_1<c_2<1)",
+    "links_and_code": "BFGS 與非線性 CG 收斂保證的關鍵組件；Python: scipy.optimize.line_search。",
+    "tags": ["線搜尋", "Wolfe條件", "Armijo條件"]
+  },
+  {
+    "id": "NUM-164",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "非線性共軛梯度法（Fletcher-Reeves 與 Polak-Ribière）",
+    "en": "Nonlinear Conjugate Gradient: FR & PR+",
+    "summary": "將線性共軛梯度法推廣至一般大規模無約束非線性函數極小化：每步僅需儲存少量向量（O(n) 記憶體），透過 Fletcher-Reeves、Polak-Ribière（PR+ 截斷負 β 具備自動重啟特性）或 Hager-Zhang 公式更新共軛係數 β_k。",
+    "formula": "p_{k+1} = -g_{k+1} + \\beta_k p_k, \\qquad \\beta_k^{\\text{FR}} = \\frac{\\|g_{k+1}\\|_2^2}{\\|g_k\\|_2^2}, \\quad \\beta_k^{\\text{PR+}} = \\max\\left(0, \\frac{g_{k+1}^T(g_{k+1}-g_k)}{\\|g_k\\|_2^2}\\right)",
+    "links_and_code": "大規模反問題、地球物理全波形反演與影像重建；Python: scipy.optimize.minimize(method='CG')。",
+    "tags": ["非線性CG", "Polak-Ribière", "大規模最佳化"]
+  },
+  {
+    "id": "NUM-165",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "牛頓最佳化法與修正黑塞矩陣正定化",
+    "en": "Newton's Method for Optimization & Hessian Modification",
+    "summary": "利用二階泰勒展開構造局部二次模型並直接移至其駐點，在強凸局部極小點附近達二次收斂且具仿射尺度不變性；遠離極小點時黑塞矩陣可能不定（導致走向鞍點或極大值），實務透過修正楚列斯基分解添加對角偏移 E_k 或改用信賴域確保下降方向。",
+    "formula": "\\left(\\nabla^2 f(x_k) + E_k\\right) p_k = -\\nabla f(x_k), \\qquad \\nabla^2 f(x_k) + E_k \\succ 0",
+    "links_and_code": "中小規模高精度無約束最佳化與截斷牛頓-CG（Newton-CG）框架；Python: scipy.optimize.minimize(method='Newton-CG'/'trust-ncg')。",
+    "tags": ["牛頓最佳化", "黑塞矩陣", "修正楚列斯基"]
+  },
+  {
+    "id": "NUM-166",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "擬牛頓法（BFGS 與 DFP 秩二更新）",
+    "en": "Quasi-Newton Methods: BFGS & DFP Rank-Two Updates",
+    "summary": "無須計算與分解昂貴的真實黑塞矩陣，僅利用連續步位移 s_k 與梯度差 y_k，透過滿足割線方程與對稱正定保持的最小變化秩二更新維護逆黑塞近似矩陣 H_k，實現 O(n^2) 每步成本與局部超線性收斂；BFGS 具備自我修正能力，表現遠優於早期 DFP。",
+    "formula": "H_{k+1} = (I - \\rho_k s_k y_k^T) H_k (I - \\rho_k y_k s_k^T) + \\rho_k s_k s_k^T, \\qquad \\rho_k = \\frac{1}{y_k^T s_k}",
+    "links_and_code": "光滑無約束最佳化界最成功的通用演算法；Python: scipy.optimize.minimize(method='BFGS')；MATLAB: fminunc。",
+    "tags": ["BFGS", "擬牛頓法", "秩二更新"]
+  },
+  {
+    "id": "NUM-167",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "有限記憶體擬牛頓法（L-BFGS 與 L-BFGS-B）",
+    "en": "Limited-Memory BFGS & Box-Constrained L-BFGS-B",
+    "summary": "當變數維度 n 達百萬以上時無法儲存 n×n 稠密逆黑塞矩陣 H_k；L-BFGS 僅保留最近 m（通常 5~20）組向量對 (s_i, y_i)，透過雙迴圈遞迴在 O(mn) 時間與記憶體內隱式計算搜尋方向 H_k g_k；L-BFGS-B 進一步支援變數上下界盒狀約束。",
+    "formula": "p_k = -\\operatorname{TwoLoopRecursion}\\left(\\{(s_i, y_i)\\}_{i=k-m}^{k-1},\\; \\nabla f(x_k)\\right), \\qquad \\text{Memory} = O(mn)",
+    "links_and_code": "大型機器學習邏輯迴歸、PINNs 訓練與氣象四維變分資料同化主力；Python: scipy.optimize.minimize(method='L-BFGS-B'), torch.optim.LBFGS。",
+    "tags": ["L-BFGS", "L-BFGS-B", "雙迴圈遞迴"]
+  },
+  {
+    "id": "NUM-168",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "高斯-牛頓法與非線性最小平方問題",
+    "en": "Gauss-Newton Method for Nonlinear Least Squares",
+    "summary": "專為極小化殘差平方和 f(x)=½‖r(x)‖_2^2 設計：利用黑塞矩陣特殊結構 ∇²f = J^T J + ∑r_i ∇²r_i，在小殘差問題下忽略昂貴的二階殘差項而直接以半正定近似 J^T J 求解線性最小平方步，無須二階導數即可獲近二次收斂速率。",
+    "formula": "\\left(J_k^T J_k\\right) p_k = -J_k^T r_k \\iff p_k = \\arg\\min_p \\|J_k p + r_k\\|_2^2",
+    "links_and_code": "非線性曲線擬合、電腦視覺光束法平差（Bundle Adjustment）與 SLAM 姿態圖最佳化核心。",
+    "tags": ["高斯牛頓法", "非線性最小平方", "雅可比近似"]
+  },
+  {
+    "id": "NUM-169",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "萊文伯格-馬誇特演算法（Levenberg-Marquardt）",
+    "en": "Levenberg-Marquardt Damped Least Squares",
+    "summary": "在高斯-牛頓方程中加入動態調整的阻尼參數 λ_k ≥ 0（等價於信賴域約束），使演算法於 λ_k 大時平滑退化為穩健的梯度下降、於 λ_k 小時切換為高速的高斯-牛頓法，徹底克服雅可比秩虧或遠離真解時發散的弱點。",
+    "formula": "\\left(J_k^T J_k + \\lambda_k D_k^T D_k\\right) p_k = -J_k^T r_k",
+    "links_and_code": "工業界非線性資料擬合與 3D 視覺幾何最佳化黃金標準；Python: scipy.optimize.least_squares(method='lm'/'trf')；MATLAB: lsqnonlin；C++: Ceres Solver。",
+    "tags": ["萊文伯格馬誇特", "阻尼最小平方", "Ceres"]
+  },
+  {
+    "id": "NUM-170",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "單純形法與大 M／兩階段線性規劃",
+    "en": "Simplex Method for Linear Programming",
+    "summary": "丹齊格（Dantzig）創立的線性規劃經典演算法：利用最佳解必落於可行多胞體頂點之幾何性質，透過樞軸換基沿多胞體邊緣單調改善目標值；雖理論最壞情況為指數步數（Klee-Minty 立方體），實務上結合修正單純形與 LU 更新常在 O(m) 步內求得精確頂點解。",
+    "formula": "\\min\\; c^T x \\quad \\text{s.t. } Ax = b,\\; x \\ge 0; \\qquad \\bar{c}_N = c_N - N^T B^{-T} c_B \\ge 0",
+    "links_and_code": "運籌學、供應鏈排程與整數規劃分支定界子問題求解核心；Python: scipy.optimize.linprog(method='highs-ds')；HiGHS / Gurobi。",
+    "tags": ["單純形法", "線性規劃", "多胞體頂點"]
+  },
+  {
+    "id": "NUM-171",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "原-對偶內點法與中心路徑（對數障礙函數）",
+    "en": "Primal-Dual Interior-Point Methods & Central Path",
+    "summary": "不同於沿邊界頂點遊走的單純形法，內點法以對數障礙項 -μ∑ln(x_i) 保持迭代嚴格位於可行域內部，透過牛頓法沿平滑的「中心路徑」驅動障礙參數 μ→0 同時滿足原問題、對偶與互補鬆弛條件，具備多項式時間複雜度 O(√n log(1/ε)) 且可統一求解 LP、QP、SOCP 與 SDP。",
+    "formula": "X S e = \\mu e, \\qquad A x = b, \\qquad A^T y + s = c, \\qquad (x, s) > 0",
+    "links_and_code": "大規模凸與非線性約束最佳化主力；軟體：IPOPT、MOSEK、Clarabel；Python: scipy.optimize.linprog(method='highs-ipm')。",
+    "tags": ["內點法", "中心路徑", "障礙函數", "多項式時間"]
+  },
+  {
+    "id": "NUM-172",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "增廣拉格朗日法與乘子交替方向法（ADMM）",
+    "en": "Augmented Lagrangian & Alternating Direction Method of Multipliers",
+    "summary": "增廣拉格朗日法在傳統拉格朗日函數中加入二次懲罰項 (ρ/2)‖Ax+Bz-c‖^2 以改善收斂並免除懲罰係數趨無窮的病態性；ADMM 進一步以高斯-賽德爾方式交替極小化分裂變數 x 與 z 並做對偶上升，非常適合不可微正則項（如 L1/核範數）與分散式大規模統計學習。",
+    "formula": "x^{k+1} = \\arg\\min_x \\mathcal{L}_\\rho(x, z^k, u^k), \\quad z^{k+1} = \\arg\\min_z \\mathcal{L}_\\rho(x^{k+1}, z, u^k), \\quad u^{k+1} = u^k + Ax^{k+1} + Bz^{k+1} - c",
+    "links_and_code": "LASSO、壓縮感知、強健 PCA（RPCA）與分散式共識最佳化標準引擎；軟體：OSQP。",
+    "tags": ["ADMM", "增廣拉格朗日", "算子分裂最佳化"]
+  },
+  {
+    "id": "NUM-173",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "序列二次規劃（SQP）",
+    "en": "Sequential Quadratic Programming",
+    "summary": "針對一般非線性約束最佳化問題的最強大演算法之一：在每個迭代點以拉格朗日函數的二次模型近似目標、線性化等式與不等式約束，構建並求解一個二次規劃（QP）子問題獲得搜尋方向與乘子更新，本質上等價於對 KKT 系統套用牛頓／擬牛頓法。",
+    "formula": "\\min_p\\; \\nabla f_k^T p + \\frac{1}{2} p^T B_k p \\quad \\text{s.t. } \\nabla h_k^T p + h_k = 0,\\; \\nabla g_k^T p + g_k \\le 0",
+    "links_and_code": "航太軌跡最佳化、機器人動力學控制與結構拓撲設計；Python: scipy.optimize.minimize(method='SLSQP')；MATLAB: fmincon('sqp')；SNOPT。",
+    "tags": ["SQP", "序列二次規劃", "非線性約束"]
+  },
+  {
+    "id": "NUM-174",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "近端梯度法與快速迭代收縮閾值演算法（ISTA / FISTA）",
+    "en": "Proximal Gradient Method, ISTA & FISTA",
+    "summary": "針對「光滑凸項 f(x) + 非光滑簡單正則項 g(x)」的複合最佳化問題，先對光滑項走梯度下降步，再對非光滑項套用近端算子（當 g(x)=λ‖x‖_1 時即為軟閾值收縮算子 ISTA）；結合涅斯捷羅夫外推步的 FISTA 可將收斂速率從 O(1/k) 加速至最優 O(1/k^2)。",
+    "formula": "x_{k+1} = \\operatorname{prox}_{\\alpha g}\\left(x_k - \\alpha \\nabla f(x_k)\\right), \\qquad \\operatorname{prox}_{\\lambda\\|\\cdot\\|_1}(v)_i = \\operatorname{sign}(v_i)\\max(|v_i|-\\lambda, 0)",
+    "links_and_code": "稀疏信號恢復、醫學影像總變差去噪（TV Denoising）與高維統計 LASSO 核心演算法。",
+    "tags": ["近端梯度", "FISTA", "軟閾值", "稀疏最佳化"]
+  },
+  {
+    "id": "NUM-175",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "涅斯捷羅夫加速梯度法與重球動量法",
+    "en": "Nesterov Accelerated Gradient & Heavy-Ball Momentum",
+    "summary": "透過引入歷史位移慣性（Polyak 重球動量）抑制峽谷震盪；涅斯捷羅夫加速法（NAG）改在「前瞻外推點」計算梯度，在凸光滑函數上嚴格達到一階黑箱演算法的理論下界 O(1/k^2)（強凸下達 (√κ-1)/(√κ+1) 速率），大幅超越標準梯度下降。",
+    "formula": "y_k = x_k + \\beta_k(x_k - x_{k-1}), \\qquad x_{k+1} = y_k - \\alpha \\nabla f(y_k)",
+    "links_and_code": "凸最佳化一階加速理論里程碑，亦為深度學習動量優化器的直接數學原型。",
+    "tags": ["涅斯捷羅夫加速", "動量法", "最優一階速率"]
+  },
+  {
+    "id": "NUM-176",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "隨機梯度下降（SGD）與自適應動量演算法（Adam / AdaGrad）",
+    "en": "Stochastic Gradient Descent & Adaptive Optimizers",
+    "summary": "面對海量樣本經驗風險極小化，SGD 僅以小批次（Mini-batch）無偏隨機梯度更新參數，每步成本與總資料量無關；Adam 與 AdamW 結合一階動量估計與二階梯度平方指數移動平均（逐座標自適應預處理）並解耦權重衰減，成為大規模神經網路訓練標準。",
+    "formula": "m_t = \\beta_1 m_{t-1} + (1-\\beta_1)g_t, \\quad v_t = \\beta_2 v_{t-1} + (1-\\beta_2)g_t^2, \\quad \\theta_{t+1} = \\theta_t - \\eta\\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t}+\\varepsilon}",
+    "links_and_code": "現代深度學習與大型語言模型訓練核心；Python: PyTorch (torch.optim.AdamW), Optax (JAX)。",
+    "tags": ["SGD", "Adam", "隨機最佳化"]
+  },
+  {
+    "id": "NUM-177",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "無導數最佳化（Nelder-Mead 單純形法與 Powell 法）",
+    "en": "Derivative-Free Optimization: Nelder-Mead & Powell's Method",
+    "summary": "針對目標函數含雜訊、不可微或來自黑箱模擬器而無法獲取導數的低中維問題：Nelder-Mead 維護 n+1 個頂點構成的單純形，透過反射、擴張、收縮與緊縮四種幾何操作向極小值爬行；Powell 法則沿共軛方向組輪流執行一維搜尋。",
+    "formula": "x_r = \\bar{x} + \\alpha(\\bar{x} - x_{\\text{worst}}), \\qquad \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i",
+    "links_and_code": "黑箱模擬參數調校與實驗設計；Python: scipy.optimize.minimize(method='Nelder-Mead'/'Powell')；MATLAB: fminsearch。",
+    "tags": ["無導數最佳化", "Nelder-Mead", "黑箱搜尋"]
+  },
+  {
+    "id": "NUM-178",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "黃金分割搜尋法與布倫特一維極小化",
+    "en": "Golden-Section Search & Brent's 1D Minimization",
+    "summary": "對單峰函數於包夾區間 [a, b] 上極小化，黃金分割法以黃金比例 φ=(√5-1)/2≈0.618 佈設內點，每次迭代皆可重用一個舊函數值使區間穩定縮小；布倫特法將其與局部拋物線插值結合，兼得無條件收斂與光滑點超線性加速。",
+    "formula": "c = b - \\frac{b - a}{\\varphi}, \\quad d = a + \\frac{b - a}{\\varphi}, \\qquad \\varphi = \\frac{1+\\sqrt{5}}{2}",
+    "links_and_code": "一維無導數極小化標準演算法；Python: scipy.optimize.minimize_scalar(method='brent'/'bounded')；MATLAB: fminbnd。",
+    "tags": ["黃金分割搜尋", "布倫特極小化", "單峰函數"]
+  },
+  {
+    "id": "NUM-179",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "座標下降法與塊座標下降（BCD）",
+    "en": "Coordinate Descent & Block Coordinate Descent",
+    "summary": "每次固定其餘變數，僅對單一座標或單一變數區塊求精確或近似極小化並循環更新；當目標函數具可分離非光滑正則項（如 LASSO、彈性網路、非負矩陣分解 NMF）時，單座標子問題有閉式解，運算極輕量且實務極快。",
+    "formula": "x_i^{(k+1)} = \\arg\\min_{z \\in \\mathbb{R}} f\\left(x_1^{(k+1)}, \\dots, x_{i-1}^{(k+1)}, z, x_{i+1}^{(k)}, \\dots, x_n^{(k)}\\right)",
+    "links_and_code": "scikit-learn Lasso/ElasticNet（glmnet 演算法）與張量分解交替最小平方（ALS）核心。",
+    "tags": ["座標下降", "塊座標下降", "可分離正則"]
+  },
+  {
+    "id": "NUM-180",
+    "category": "數值最佳化、非線性最小平方與變分演算法",
+    "zh": "伴隨狀態法與 PDE 約束最佳化梯度計算",
+    "en": "Adjoint State Method for PDE-Constrained Optimization",
+    "summary": "在形狀最佳化、反問題與最佳控制中，設計參數 p 維度可達百萬，若用有限差分估計目標 J(u(p),p) 梯度需解百萬次 PDE；伴隨法僅需額外求解「一次」線性伴隨 PDE 取得伴隨變數 λ，即可以與參數個數完全無關的代價算出完整精確梯度（與反向模式自動微分一脈相承）。",
+    "formula": "\\left(\\frac{\\partial R}{\\partial u}\\right)^T \\lambda = -\\left(\\frac{\\partial J}{\\partial u}\\right)^T, \\qquad \\frac{dJ}{dp} = \\frac{\\partial J}{\\partial p} + \\lambda^T \\frac{\\partial R}{\\partial p}",
+    "links_and_code": "飛行器翼型氣動減阻設計、地震全波形反演（FWI）與氣象 4D-Var 資料同化關鍵演算法；Python: dolfin-adjoint。",
+    "tags": ["伴隨狀態法", "PDE約束最佳化", "反問題梯度"]
+  },
+  {
+    "id": "NUM-181",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "離散傅立葉變換（DFT）與庫利-圖基快速傅立葉變換（FFT）",
+    "en": "Discrete Fourier Transform & Cooley-Tukey FFT",
+    "summary": "直接計算長度 N 的離散傅立葉變換需 O(N^2) 次複數乘加；庫利-圖基（Cooley-Tukey）FFT 利用單位根的週期性與對稱性，將序列按奇偶分治遞迴拆解，一舉將複雜度壓低至 O(N log N)，並列二十世紀最具影響力之十大數值演算法。",
+    "formula": "X_k = \\sum_{n=0}^{N-1} x_n e^{-i 2\\pi k n / N} = E_k + e^{-i 2\\pi k / N} O_k, \\qquad \\text{Flops} \\approx 5 N \\log_2 N",
+    "links_and_code": "訊號處理、光學、譜方法 PDE 與大整數乘法基石；Python: scipy.fft, numpy.fft；C/C++: FFTW, cuFFT；MATLAB: fft。",
+    "tags": ["FFT", "庫利圖基", "分治演算法"]
+  },
+  {
+    "id": "NUM-182",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "快速捲積定理、零填充與循環捲積",
+    "en": "Fast Convolution Theorem & Zero-Padding",
+    "summary": "依據離散捲積定理，時域／空間域的循環捲積在頻域等價於逐點相乘；透過對兩序列補零至長度至少 N+M-1 再執行 FFT 相乘與逆 FFT，即可將線性捲積、托普利茨矩陣向量乘與多項式乘法的計算量從 O(N^2) 降至 O(N log N)。",
+    "formula": "x * y = \\mathcal{F}^{-1}\\left(\\mathcal{F}(x_{\\text{pad}}) \\odot \\mathcal{F}(y_{\\text{pad}})\\right)",
+    "links_and_code": "大型影像濾波、音訊殘響（Overlap-Add/Save）與快速多項式算術；Python: scipy.signal.fftconvolve。",
+    "tags": ["快速捲積", "零填充", "托普利茨乘法"]
+  },
+  {
+    "id": "NUM-183",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "離散餘弦變換（DCT）與快速泊松求解器",
+    "en": "Discrete Cosine Transform & Fast Poisson Solvers",
+    "summary": "離散餘弦／正弦變換（DCT/DST）為偶對稱或奇對稱延拓的實數快速變換，能量高度集中於低頻且可經 FFT 在 O(N log N) 完成；由於離散拉普拉斯算子在狄利克雷或紐曼邊界下的特徵向量恰為正弦／餘弦基，可直接於頻域單次除法實現矩形域 O(N log N) 快速泊松求解。",
+    "formula": "\\hat{u}_{k,l} = \\frac{\\hat{f}_{k,l}}{\\lambda_k + \\lambda_l}, \\qquad \\lambda_k = \\frac{4}{h^2}\\sin^2\\left(\\frac{k\\pi}{2(N+1)}\\right)",
+    "links_and_code": "JPEG/MP3 媒體壓縮、不可壓縮流壓力泊松快速求解與切比雪夫展開轉換；Python: scipy.fft.dct, dst。",
+    "tags": ["DCT", "DST", "快速泊松求解器"]
+  },
+  {
+    "id": "NUM-184",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "離散小波變換（DWT）與多解析度濾波器組",
+    "en": "Discrete Wavelet Transform & Multiresolution Analysis",
+    "summary": "克服傅立葉基底缺乏空間／時間局部性的限制，透過母小波的平移與二進縮放建構時頻雙局部正交基底（如 Haar 與 Daubechies 緊支撐小波）；馬拉（Mallat）金字塔濾波器組演算法可在嚴格線性時間 O(N) 內完成多尺度分解與稀疏壓縮。",
+    "formula": "\\psi_{j,k}(x) = 2^{j/2}\\psi(2^j x - k), \\qquad c_{j-1,k} = \\sum_n h_{n-2k} c_{j,n}, \\quad d_{j-1,k} = \\sum_n g_{n-2k} c_{j,n}",
+    "links_and_code": "JPEG 2000 壓縮、小波軟閾值去噪（VisuShrink）與奇異訊號多尺度檢測；Python: PyWavelets (pywt)；MATLAB: wavedec。",
+    "tags": ["小波變換", "DWT", "多解析度分析"]
+  },
+  {
+    "id": "NUM-185",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "非均勻快速傅立葉變換（NUFFT）",
+    "en": "Non-Uniform Fast Fourier Transform",
+    "summary": "將傳統僅限等距網格的 FFT 推廣至任意非均勻取樣點或非均勻頻率：透過光滑緊支撐擴展核（如 Kaiser-Bessel 或指數半圓核）將非均勻點展寬插值至過採樣均勻網格，執行標準 FFT 後再於頻域除以核的傅立葉變換反捲積，仍保持 O(N log N + M) 複雜度與機器精度。",
+    "formula": "f_k = \\sum_{j=1}^{M} c_j e^{-i k x_j} \\quad (x_j \\in [-\\pi, \\pi] \\text{ arbitrary})",
+    "links_and_code": "螺旋／徑向軌跡 MRI 醫學影像重建、射電天文成像與冷凍電鏡（Cryo-EM）；函式庫：FINUFFT。",
+    "tags": ["NUFFT", "非均勻取樣", "醫學影像重建"]
+  },
+  {
+    "id": "NUM-186",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "快速多極子演算法（FMM）與層次矩陣（H-Matrices）",
+    "en": "Fast Multipole Method & Hierarchical Matrices",
+    "summary": "針對長程 1/r 交互作用（N 體重力、庫侖靜電與 BEM 稠密矩陣），直接兩兩計算需 O(N^2)；Greengard-Rokhlin FMM 以四叉／八叉樹劃分空間，對遠場粒子群執行多極展開與局部展開平移（M2M/M2L/L2L），將矩陣向量乘降至最優 O(N)；其純代數推廣即為非對角塊低秩壓縮的層次矩陣（H-Matrix）。",
+    "formula": "\\Phi(z) = \\sum_{j=1}^{N} \\frac{q_j}{z - z_j} \\approx \\sum_{k=0}^{p} \\frac{a_k}{(z - z_0)^{k+1}} \\quad (|z-z_0| \\gg |z_j-z_0|)",
+    "links_and_code": "二十世紀十大演算法之一；分子靜電、星系 N 體模擬與億級未知數電磁散射快速求解（FMM3D / H2Lib）。",
+    "tags": ["快速多極子", "FMM", "層次矩陣", "N體問題"]
+  },
+  {
+    "id": "NUM-187",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "偽隨機數產生器（Mersenne Twister 與 PCG）",
+    "en": "Pseudorandom Number Generators: Mersenne Twister & PCG",
+    "summary": "科學模擬仰賴可重現且通過嚴格統計檢定（TestU01 BigCrush）的高品質確定性偽隨機序列：經典梅森旋轉（MT19937）具 2^19937-1 超長週期，現代 PCG64 與 Philox 則具備更小狀態記憶體、更高統計品質且原生支援 GPU 多執行緒獨立平行隨機串流。",
+    "formula": "s_{n+1} = (a s_n + c) \\bmod 2^{128}, \\qquad u_n = \\text{Permute}(s_n) / 2^{64} \\in [0, 1)",
+    "links_and_code": "蒙地卡羅模擬與深度學習可重現性基礎；Python: numpy.random.default_rng (PCG64), JAX key splitting。",
+    "tags": ["偽隨機數", "PCG64", "Mersenne Twister"]
+  },
+  {
+    "id": "NUM-188",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "蒙地卡羅積分與 O(N⁻¹/²) 維度無關收斂率",
+    "en": "Monte Carlo Integration & Dimension-Independent Convergence",
+    "summary": "以均勻隨機抽樣的樣本平均估計高維積分 I = ∫ f(x)dx；由大數法則與中央極限定理，其均方根誤差以 σ/√N 速率收斂，雖在低維遠慢於高斯求積，卻徹底免疫維度災難（收斂階與維度 d 完全無關），成為高維積分唯一通解。",
+    "formula": "\\hat{I}_N = \\frac{|\\Omega|}{N}\\sum_{i=1}^{N} f(X_i), \\qquad \\text{RMSE}(\\hat{I}_N) = \\frac{|\\Omega|\\,\\sigma(f)}{\\sqrt{N}} = O\\left(N^{-1/2}\\right)",
+    "links_and_code": "物理光線追蹤渲染、核粒子輸運模擬與高維金融衍生品定價核心。",
+    "tags": ["蒙地卡羅", "高維積分", "免疫維度災難"]
+  },
+  {
+    "id": "NUM-189",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "變異數縮減技術（重要性抽樣、對偶變數與控制變數）",
+    "en": "Variance Reduction: Importance Sampling, Antithetic & Control Variates",
+    "summary": "在不改動 O(N^(-1/2)) 階數的前提下大幅壓低誤差分子標準差 σ：重要性抽樣改從與 |f(x)| 成比例的提議分佈 q(x) 抽樣並乘以似然比權重（稀有事件估計關鍵）；對偶變數利用負相關樣本對抵消波動；控制變數則借助已知精確期望的相似函數消除主體變異。",
+    "formula": "\\mathbb{E}_p[f(X)] = \\mathbb{E}_q\\left[f(X)\\frac{p(X)}{q(X)}\\right], \\qquad \\hat{I}_{\\text{CV}} = \\hat{I}_f - c(\\hat{I}_g - \\mu_g)",
+    "links_and_code": "衍生品蒙地卡羅定價、稀有系統失效機率估計與強化學習離線策略評估必備技術。",
+    "tags": ["變異數縮減", "重要性抽樣", "控制變數"]
+  },
+  {
+    "id": "NUM-190",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "擬蒙地卡羅法與低差異序列（Sobol 與 Halton 序列）",
+    "en": "Quasi-Monte Carlo & Low-Discrepancy Sequences: Sobol/Halton",
+    "summary": "以確定性均勻填滿高維超立方體的低差異序列（如 Sobol、Halton 或格點規則）取代偽隨機點，依 Koksma-Hlawka 不等式將積分誤差從 O(N^(-1/2)) 大幅加速至近 O((log N)^d / N)；搭配隨機化（RQMC / Owen Scrambling）更可同時保有高收斂率與無偏誤差估計。",
+    "formula": "\\left|\\frac{1}{N}\\sum_{i=1}^{N} f(x_i) - \\int_{[0,1]^d} f(x)\\,dx\\right| \\le V_{\\text{HK}}(f)\\, D_N^*(x_1,\\dots,x_N) = O\\left(\\frac{(\\log N)^d}{N}\\right)",
+    "links_and_code": "計算金融高維期權定價與電腦實驗空間填充設計；Python: scipy.stats.qmc (Sobol, Halton)；MATLAB: sobolset。",
+    "tags": ["擬蒙地卡羅", "QMC", "Sobol序列", "低差異"]
+  },
+  {
+    "id": "NUM-191",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "馬可夫鏈蒙地卡羅法（Metropolis-Hastings 與 Gibbs 抽樣）",
+    "en": "Markov Chain Monte Carlo: Metropolis-Hastings & Gibbs Sampling",
+    "summary": "當高維目標機率分佈 π(x) 僅知未歸一化密度（歸一化常數難算）時，構造以 π 為平穩分佈且滿足細緻平衡條件的馬可夫鏈生成相關樣本；Metropolis-Hastings 以接受率 α 決定是否跳轉，Gibbs 抽樣則逐一從滿條件分佈精確抽樣（接受率恆為 1）。",
+    "formula": "\\alpha(x, x') = \\min\\left(1,\\; \\frac{\\pi(x')\\, q(x \\mid x')}{\\pi(x)\\, q(x' \\mid x)}\\right)",
+    "links_and_code": "統計物理伊辛模型、高維貝氏推論後驗估計與計算生物學基石（二十世紀十大演算法之一）。",
+    "tags": ["MCMC", "Metropolis-Hastings", "Gibbs抽樣"]
+  },
+  {
+    "id": "NUM-192",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "哈密頓蒙地卡羅法（HMC）與無迴轉取樣器（NUTS）",
+    "en": "Hamiltonian Monte Carlo & No-U-Turn Sampler",
+    "summary": "為克服隨機漫步 MH 在高維空間自相關極高、探索極慢的缺陷，HMC 引入輔助動量變數並以目標負對數密度為位能，利用辛蛙跳積分器沿哈密頓等能軌跡提出長距離高接受率跳躍；NUTS 進一步自動動態偵測軌跡折返點，免去手動調整步數之苦。",
+    "formula": "H(q, p) = -\\ln\\pi(q) + \\frac{1}{2} p^T M^{-1} p, \\qquad \\frac{dq}{dt} = M^{-1}p,\\quad \\frac{dp}{dt} = \\nabla\\ln\\pi(q)",
+    "links_and_code": "現代機率程式語言核心引擎；Python: PyMC, NumPyro, BlackJAX；跨語言：Stan。",
+    "tags": ["HMC", "NUTS", "貝氏計算"]
+  },
+  {
+    "id": "NUM-193",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "隨機微分方程數值解（歐拉-丸山法與米爾斯坦法）",
+    "en": "Numerical SDEs: Euler-Maruyama & Milstein Schemes",
+    "summary": "求解伊藤（Itô）隨機微分方程 dX_t = a dt + b dW_t 的兩大基礎離散法：歐拉-丸山法以高斯增量 ΔW_n ~ N(0, Δt) 推進，僅達 0.5 階強收斂；米爾斯坦法由伊藤-泰勒展開補入二階隨機積分修正項 ½ b b'((ΔW_n)^2 - Δt)，將強收斂階提升至 1.0。",
+    "formula": "X_{n+1} = X_n + a(X_n)\\Delta t + b(X_n)\\Delta W_n + \\frac{1}{2}b(X_n)b'(X_n)\\left((\\Delta W_n)^2 - \\Delta t\\right) \\quad (\\text{Milstein})",
+    "links_and_code": "量化金融隨機波動率模型、朗之萬分子動力學與擴散生成模型採樣器；Python: torchsde；Julia: DifferentialEquations.jl。",
+    "tags": ["SDE數值解", "歐拉丸山法", "米爾斯坦法"]
+  },
+  {
+    "id": "NUM-194",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "SDE 強收斂與弱收斂階數分析",
+    "en": "Strong vs. Weak Convergence of Numerical SDEs",
+    "summary": "隨機微分方程離散誤差依應用目標分為兩種準則：強收斂衡量逐條隨機樣本路徑的逼近精度 E[|X_N - X(T)|] ≤ C Δt^γ（如路徑追蹤與濾波）；弱收斂僅要求期望統計量逼近 |E[g(X_N)] - E[g(X(T))]| ≤ C Δt^β（如期權定價），歐拉-丸山法即具強 0.5 階、弱 1.0 階收斂。",
+    "formula": "\\text{Strong: } \\mathbb{E}|X_N - X(T)| \\le C\\Delta t^{\\gamma}, \\qquad \\text{Weak: } |\\mathbb{E}[g(X_N)] - \\mathbb{E}[g(X(T))]| \\le C\\Delta t^{\\beta}",
+    "links_and_code": "多層級蒙地卡羅法（MLMC，Giles 2008）將計算複雜度從 O(ε^-3) 降至 O(ε^-2) 的核心理論基礎。",
+    "tags": ["強收斂", "弱收斂", "多層級蒙地卡羅"]
+  },
+  {
+    "id": "NUM-195",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "費曼-卡茨公式與高維 PDE 蒙地卡羅求解",
+    "en": "Feynman-Kac Formula & Probabilistic PDE Solvers",
+    "summary": "建立拋物型線性偏微分方程與伊藤隨機過程條件期望之間的精確對偶橋樑：無須在高維空間鋪設指數爆炸的網格，只需從查詢點 (t, x) 出發模擬大量隨機路徑並取終值貼現期望，即可單點求解數百維的線性（或配合 BSDE 求解非線性）PDE。",
+    "formula": "u(t, x) = \\mathbb{E}\\left[e^{-\\int_t^T r(s, X_s)\\,ds} g(X_T) \\;\\middle|\\; X_t = x\\right]",
+    "links_and_code": "高維多資產金融衍生品定價、量子路徑積分與深度 BSDE 高維非線性 PDE 求解器。",
+    "tags": ["費曼卡茨", "機率PDE求解", "高維偏微分方程"]
+  },
+  {
+    "id": "NUM-196",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "卡爾曼濾波、集合卡爾曼濾波（EnKF）與粒子濾波",
+    "en": "Kalman, Ensemble Kalman & Particle Filters",
+    "summary": "即時融合動態系統數值預測與帶雜訊觀測資料的貝氏資料同化家族：線性高斯系統具最優閉式卡爾曼濾波；億維非線性地球系統改以有限樣本集合估計協方差矩陣（EnKF）；強非線性非高斯追蹤則採序貫重要性重採樣之粒子濾波（SMC）。",
+    "formula": "K_k = P_{k|k-1} H_k^T\\left(H_k P_{k|k-1} H_k^T + R_k\\right)^{-1}, \\qquad \\hat{x}_{k|k} = \\hat{x}_{k|k-1} + K_k(y_k - H_k \\hat{x}_{k|k-1})",
+    "links_and_code": "航太導航、自駕車感測融合、數值天氣預報資料同化；Python: filterpy, DAPPER。",
+    "tags": ["卡爾曼濾波", "EnKF", "粒子濾波", "資料同化"]
+  },
+  {
+    "id": "NUM-197",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "不確定性量化與多項式混沌展開（PCE）",
+    "en": "Uncertainty Quantification & Polynomial Chaos Expansion",
+    "summary": "系統量化輸入參數不確定性經由複雜 PDE 模型傳播至輸出響應的機率分佈：依維納-阿斯基（Wiener-Askey）框架，將隨機輸出展開為關於輸入機率分佈正交的多項式基（如高斯分佈配埃爾米特、均勻分佈配勒讓德），對光滑響應達指數譜收斂且可直接讀出均值、變異數與索博爾敏感度指標。",
+    "formula": "Y(\\xi) = \\sum_{|\\boldsymbol{\\alpha}| \\le p} c_{\\boldsymbol{\\alpha}} \\Psi_{\\boldsymbol{\\alpha}}(\\xi), \\qquad \\operatorname{Var}(Y) = \\sum_{\\boldsymbol{\\alpha} \\ne \\mathbf{0}} c_{\\boldsymbol{\\alpha}}^2 \\|\\Psi_{\\boldsymbol{\\alpha}}\\|_{L^2}^2",
+    "links_and_code": "航太可靠度設計、結構隨機有限元素與全域敏感度分析；Python: chaospy, OpenTURNS；MATLAB: UQLab。",
+    "tags": ["不確定性量化", "UQ", "多項式混沌展開", "PCE"]
+  },
+  {
+    "id": "NUM-198",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "本徵正交分解（POD）與降階模型（ROM）",
+    "en": "Proper Orthogonal Decomposition & Reduced-Order Modeling",
+    "summary": "對高保真全階 PDE 模擬收集的快照矩陣執行奇異值分解（SVD），提取能量最集中的極少數正交主模態 Φ_r 作為降階基底，透過伽遼金或最小平方彼得羅夫-伽遼金投影將百萬維 PDE 壓縮為數十維常微分方程組，搭配 DEIM 超降階可達成即時數位孿生推論。",
+    "formula": "u(t) \\approx \\Phi_r a(t), \\qquad \\Phi_r^T M \\Phi_r \\dot{a} + \\Phi_r^T K \\Phi_r a = \\Phi_r^T f(t) \\quad (r \\ll N)",
+    "links_and_code": "數位孿生即時模擬、參數化流場控制與多查詢設計最佳化；Python: pyMOR, EZyRB。",
+    "tags": ["POD", "降階模型", "ROM", "數位孿生"]
+  },
+  {
+    "id": "NUM-199",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "張量列車分解（TT）與低秩高維數值逼近",
+    "en": "Tensor Train Decomposition & High-Dimensional Approximation",
+    "summary": "將維度為 d、總元素高達 n^d 的高維離散張量分解為 d 個三階小核心張量的連乘（即量子物理之矩陣乘積態 MPS），將儲存與運算複雜度從指數 O(n^d) 壓縮至線性 O(d n r^2)，可由 TT-SVD 或 TT-Cross 演算法建構，突破高維 PDE 與主方程的維度災難。",
+    "formula": "\\mathcal{A}(i_1, i_2, \\dots, i_d) = G_1(i_1)\\, G_2(i_2) \\cdots G_d(i_d), \\qquad G_k(i_k) \\in \\mathbb{R}^{r_{k-1} \\times r_k}",
+    "links_and_code": "量子多體計算、高維福克-普朗克方程、貝氏推論與神經網路壓縮；Python: ttpy, tntorch, quimb。",
+    "tags": ["張量列車", "TT分解", "低秩張量", "高維計算"]
+  },
+  {
+    "id": "NUM-200",
+    "category": "快速變換、隨機數值方法、蒙地卡羅與現代科學計算",
+    "zh": "現代科學計算與十大核心數值演算法全景總覽",
+    "en": "Top 10 Algorithms & Modern Scientific Computing Panorama",
+    "summary": "統整計算科學史十大基石演算法——蒙地卡羅（Metropolis）、單純形法、克雷洛夫子空間法、矩陣分解（LU/QR/SVD）、QR 特徵值法、快速排序、快速傅立葉變換（FFT）、整數關係檢測、快速多極子法（FMM）與共軛梯度——並與現代自動微分、GPU 混合精度、降階模型及科學機器學習匯流，構成當代計算數學完整版圖。",
+    "formula": "\\text{Scientific Computing} = \\text{Discretization} \\oplus \\text{Linear/Nonlinear Solvers} \\oplus \\text{Fast Transforms} \\oplus \\text{Stochastic/AD}",
+    "links_and_code": "串連數值分析全部 200 筆詞條，銜接微積分、線性代數、實分析、微分幾何與離散數學之計算落地樞紐。",
+    "tags": ["十大演算法", "科學計算全景", "數值分析總覽"]
   }
 ]
