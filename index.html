@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數學與計算科學專有名詞總庫｜Compendium of Mathematics &amp; Computing</title>
+
+  <!-- 字體設定 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: {
+              bg: '#F7F5F0',
+              card: '#FFFFFF',
+              stone: '#EFECE6',
+              code: '#F4F1EA',
+              border: '#DDD8CD',
+              rule: '#E8E4DA'
+            },
+            ink: {
+              primary: '#1C1917',
+              secondary: '#57534E',
+              muted: '#78716C',
+              prussian: '#1E3A5F',
+              crimson: '#8B2635'
+            }
+          },
+          fontFamily: {
+            serif: ['Newsreader', 'Noto Serif TC', 'Georgia', 'serif'],
+            sans: ['Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX 數學公式排版引擎 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onload="if (window.__onKaTeXReady) window.__onKaTeXReady()"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #F7F5F0; color: #1C1917; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .katex-display { margin: 0.35rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+    .formula-scroll { overflow-x: auto; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F7F5F0; }
+    ::-webkit-scrollbar-thumb { background: #D1CCC0; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A8A29E; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#1E3A5F] selection:text-white min-h-screen flex flex-col">
+
+  <!-- ====================================================================== -->
+  <!-- 頁首刊頭與學科分冊導覽                                                  -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur border-b border-paper-border">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6">
+      <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <button type="button" onclick="navigateTo('HUB')" class="text-left group focus:outline-none">
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <h1 class="font-serif text-lg sm:text-xl font-bold tracking-tight text-ink-primary group-hover:text-ink-prussian transition">
+                數學與計算科學專有名詞總庫
+              </h1>
+              <span class="hidden md:inline font-serif italic text-xs text-ink-muted">
+                Compendium of Mathematical &amp; Computational Terminology
+              </span>
+            </div>
+            <p class="text-[11px] text-ink-secondary mt-0.5 hidden sm:block">
+              理論定義（純數） → 演算法轉譯（離散／數值） → 程式驗證（Python／MATLAB） → 學術排版（LaTeX）
+            </p>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <!-- 全域快速檢索框（含防抖） -->
+          <div class="relative flex-1 sm:w-64 md:w-72">
+            <svg class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="global-search-input"
+              type="text"
+              placeholder="按 / 檢索編號、中英詞條或公式..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-8 pr-8 py-1.5 text-xs bg-white border border-paper-border rounded text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-ink-prussian transition"
+            />
+            <kbd class="hidden md:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-ink-muted border border-paper-border px-1 rounded bg-paper-bg">/</kbd>
+          </div>
+
+          <!-- GitHub 資料來源設定 -->
+          <button id="btn-source-config" type="button" onclick="openSourceModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded border border-paper-border bg-white text-ink-secondary hover:text-ink-primary hover:border-ink-muted transition shrink-0" title="設定 GitHub JSON 資料來源">
+            <span>⚙</span>
+            <span class="hidden md:inline">資料來源</span>
+          </button>
+
+          <!-- 書籤篩選 -->
+          <button id="btn-bookmark-filter" type="button" onclick="toggleStarredFilter()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-paper-border bg-white text-ink-secondary hover:text-ink-primary hover:border-ink-muted transition shrink-0">
+            <svg id="icon-bookmark-nav" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="hidden sm:inline">書籤</span>
+            <span id="nav-starred-count" class="font-mono text-[11px] text-ink-primary font-semibold">0</span>
+          </button>
+
+          <!-- 匯入詞條 -->
+          <button type="button" onclick="openImportModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded border border-ink-prussian bg-ink-prussian text-white hover:bg-[#162C49] transition shrink-0">
+            <span>＋ 匯入</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 總覽目錄 + 9 個獨立學科分冊索引列 -->
+      <nav id="page-nav-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1 border-t border-paper-rule" aria-label="學科分冊導覽"></nav>
+    </div>
+  </header>
+
+  <!-- 跨學科跳轉閱讀軌跡列 -->
+  <div id="jump-trail-bar" class="hidden max-w-[1380px] w-full mx-auto px-4 sm:px-6 pt-3">
+    <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-white border border-paper-border rounded text-xs">
+      <div id="jump-trail-items" class="flex items-center gap-1.5 flex-wrap"></div>
+      <button type="button" onclick="clearJumpTrail()" class="text-ink-muted hover:text-ink-crimson text-[11px] font-medium shrink-0 ml-2">清除路徑</button>
+    </div>
+  </div>
+
+  <!-- 主工作區 -->
+  <main id="app-main" class="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-paper-border bg-[#FAF9F6] mt-12">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
+      <div class="font-serif">
+        數學與計算科學專有名詞總庫 · 獨立分冊 JSON 動態載入引擎
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="footer-source-label" class="font-mono text-[11px]"></span>
+        <button type="button" onclick="preloadAllDomains()" class="hover:text-ink-prussian underline underline-offset-4 transition">預載全部 9 分冊</button>
+        <button type="button" onclick="navigateTo('HUB')" class="hover:text-ink-prussian underline underline-offset-4 transition">返回總覽目錄</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 行動端詞條閱讀彈窗 -->
+  <div id="mobile-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 flex justify-end lg:hidden" onclick="closeActiveTerm()">
+    <div id="mobile-drawer-panel" class="w-full max-w-3xl bg-white h-full overflow-y-auto border-l border-paper-border shadow-xl" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- GitHub 資料來源設定彈窗 -->
+  <div id="source-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onclick="closeSourceModal()">
+    <div class="w-full max-w-lg bg-white rounded border border-paper-border shadow-xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-paper-stone border-b border-paper-border flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-base font-bold text-ink-primary">GitHub JSON 資料來源設定</h3>
+          <p class="text-[11px] text-ink-muted mt-0.5">支援 GitHub Pages 相對路徑或 GitHub Raw 遠端讀取</p>
+        </div>
+        <button type="button" onclick="closeSourceModal()" class="text-ink-muted hover:text-ink-primary text-sm px-1.5">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div class="space-y-2">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="source-mode" value="relative" onchange="toggleSourceModeUI()" />
+            <span class="font-semibold text-ink-primary">相對路徑模式（GitHub Pages / 本地 HTTP Server 推薦）</span>
+          </label>
+          <input id="input-relative-base" type="text" placeholder="./data" class="w-full px-3 py-1.5 font-mono bg-paper-bg border border-paper-border rounded focus:bg-white focus:outline-none focus:border-ink-prussian" />
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-paper-rule">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="source-mode" value="github" onchange="toggleSourceModeUI()" />
+            <span class="font-semibold text-ink-primary">GitHub Raw 遠端模式（單開 HTML 檔也可跨網域讀取）</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] text-ink-muted mb-1">儲存庫 (owner/repo)</label>
+              <input id="input-gh-repo" type="text" placeholder="username/math-compendium" class="w-full px-3 py-1.5 font-mono bg-paper-bg border border-paper-border rounded focus:bg-white focus:outline-none focus:border-ink-prussian" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-ink-muted mb-1">分支 (branch)</label>
+              <input id="input-gh-branch" type="text" placeholder="main" class="w-full px-3 py-1.5 font-mono bg-paper-bg border border-paper-border rounded focus:bg-white focus:outline-none focus:border-ink-prussian" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-ink-muted mb-1">JSON 資料夾路徑</label>
+            <input id="input-gh-dir" type="text" placeholder="data" class="w-full px-3 py-1.5 font-mono bg-paper-bg border border-paper-border rounded focus:bg-white focus:outline-none focus:border-ink-prussian" />
+          </div>
+          <p class="text-[11px] text-ink-muted leading-relaxed">
+            實際讀取網址範例：<br />
+            <code id="source-url-preview" class="font-mono text-ink-prussian break-all"></code>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-paper-rule">
+          <button type="button" onclick="closeSourceModal()" class="px-3.5 py-1.5 rounded bg-paper-stone text-ink-secondary hover:bg-paper-border/60">取消</button>
+          <button type="button" onclick="saveSourceConfig()" class="px-4 py-1.5 rounded bg-ink-prussian text-white hover:bg-[#162C49] font-medium">套用並重新載入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批次匯入對話框（支援 JSON / Markdown 貼上與多檔上傳） -->
+  <div id="import-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onclick="closeImportModal()">
+    <div class="w-full max-w-2xl bg-white rounded border border-paper-border shadow-xl overflow-hidden max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="px-5 py-3.5 bg-paper-stone border-b border-paper-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-base font-bold text-ink-primary">本機匯入詞條（支援 JSON / Markdown 卡片 / 表格）</h3>
+          <p class="text-[11px] text-ink-muted mt-0.5">匯入內容會暫存於瀏覽器本機，並與 GitHub 遠端 JSON 自動合併</p>
+        </div>
+        <button type="button" onclick="closeImportModal()" class="text-ink-muted hover:text-ink-primary text-sm px-1.5">✕</button>
+      </div>
+
+      <div class="p-5 space-y-3.5 overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded bg-paper-bg border border-paper-border">
+          <div class="flex items-center gap-2 flex-wrap">
+            <label for="import-file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded border border-ink-prussian bg-white text-ink-prussian hover:bg-ink-prussian hover:text-white transition">
+              <span>📂 選擇 .json / .md / .txt 檔案（可多選）</span>
+            </label>
+            <input id="import-file-input" type="file" accept=".json,.md,.markdown,.txt" multiple onchange="handleImportFileUpload(event)" class="hidden" />
+          </div>
+          <span id="import-live-preview" class="text-[11px] font-mono text-ink-muted">尚未偵測到詞條</span>
+        </div>
+
+        <textarea
+          id="import-textarea"
+          rows="9"
+          oninput="previewImportText()"
+          placeholder="貼上 JSON 陣列（如 calc.json 內容）或 Markdown 詳解卡片（如 ##### CALC-05｜夾擠定理（Squeeze Theorem））..."
+          class="w-full p-3 text-xs font-mono bg-paper-code border border-paper-border rounded focus:bg-white focus:outline-none focus:border-ink-prussian leading-relaxed"></textarea>
+
+        <div id="import-feedback" class="hidden p-3 rounded text-xs font-medium leading-relaxed"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-paper-rule">
+          <div id="reset-storage-wrap" class="flex items-center gap-2">
+            <button type="button" onclick="requestResetCustomTerms()" class="text-[11px] text-ink-muted hover:text-ink-crimson underline underline-offset-2 transition">
+              清除本機暫存匯入
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeImportModal()" class="px-3.5 py-1.5 text-xs font-medium text-ink-secondary bg-paper-stone hover:bg-paper-border/60 rounded transition">取消</button>
+            <button type="button" onclick="handleBatchImport()" class="px-4 py-1.5 text-xs font-medium text-white bg-ink-prussian hover:bg-[#162C49] rounded transition">解析並加入</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 狀態提示列 -->
+  <div id="status-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-200 opacity-0 translate-y-2">
+    <div id="status-toast-text" class="px-3.5 py-2 rounded bg-ink-primary text-white text-xs font-medium shadow-md"></div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- 高效能動態載入與渲染引擎                                                -->
+  <!-- ====================================================================== -->
+  <script>
+    // ========================================================================
+    // 0. 預設資料來源設定（部署於 GitHub Pages 時維持 relative 即可）
+    //    若要固定指向某個 GitHub 儲存庫，可將 mode 改為 'github' 並填入 repo
+    // ========================================================================
+    const DEFAULT_DATA_SOURCE = {
+      mode: 'relative',      // 'relative' 或 'github'
+      relativeBase: './data',
+      repo: '',              // 例如 'your-username/math-compendium'
+      branch: 'main',
+      dir: 'data'
+    };
+
+    const STORAGE_SOURCE_KEY = 'compendium_source_cfg_v1';
+    const STORAGE_CUSTOM_TERMS_KEY = 'compendium_custom_terms_v4';
+    const STORAGE_STARRED_KEY = 'compendium_starred_v2';
+    const PAGE_SIZE = 50; // 每次最多渲染 50 列，維持極致流暢
+
+    // ========================================================================
+    // 1. 靜態結構中繼資料（僅 ~4KB，不含詞條本體）
+    // ========================================================================
+    const BLOCKS = [
+      { id: 'A', numeral: 'Part I', name: '純數與理論基礎', subtitle: '定義的源頭 · 連續變化、代數結構與空間拓撲', targetCount: 800 },
+      { id: 'B', numeral: 'Part II', name: '離散與計算橋樑', subtitle: '從連續到演算法 · 組合結構、誤差分析與穩定性', targetCount: 400 },
+      { id: 'C', numeral: 'Part III', name: '工具與工程實作', subtitle: '驗證與學術輸出 · 數值模擬、符號計算與出版排版', targetCount: 600 }
+    ];
+
+    const DOMAINS = [
+      { id: 'CALC', jsonFile: 'calc.json', chapter: '分冊 I', block: 'A', zh: '微積分', en: 'Calculus', range: 'CALC-01 ~ CALC-200', desc: '極限、連續性、微分與積分法則、泰勒與傅立葉級數、常微分方程與多變數向量微積分。' },
+      { id: 'LA',   jsonFile: 'la.json',   chapter: '分冊 II', block: 'A', zh: '線性代數', en: 'Linear Algebra', range: 'LA-01 ~ LA-200', desc: '線性方程組、向量空間、四大基本子空間、正交投影、特徵值譜定理與奇異值分解（SVD）。' },
+      { id: 'REAL', jsonFile: 'real.json', chapter: '分冊 III', block: 'A', zh: '高等微積分', en: 'Real Analysis', range: 'REAL-01 ~ REAL-200', desc: '實數完備性、ε-δ 嚴格證明、度量空間緊緻性、一致收斂、巴拿赫不動點與勒貝格積分。' },
+      { id: 'GEO',  jsonFile: 'geo.json',  chapter: '分冊 IV', block: 'A', zh: '幾何學', en: 'Geometry & Manifolds', range: 'GEO-01 ~ GEO-200', desc: '歐氏與非歐幾何、曲線曲率撓率、黎曼度量張量、測地線方程、外微分與流形廣義斯托克斯定理。' },
+      { id: 'DISC', jsonFile: 'disc.json', chapter: '分冊 V', block: 'B', zh: '離散數學', en: 'Discrete Mathematics', range: 'DISC-01 ~ DISC-200', desc: '數理邏輯、集合與等價關係、組合計數、生成函數、圖論最短路徑、動態規劃與布林代數。' },
+      { id: 'NUM',  jsonFile: 'num.json',  chapter: '分冊 VI', block: 'B', zh: '數值分析', en: 'Numerical Analysis', range: 'NUM-01 ~ NUM-200', desc: '浮點誤差分析、矩陣條件數、牛頓求根法、Krylov 迭代求解器、高斯求積與 PDE 有限差分／有限元素法。' },
+      { id: 'PY',   jsonFile: 'py.json',   chapter: '分冊 VII', block: 'C', zh: 'Python 科學計算', en: 'Python Scientific Stack', range: 'PY-01 ~ PY-200', desc: 'Python 核心、NumPy 向量化線性代數、SciPy 數值最佳化、SymPy 符號推導與 NetworkX 圖論計算。' },
+      { id: 'MAT',  jsonFile: 'mat.json',  chapter: '分冊 VIII', block: 'C', zh: 'MATLAB 工程模擬', en: 'MATLAB Engineering', range: 'MAT-01 ~ MAT-200', desc: '矩陣反斜線多態求解器、ode45／ode15s 微分方程積分器、狀態空間 LQR 最優控制與工程繪圖。' },
+      { id: 'TEX',  jsonFile: 'tex.json',  chapter: '分冊 IX', block: 'C', zh: 'LaTeX 學術排版', en: 'LaTeX Academic Typesetting', range: 'TEX-01 ~ TEX-200', desc: 'Knuth-Plass 斷行演算法、amsmath 公式對齊、amsthm 定理環境、TikZ／PGFPlots 與 PythonTeX 排版。' }
+    ];
+
+    const DOMAIN_MAP = new Map(DOMAINS.map((d, idx) => [d.id, { ...d, order: idx }]));
+
+    const ABSTRACTION_LEVELS = [
+      '直觀與幾何意義',
+      '嚴格定義與證明',
+      '數值近似與演算法',
+      '程式與學術排版'
+    ];
+
+    const DOMAIN_CHAPTER_RANGES = {
+      CALC: [
+        { id: 'ALL', label: '全部 (01–200)', min: 1, max: 200 },
+        { id: 'P1', label: 'Part 1 · 極限與微積分基礎 (01–25)', min: 1, max: 25 },
+        { id: 'P2', label: 'Part 2 · 微分應用與積分技巧 (26–75)', min: 26, max: 75 },
+        { id: 'P3', label: 'Part 3 · 無窮級數與傅立葉 (76–117)', min: 76, max: 117 },
+        { id: 'P4', label: 'Part 4 · 常微分方程 ODE (118–135)', min: 118, max: 135 },
+        { id: 'P5', label: 'Part 5 · 多變數與向量微積分 (136–200)', min: 136, max: 200 }
+      ],
+      LA: [
+        { id: 'ALL', label: '全部 (01–200)', min: 1, max: 200 },
+        { id: 'P1', label: 'Part 1 · 線性方程與矩陣 (01–20)', min: 1, max: 20 },
+        { id: 'P2', label: 'Part 2 · 向量空間與子空間 (21–42)', min: 21, max: 42 },
+        { id: 'P3', label: 'Part 3 · 行列式與線性變換 (43–58)', min: 43, max: 58 },
+        { id: 'P4', label: 'Part 4 · 內積與正交投影 (59–72)', min: 59, max: 72 },
+        { id: 'P5', label: 'Part 5 · 特徵值、譜定理與 SVD (73–100)', min: 73, max: 100 },
+        { id: 'P6', label: 'Part 6 · 進階矩陣理論 (101–200)', min: 101, max: 200 }
+      ],
+      MAT: [
+        { id: 'ALL', label: '全部 (01–200)', min: 1, max: 200 },
+        { id: 'P1', label: '語言核心與矩陣數值 (01–50)', min: 1, max: 50 },
+        { id: 'P2', label: '控制、最佳化與 ODE/PDE (51–100)', min: 51, max: 100 },
+        { id: 'P3', label: '訊號、影像與幾何 (101–150)', min: 101, max: 150 },
+        { id: 'P4', label: '統計、AI 與工程部署 (151–200)', min: 151, max: 200 }
+      ]
+    };
+
+    const CONCEPT_BRIDGES = [
+      {
+        id: 'svd-eigen',
+        title: '矩陣分解與特徵結構',
+        theory: '線代：特徵值、奇異值分解（SVD）｜幾何：空間旋轉、縮放與主軸變換',
+        numerical: '數值：QR 演算法、條件數（Condition Number）、病態矩陣處理',
+        codeLabel: 'Py: np.linalg.svd(A) ｜ Mat: [U,S,V] = svd(A)',
+        formula: '\\mathbf{A} = \\mathbf{U}\\boldsymbol{\\Sigma}\\mathbf{V}^T',
+        links: ['LA-85', 'LA-78', 'NUM-14', 'PY-18', 'MAT-24', 'TEX-41']
+      },
+      {
+        id: 'limit-convergence',
+        title: '極限、逼近與收斂',
+        theory: '微積分：泰勒級數展開｜高微：柯西數列、一致收斂（ε-δ 定義）',
+        numerical: '數值：牛頓法求根、截斷誤差、收斂階數 O(h^p)',
+        codeLabel: 'Py: scipy.optimize.newton() ｜ Mat: fzero(fun, x0)',
+        formula: '\\lim_{n \\to \\infty} \\|x_n - x^*\\| = 0',
+        links: ['CALC-01', 'CALC-14', 'REAL-73', 'NUM-35', 'PY-42', 'TEX-24']
+      },
+      {
+        id: 'space-graph',
+        title: '空間結構與圖論拓撲',
+        theory: '高微：度量空間、緊緻性｜幾何：黎曼流形、測地線與曲率',
+        numerical: '離散：圖論、鄰接矩陣、最短路徑動態規劃與 Knuth-Plass 斷行',
+        codeLabel: 'Py: networkx.shortest_path() ｜ Mat: shortestpath(G, s, t)',
+        formula: 'G = (V, E), \\quad d: X \\times X \\to \\mathbb{R}',
+        links: ['REAL-15', 'REAL-75', 'GEO-112', 'DISC-113', 'PY-95', 'TEX-10']
+      },
+      {
+        id: 'diff-discretization',
+        title: '微分算子與離散化',
+        theory: '微積分：梯度、散度、旋度｜幾何：外微分與廣義 Stokes 定理',
+        numerical: '數值：有限差分法（FDM）、有限元素法（FEM）剛性矩陣組裝',
+        codeLabel: 'Py: np.gradient(f) ｜ Mat: gradient(F) / del2(U)',
+        formula: '\\int_M d\\omega = \\int_{\\partial M} \\omega',
+        links: ['CALC-17', 'CALC-23', 'CALC-200', 'GEO-138', 'NUM-145', 'TEX-46']
+      },
+      {
+        id: 'opt-variational',
+        title: '最佳化與變分法',
+        theory: '微積分：尤拉-拉格朗日方程、KKT 條件｜高微：弗雷歇全導數',
+        numerical: '數值：梯度下降法、共軛梯度法（CG）、LQR 最優控制求解',
+        codeLabel: 'Py: scipy.optimize.minimize() ｜ Mat: lqr(A, B, Q, R)',
+        formula: '\\frac{\\partial L}{\\partial y} - \\frac{d}{dx}\\left(\\frac{\\partial L}{\\partial y\'}\\right) = 0',
+        links: ['CALC-153', 'CALC-198', 'CALC-199', 'REAL-76', 'NUM-53', 'MAT-61']
+      },
+      {
+        id: 'symbolic-publishing',
+        title: '符號推導與學術排版',
+        theory: '微積分／線代：解析微積分與符號化簡｜離散：布林邏輯化簡',
+        numerical: '管線：CAS 符號推導轉譯為向量圖表與可重現論文原始碼',
+        codeLabel: 'Py: sympy.latex() ｜ Mat: latex(sym) ｜ TeX: pgfplots',
+        formula: '\\text{Theory} \\longrightarrow \\text{Discretization} \\longrightarrow \\text{Code} \\longrightarrow \\LaTeX',
+        links: ['PY-52', 'TEX-87', 'TEX-92', 'TEX-157', 'TEX-200']
+      }
+    ];
+
+    // ========================================================================
+    // 2. 高效能索引結構與狀態管理
+    // ========================================================================
+    const katexCache = new Map();
+    let searchDebounceTimer = null;
+    let isProgrammaticHashUpdate = false;
+
+    const state = {
+      sourceConfig: loadSourceConfig(),
+      currentPage: 'HUB',
+      // 高速索引：O(1) 查詢與分冊快取
+      termMap: new Map(),           // Map<id, normalizedTerm>
+      domainTerms: new Map(),       // Map<domainId, normalizedTerm[]>
+      domainStatus: new Map(),      // Map<domainId, 'idle' | 'loading' | 'loaded' | 'error'>
+      domainErrors: new Map(),      // Map<domainId, string>
+      inFlightPromises: new Map(),  // 防止重複併發請求
+      starredIds: loadStarred(),
+      onlyStarred: false,
+      searchQuery: '',
+      selectedLevel: 'ALL',
+      selectedBridge: 'ALL',
+      domainRangeFilters: {},
+      visibleLimit: PAGE_SIZE,
+      activeTermId: null,
+      codeTab: 'ALL',
+      jumpTrail: []
+    };
+
+    DOMAINS.forEach(d => {
+      state.domainTerms.set(d.id, []);
+      state.domainStatus.set(d.id, 'idle');
+    });
+
+    // ========================================================================
+    // 3. 資料來源設定（支援 URL 參數 ?repo=owner/repo&branch=main）
+    // ========================================================================
+    function loadSourceConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const urlRepo = params.get('repo');
+      if (urlRepo) {
+        return {
+          mode: 'github',
+          relativeBase: DEFAULT_DATA_SOURCE.relativeBase,
+          repo: urlRepo.trim(),
+          branch: (params.get('branch') || 'main').trim(),
+          dir: (params.get('dir') || 'data').trim().replace(/^\/|\/$/g, '')
+        };
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_SOURCE_KEY);
+        if (saved) return { ...DEFAULT_DATA_SOURCE, ...JSON.parse(saved) };
+      } catch (_) {}
+      return { ...DEFAULT_DATA_SOURCE };
+    }
+
+    function buildDomainUrl(domainId) {
+      const dom = DOMAIN_MAP.get(domainId);
+      if (!dom) return '';
+      const cfg = state.sourceConfig;
+      if (cfg.mode === 'github' && cfg.repo) {
+        const repo = cfg.repo.replace(/^https?:\/\/github\.com\//i, '').replace(/\/$/, '');
+        const branch = cfg.branch || 'main';
+        const dir = (cfg.dir || 'data').replace(/^\/|\/$/g, '');
+        return `https://raw.githubusercontent.com/${repo}/${branch}/${dir ? dir + '/' : ''}${dom.jsonFile}`;
+      }
+      const base = (cfg.relativeBase || './data').replace(/\/$/, '');
+      return `${base}/${dom.jsonFile}`;
+    }
+
+    function updateFooterSourceLabel() {
+      const el = document.getElementById('footer-source-label');
+      if (!el) return;
+      const cfg = state.sourceConfig;
+      el.textContent = cfg.mode === 'github' && cfg.repo
+        ? `來源：GitHub (${cfg.repo}@${cfg.branch || 'main'})`
+        : `來源：${cfg.relativeBase || './data'}/*.json`;
+    }
+
+    // ========================================================================
+    // 4. 詞條標準化、預建搜尋索引與自然排序
+    // ========================================================================
+    function getDomainObj(id) {
+      return DOMAIN_MAP.get(id) || DOMAINS[0];
+    }
+
+    function inferDomainFromId(id) {
+      const prefix = String(id || '').split('-')[0].toUpperCase();
+      return DOMAIN_MAP.has(prefix) ? prefix : 'CALC';
+    }
+
+    function inferLevelFromDomain(domain) {
+      if (['PY', 'MAT', 'TEX'].includes(domain)) return '程式與學術排版';
+      if (['DISC', 'NUM'].includes(domain)) return '數值近似與演算法';
+      return '嚴格定義與證明';
+    }
+
+    function normalizeTerm(raw) {
+      if (!raw || !raw.id || !raw.zh) return null;
+      const id = String(raw.id).trim().toUpperCase();
+      const domain = raw.domain && DOMAIN_MAP.has(String(raw.domain).toUpperCase())
+        ? String(raw.domain).toUpperCase()
+        : inferDomainFromId(id);
+      const dom = getDomainObj(domain);
+      const numMatch = id.match(/-(\d+)/);
+      const num = numMatch ? parseInt(numMatch[1], 10) : 999999;
+
+      const term = {
+        id,
+        domain,
+        zh: String(raw.zh).trim(),
+        en: String(raw.en || id).trim(),
+        level: raw.level || inferLevelFromDomain(domain),
+        bridges: Array.isArray(raw.bridges) ? raw.bridges : [],
+        prerequisites: Array.isArray(raw.prerequisites) ? raw.prerequisites : [],
+        applications: Array.isArray(raw.applications) ? raw.applications : [],
+        intuition: String(raw.intuition || ''),
+        definition: String(raw.definition || ''),
+        formula: String(raw.formula || ''),
+        numerical: String(raw.numerical || ''),
+        python: String(raw.python || ''),
+        matlab: String(raw.matlab || ''),
+        latex: String(raw.latex || ''),
+        relatedIds: Array.isArray(raw.relatedIds) ? raw.relatedIds : [],
+        _num: num,
+        _order: dom.order
+      };
+
+      // 預先建立扁平搜尋索引字串（搜尋時零字串拼接）
+      term._search = [
+        term.id, term.zh, term.en, term.domain, dom.zh, term.level,
+        term.intuition, term.definition, term.numerical, term.formula,
+        term.python, term.matlab, term.latex
+      ].join(' ').toLowerCase();
+
+      return term;
+    }
+
+    function compareTerms(a, b) {
+      if (a._order !== b._order) return a._order - b._order;
+      if (a._num !== b._num) return a._num - b._num;
+      return a.id.localeCompare(b.id);
+    }
+
+    function upsertTermsIntoIndex(rawList, targetDomain = null) {
+      const touchedDomains = new Set();
+      rawList.forEach(item => {
+        const norm = normalizeTerm(item);
+        if (!norm) return;
+        state.termMap.set(norm.id, norm);
+        touchedDomains.add(norm.domain);
+      });
+      if (targetDomain) touchedDomains.add(targetDomain);
+
+      touchedDomains.forEach(domId => {
+        const list = [];
+        for (const t of state.termMap.values()) {
+          if (t.domain === domId) list.push(t);
+        }
+        list.sort(compareTerms);
+        state.domainTerms.set(domId, list);
+      });
+    }
+
+    function getAllLoadedTermsSorted() {
+      const all = [];
+      for (const dom of DOMAINS) {
+        const arr = state.domainTerms.get(dom.id);
+        if (arr && arr.length) all.push(...arr);
+      }
+      return all;
+    }
+
+    // ========================================================================
+    // 5. 按需非同步載入各領域 JSON（含去重、快取、錯誤處理）
+    // ========================================================================
+    async function loadDomain(domainId, forceReload = false) {
+      if (!DOMAIN_MAP.has(domainId)) return;
+      const status = state.domainStatus.get(domainId);
+      if (!forceReload && status === 'loaded') return;
+      if (state.inFlightPromises.has(domainId)) {
+        return state.inFlightPromises.get(domainId);
+      }
+
+      const url = buildDomainUrl(domainId);
+      state.domainStatus.set(domainId, 'loading');
+      state.domainErrors.delete(domainId);
+      renderNavTabs();
+
+      const task = (async () => {
+        try {
+          const res = await fetch(url, { cache: forceReload ? 'no-cache' : 'default' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} (${res.statusText || 'Not Found'})`);
+          }
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.terms) ? data.terms : []);
+          upsertTermsIntoIndex(list, domainId);
+          // 合併本機自訂匯入的詞條（本機覆蓋遠端）
+          const customForDomain = loadCustomTerms().filter(t => inferDomainFromId(t.id) === domainId);
+          if (customForDomain.length) upsertTermsIntoIndex(customForDomain, domainId);
+
+          state.domainStatus.set(domainId, 'loaded');
+        } catch (err) {
+          state.domainStatus.set(domainId, 'error');
+          const isFileProtocol = window.location.protocol === 'file:' && state.sourceConfig.mode === 'relative';
+          state.domainErrors.set(
+            domainId,
+            isFileProtocol
+              ? `偵測到本機 file:// 直接開啟，瀏覽器會封鎖相對路徑 fetch。請點擊右上角「⚙ 資料來源」切換至 GitHub Raw 模式，或使用本地伺服器（python -m http.server）。`
+              : `無法讀取 ${url}（${err.message}）。請確認該檔案已上傳至 GitHub 的對應資料夾。`
+          );
+        } finally {
+          state.inFlightPromises.delete(domainId);
+          renderNavTabs();
+        }
+      })();
+
+      state.inFlightPromises.set(domainId, task);
+      return task;
+    }
+
+    async function preloadAllDomains(silent = false) {
+      const unloaded = DOMAINS.filter(d => state.domainStatus.get(d.id) !== 'loaded').map(d => d.id);
+      if (unloaded.length === 0) {
+        if (!silent) showToast('全部 9 個學科分冊均已載入完成');
+        return;
+      }
+      if (!silent) showToast(`正在並行載入 ${unloaded.length} 個分冊 JSON...`);
+      await Promise.allSettled(unloaded.map(id => loadDomain(id)));
+      renderApp();
+      if (!silent) showToast(`載入完成，目前記憶體共收錄 ${state.termMap.size} 筆詞條`);
+    }
+
+    // ========================================================================
+    // 6. 本機書籤與自訂匯入持久化
+    // ========================================================================
+    function loadCustomTerms() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CUSTOM_TERMS_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveCustomTerms(list) {
+      try { localStorage.setItem(STORAGE_CUSTOM_TERMS_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function loadStarred() {
+      try {
+        const saved = localStorage.getItem(STORAGE_STARRED_KEY);
+        if (saved) return new Set(JSON.parse(saved));
+      } catch (_) {}
+      return new Set(['CALC-14', 'LA-85', 'REAL-73', 'MAT-61', 'PY-01']);
+    }
+
+    function saveStarred() {
+      try { localStorage.setItem(STORAGE_STARRED_KEY, JSON.stringify([...state.starredIds])); } catch (_) {}
+    }
+
+    // ========================================================================
+    // 7. 安全工具與 KaTeX 記憶化渲染
+    // ========================================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderKaTeXHtml(latex, displayMode = false) {
+      if (!latex) return '';
+      if (!window.katex) {
+        return `<code class="font-mono text-xs">${escapeHtml(latex)}</code>`;
+      }
+      const key = `${displayMode ? 'D' : 'I'}:${latex}`;
+      if (katexCache.has(key)) return katexCache.get(key);
+      let rendered;
+      try {
+        rendered = window.katex.renderToString(latex, {
+          displayMode,
+          throwOnError: false,
+          strict: false
+        });
+      } catch (_) {
+        rendered = `<code class="font-mono text-xs">${escapeHtml(latex)}</code>`;
+      }
+      if (katexCache.size > 4000) katexCache.clear();
+      katexCache.set(key, rendered);
+      return rendered;
+    }
+
+    function renderRichMathText(str) {
+      const text = String(str || '');
+      if (!text) return '';
+      const tokenRegex = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+\$|`[^`\n]+`)/g;
+      let result = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(text)) !== null) {
+        if (match.index > lastIndex) result += escapeHtml(text.slice(lastIndex, match.index));
+        const token = match[0];
+        if (token.startsWith('$$') && token.endsWith('$$')) {
+          result += renderKaTeXHtml(token.slice(2, -2).trim(), true);
+        } else if (token.startsWith('$') && token.endsWith('$')) {
+          result += renderKaTeXHtml(token.slice(1, -1).trim(), false);
+        } else if (token.startsWith('`') && token.endsWith('`')) {
+          result += `<code class="font-mono text-[0.85em] bg-paper-code px-1 py-0.5 rounded border border-paper-rule text-ink-prussian">${escapeHtml(token.slice(1, -1))}</code>`;
+        }
+        lastIndex = tokenRegex.lastIndex;
+      }
+      if (lastIndex < text.length) result += escapeHtml(text.slice(lastIndex));
+      return result;
+    }
+
+    function copyText(text, label = '內容') {
+      const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`已複製 ${label}`);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(`已複製 ${label}`)).catch(fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const container = document.getElementById('status-toast');
+      const textEl = document.getElementById('status-toast-text');
+      if (!container || !textEl) return;
+      textEl.textContent = msg;
+      container.classList.remove('opacity-0', 'translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        container.classList.add('opacity-0', 'translate-y-2');
+        container.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // ========================================================================
+    // 8. 導覽、局部更新與非同步跨科跳轉
+    // ========================================================================
+    function setHashSilently(hashStr) {
+      if (window.location.hash === hashStr) return;
+      isProgrammaticHashUpdate = true;
+      window.location.hash = hashStr;
+      setTimeout(() => { isProgrammaticHashUpdate = false; }, 0);
+    }
+
+    async function navigateTo(pageId, pushHash = true) {
+      document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
+      state.currentPage = pageId;
+      state.selectedLevel = 'ALL';
+      state.selectedBridge = 'ALL';
+      state.visibleLimit = PAGE_SIZE;
+
+      if (pushHash) {
+        setHashSilently(pageId === 'HUB' ? '#hub' : `#${pageId.toLowerCase()}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (pageId !== 'HUB') {
+        state.activeTermId = null;
+        renderApp(); // 先顯示骨架／載入狀態
+        await loadDomain(pageId);
+        const list = state.domainTerms.get(pageId) || [];
+        if (state.currentPage === pageId) {
+          state.activeTermId = list.length ? list[0].id : null;
+          renderApp();
+        }
+      } else {
+        state.activeTermId = null;
+        renderApp();
+      }
+    }
+
+    function handleGlobalSearch(val) {
+      state.searchQuery = val;
+      const localInput = document.getElementById('active-search-input');
+      if (localInput && localInput.value !== val) localInput.value = val;
+      triggerDebouncedSearch();
+    }
+
+    function setLocalSearch(val) {
+      state.searchQuery = val;
+      const globalInput = document.getElementById('global-search-input');
+      if (globalInput && globalInput.value !== val) globalInput.value = val;
+      triggerDebouncedSearch();
+    }
+
+    function triggerDebouncedSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(async () => {
+        state.visibleLimit = PAGE_SIZE;
+        // 若在總覽頁輸入搜尋且尚未載入全部詞庫，自動於背景補載
+        if (state.currentPage === 'HUB' && state.searchQuery.trim().length >= 2) {
+          const hasUnloaded = DOMAINS.some(d => state.domainStatus.get(d.id) === 'idle');
+          if (hasUnloaded) {
+            await preloadAllDomains(true);
+            return;
+          }
+        }
+        renderWorkspaceOnly();
+      }, 150);
+    }
+
+    // 局部 DOM 更新：點擊詞條時不重繪整頁，僅切換選中列並更新右側閱讀器
+    async function openTerm(termId, isBridgeJump = false) {
+      const normalizedId = String(termId || '').trim().toUpperCase();
+      let target = state.termMap.get(normalizedId);
+
+      // 若尚未載入所屬分冊 JSON，先按需載入
+      if (!target) {
+        const inferredDomain = inferDomainFromId(normalizedId);
+        if (state.domainStatus.get(inferredDomain) !== 'loaded') {
+          showToast(`正在載入 ${getDomainObj(inferredDomain).zh} 分冊...`);
+          await loadDomain(inferredDomain);
+          target = state.termMap.get(normalizedId);
+        }
+      }
+
+      if (!target) {
+        showToast(`詞條 ${normalizedId} 尚未收錄於該分冊 JSON`);
+        return;
+      }
+
+      const prevTermId = state.activeTermId;
+      const needPageSwitch = isBridgeJump && state.currentPage !== 'HUB' && state.currentPage !== target.domain;
+      if (needPageSwitch) {
+        state.currentPage = target.domain;
+        state.domainRangeFilters[target.domain] = 'ALL';
+        state.visibleLimit = PAGE_SIZE;
+      }
+
+      state.activeTermId = target.id;
+      if (state.currentPage !== 'HUB') {
+        setHashSilently(`#${state.currentPage.toLowerCase()}/${encodeURIComponent(target.id)}`);
+      }
+
+      const idx = state.jumpTrail.indexOf(target.id);
+      state.jumpTrail = idx !== -1
+        ? state.jumpTrail.slice(0, idx + 1)
+        : [...state.jumpTrail.slice(-6), target.id];
+      renderJumpTrail();
+
+      // 判斷是否可執行極速局部更新（不重建整個表格）
+      const desktopReader = document.getElementById('desktop-monograph-reader');
+      if (!needPageSwitch && desktopReader && prevTermId) {
+        updateRowSelectionDOM(prevTermId, target.id);
+        desktopReader.innerHTML = renderMonographSheetHTML(target, false);
+        if (window.innerWidth < 1024) openMobileDrawer(true);
+        return;
+      }
+
+      if (needPageSwitch) {
+        renderApp();
+      } else {
+        renderWorkspaceOnly();
+      }
+
+      if (window.innerWidth < 1024) openMobileDrawer(true);
+    }
+
+    function updateRowSelectionDOM(prevId, nextId) {
+      if (prevId) {
+        const oldRow = document.querySelector(`tr[data-term-id="${CSS.escape(prevId)}"]`);
+        if (oldRow) {
+          oldRow.classList.remove('bg-[#EEF2F6]');
+          oldRow.classList.add('hover:bg-[#FAF9F6]');
+          const idCell = oldRow.querySelector('.term-id-cell');
+          if (idCell) {
+            idCell.classList.remove('text-ink-crimson');
+            idCell.classList.add('text-ink-prussian');
+          }
+        }
+      }
+      if (nextId) {
+        const newRow = document.querySelector(`tr[data-term-id="${CSS.escape(nextId)}"]`);
+        if (newRow) {
+          newRow.classList.add('bg-[#EEF2F6]');
+          newRow.classList.remove('hover:bg-[#FAF9F6]');
+          const idCell = newRow.querySelector('.term-id-cell');
+          if (idCell) {
+            idCell.classList.add('text-ink-crimson');
+            idCell.classList.remove('text-ink-prussian');
+          }
+        }
+      }
+    }
+
+    function openMobileDrawer(resetScroll = true) {
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      const panel = document.getElementById('mobile-drawer-panel');
+      const term = state.termMap.get(state.activeTermId);
+      if (!term) return;
+      panel.innerHTML = renderMonographSheetHTML(term, true);
+      backdrop.classList.remove('hidden');
+      if (resetScroll) panel.scrollTop = 0;
+    }
+
+    function closeActiveTerm() {
+      document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
+      if (window.innerWidth >= 1024) {
+        state.activeTermId = null;
+        if (state.currentPage !== 'HUB') setHashSilently(`#${state.currentPage.toLowerCase()}`);
+        renderWorkspaceOnly();
+      }
+    }
+
+    function toggleStarredFilter() {
+      state.onlyStarred = !state.onlyStarred;
+      state.visibleLimit = PAGE_SIZE;
+      renderNavTabs();
+      renderWorkspaceOnly();
+    }
+
+    function toggleStar(termId, e) {
+      if (e) e.stopPropagation();
+      const starred = !state.starredIds.has(termId);
+      if (starred) {
+        state.starredIds.add(termId);
+        showToast(`已加入書籤：${termId}`);
+      } else {
+        state.starredIds.delete(termId);
+        showToast(`已移除書籤：${termId}`);
+      }
+      saveStarred();
+      renderNavTabs();
+
+      if (state.onlyStarred) {
+        renderWorkspaceOnly();
+      } else {
+        // 僅局部更新書籤按鈕狀態
+        const rowBtn = document.querySelector(`button[data-star-btn="${CSS.escape(termId)}"]`);
+        if (rowBtn) {
+          rowBtn.textContent = starred ? '★' : '☆';
+          rowBtn.className = `px-1.5 py-0.5 text-xs ${starred ? 'text-ink-crimson font-bold' : 'text-ink-muted hover:text-ink-primary'}`;
+        }
+        if (state.activeTermId === termId) {
+          const term = state.termMap.get(termId);
+          const desktopReader = document.getElementById('desktop-monograph-reader');
+          if (desktopReader && term) desktopReader.innerHTML = renderMonographSheetHTML(term, false);
+          if (!document.getElementById('mobile-drawer-backdrop').classList.contains('hidden')) {
+            openMobileDrawer(false);
+          }
+        }
+      }
+    }
+
+    function setCodeTab(tab) {
+      state.codeTab = tab;
+      const term = state.termMap.get(state.activeTermId);
+      const desktopReader = document.getElementById('desktop-monograph-reader');
+      if (desktopReader && term) desktopReader.innerHTML = renderMonographSheetHTML(term, false);
+      if (!document.getElementById('mobile-drawer-backdrop').classList.contains('hidden')) {
+        openMobileDrawer(false);
+      }
+    }
+
+    function setLevel(lvl) {
+      state.selectedLevel = state.selectedLevel === lvl ? 'ALL' : lvl;
+      state.visibleLimit = PAGE_SIZE;
+      renderApp();
+    }
+
+    function setBridge(bridgeId) {
+      state.selectedBridge = state.selectedBridge === bridgeId ? 'ALL' : bridgeId;
+      state.visibleLimit = PAGE_SIZE;
+      renderApp();
+    }
+
+    function setDomainChapterRange(domainId, rangeId) {
+      state.domainRangeFilters[domainId] = rangeId;
+      state.visibleLimit = PAGE_SIZE;
+      renderApp();
+    }
+
+    function loadMoreRows(showAll = false) {
+      state.visibleLimit = showAll ? 10000 : state.visibleLimit + PAGE_SIZE;
+      renderWorkspaceOnly();
+    }
+
+    function clearJumpTrail() {
+      state.jumpTrail = [];
+      renderJumpTrail();
+    }
+
+    // ========================================================================
+    // 9. 高速篩選函式（使用預建索引）
+    // ========================================================================
+    function getFilteredTerms(domainFilter = 'ALL') {
+      const source = domainFilter === 'ALL'
+        ? getAllLoadedTermsSorted()
+        : (state.domainTerms.get(domainFilter) || []);
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const rangeCfg = domainFilter !== 'ALL' && DOMAIN_CHAPTER_RANGES[domainFilter]
+        ? DOMAIN_CHAPTER_RANGES[domainFilter].find(r => r.id === (state.domainRangeFilters[domainFilter] || 'ALL'))
+        : null;
+
+      return source.filter(t => {
+        if (rangeCfg && rangeCfg.id !== 'ALL' && (t._num < rangeCfg.min || t._num > rangeCfg.max)) return false;
+        if (state.selectedLevel !== 'ALL' && t.level !== state.selectedLevel) return false;
+        if (state.selectedBridge !== 'ALL' && !t.bridges.includes(state.selectedBridge)) return false;
+        if (state.onlyStarred && !state.starredIds.has(t.id)) return false;
+        if (q && !t._search.includes(q)) return false;
+        return true;
+      });
+    }
+
+    // ========================================================================
+    // 10. 匯出單一領域 JSON（方便直接 commit 上傳 GitHub）
+    // ========================================================================
+    function exportDomainJSON(domainId) {
+      const dom = getDomainObj(domainId);
+      const list = (state.domainTerms.get(domainId) || []).map(({ _search, _num, _order, ...clean }) => clean);
+      const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = dom.jsonFile;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已匯出 ${dom.jsonFile}（${list.length} 筆）`);
+    }
+
+    // ========================================================================
+    // 11. GitHub 資料來源設定彈窗邏輯
+    // ========================================================================
+    function openSourceModal() {
+      const cfg = state.sourceConfig;
+      document.querySelectorAll('input[name="source-mode"]').forEach(r => {
+        r.checked = r.value === cfg.mode;
+      });
+      document.getElementById('input-relative-base').value = cfg.relativeBase || './data';
+      document.getElementById('input-gh-repo').value = cfg.repo || '';
+      document.getElementById('input-gh-branch').value = cfg.branch || 'main';
+      document.getElementById('input-gh-dir').value = cfg.dir || 'data';
+      toggleSourceModeUI();
+      document.getElementById('source-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeSourceModal() {
+      document.getElementById('source-modal-backdrop').classList.add('hidden');
+    }
+
+    function toggleSourceModeUI() {
+      const repo = (document.getElementById('input-gh-repo').value || 'username/repo').trim();
+      const branch = (document.getElementById('input-gh-branch').value || 'main').trim();
+      const dir = (document.getElementById('input-gh-dir').value || 'data').trim().replace(/^\/|\/$/g, '');
+      document.getElementById('source-url-preview').textContent =
+        `https://raw.githubusercontent.com/${repo}/${branch}/${dir ? dir + '/' : ''}calc.json`;
+    }
+
+    ['input-gh-repo', 'input-gh-branch', 'input-gh-dir'].forEach(id => {
+      document.addEventListener('input', e => {
+        if (e.target && e.target.id === id) toggleSourceModeUI();
+      });
+    });
+
+    async function saveSourceConfig() {
+      const mode = document.querySelector('input[name="source-mode"]:checked')?.value || 'relative';
+      const newCfg = {
+        mode,
+        relativeBase: (document.getElementById('input-relative-base').value || './data').trim(),
+        repo: document.getElementById('input-gh-repo').value.trim(),
+        branch: (document.getElementById('input-gh-branch').value || 'main').trim(),
+        dir: (document.getElementById('input-gh-dir').value || 'data').trim().replace(/^\/|\/$/g, '')
+      };
+      if (mode === 'github' && !newCfg.repo) {
+        showToast('請輸入 GitHub 儲存庫（格式：owner/repo）');
+        return;
+      }
+      state.sourceConfig = newCfg;
+      try { localStorage.setItem(STORAGE_SOURCE_KEY, JSON.stringify(newCfg)); } catch (_) {}
+
+      // 清空遠端快取並重新載入當前分冊
+      state.termMap.clear();
+      DOMAINS.forEach(d => {
+        state.domainTerms.set(d.id, []);
+        state.domainStatus.set(d.id, 'idle');
+        state.domainErrors.delete(d.id);
+      });
+      upsertTermsIntoIndex(loadCustomTerms());
+
+      closeSourceModal();
+      updateFooterSourceLabel();
+      if (state.currentPage !== 'HUB') {
+        await loadDomain(state.currentPage, true);
+      }
+      renderApp();
+      showToast('已更新資料來源設定');
+    }
+
+    // ========================================================================
+    // 12. 批次匯入（JSON / Markdown）
+    // ========================================================================
+    function openImportModal() {
+      document.getElementById('import-feedback').classList.add('hidden');
+      cancelResetCustomTerms();
+      previewImportText();
+      document.getElementById('import-modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+      document.getElementById('import-modal-backdrop').classList.add('hidden');
+    }
+
+    function handleImportFileUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      Promise.all(files.map(f => f.text())).then(contents => {
+        const ta = document.getElementById('import-textarea');
+        // 若同時選了多個 JSON 檔，自動合併為單一陣列
+        const allJson = files.every(f => f.name.toLowerCase().endsWith('.json'));
+        if (allJson && files.length > 1) {
+          const merged = [];
+          contents.forEach(txt => {
+            const parsed = JSON.parse(txt);
+            if (Array.isArray(parsed)) merged.push(...parsed);
+            else if (parsed && parsed.id) merged.push(parsed);
+          });
+          ta.value = JSON.stringify(merged, null, 2);
+        } else {
+          ta.value = contents.join('\n\n');
+        }
+        previewImportText();
+        showToast(`已載入 ${files.length} 個檔案`);
+      }).catch(() => showToast('讀取檔案失敗，請確認格式與 UTF-8 編碼'));
+      event.target.value = '';
+    }
+
+    function parseMarkdownTerms(mdText) {
+      const entriesMap = new Map();
+      const cardRegex = /^#{3,6}\s+([A-Z]+-\d+)\s*[｜|]\s*([^（(\n]+?)(?:\s*[（(]([^）)\n]+)[）)])?\s*$/gm;
+      const matches = [...mdText.matchAll(cardRegex)];
+
+      for (let i = 0; i < matches.length; i++) {
+        const m = matches[i];
+        const body = mdText.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : mdText.length);
+        const id = m[1].trim().toUpperCase();
+        const domain = inferDomainFromId(id);
+        const zh = m[2].trim();
+        const en = (m[3] || id).trim();
+
+        const coreMatch = body.match(/\*\*核心說明\*\*\s*[：:]\s*([^\n]+)/);
+        const formulaMatch = body.match(/\*\*標準(?:公式|語法與範例)\*\*\s*[：:]\s*([^\n]+)/);
+        const linkMatch = body.match(/\*\*跨科與(?:工程|程式)連結\*\*\s*[：:]\s*([^\n]+)/);
+
+        let cleanFormula = id;
+        if (formulaMatch) {
+          const rawF = formulaMatch[1].trim();
+          cleanFormula = rawF.replace(/^\$+|\$+$/g, '').replace(/^`|`$/g, '').trim() || id;
+        }
+        const cleanCore = coreMatch ? coreMatch[1].trim() : '已匯入之專有名詞。';
+        const cleanLink = linkMatch ? linkMatch[1].trim() : '可配合 Python / MATLAB / LaTeX 進行實作驗證。';
+
+        entriesMap.set(id, {
+          id, domain, zh, en,
+          level: inferLevelFromDomain(domain),
+          bridges: [],
+          prerequisites: [],
+          applications: [],
+          intuition: cleanCore,
+          definition: cleanCore,
+          formula: cleanFormula,
+          numerical: cleanLink,
+          python: `# ${id} (${en})`,
+          matlab: `% ${id} (${en})`,
+          latex: cleanFormula,
+          relatedIds: []
+        });
+      }
+      return Array.from(entriesMap.values());
+    }
+
+    function parseRawImportText(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        const obj = JSON.parse(trimmed);
+        const list = Array.isArray(obj) ? obj : [obj];
+        return list.filter(item => item && item.id && item.zh);
+      }
+      return parseMarkdownTerms(trimmed);
+    }
+
+    function previewImportText() {
+      const raw = (document.getElementById('import-textarea')?.value || '').trim();
+      const label = document.getElementById('import-live-preview');
+      if (!label) return;
+      if (!raw) {
+        label.textContent = '尚未偵測到詞條';
+        label.className = 'text-[11px] font-mono text-ink-muted';
+        return;
+      }
+      try {
+        const parsed = parseRawImportText(raw);
+        label.textContent = parsed.length ? `已偵測 ${parsed.length} 筆有效詞條` : '尚未偵測到符合格式的詞條';
+        label.className = `text-[11px] font-mono ${parsed.length ? 'font-semibold text-[#1E4D3B]' : 'text-ink-crimson'}`;
+      } catch (_) {
+        label.textContent = 'JSON 語法尚未完整';
+        label.className = 'text-[11px] font-mono text-ink-crimson';
+      }
+    }
+
+    function handleBatchImport() {
+      const raw = document.getElementById('import-textarea').value.trim();
+      const fb = document.getElementById('import-feedback');
+      if (!raw) return;
+      let parsed = [];
+      try {
+        parsed = parseRawImportText(raw);
+      } catch (_) {
+        fb.className = 'p-3 rounded text-xs font-medium bg-[#FDF2F2] text-ink-crimson border border-[#E5B8B8]';
+        fb.textContent = '解析失敗，請確認 JSON 或 Markdown 格式。';
+        fb.classList.remove('hidden');
+        return;
+      }
+      if (!parsed.length) return;
+
+      const customMap = new Map(loadCustomTerms().map(t => [t.id.toUpperCase(), t]));
+      parsed.forEach(item => customMap.set(String(item.id).toUpperCase(), item));
+      saveCustomTerms(Array.from(customMap.values()));
+      upsertTermsIntoIndex(parsed);
+
+      fb.className = 'p-3 rounded text-xs font-medium bg-[#F0F7F4] text-[#1E4D3B] border border-[#B8D8C8]';
+      fb.textContent = `已匯入 ${parsed.length} 筆詞條，目前記憶體共 ${state.termMap.size} 筆。`;
+      fb.classList.remove('hidden');
+      document.getElementById('import-textarea').value = '';
+      previewImportText();
+      renderApp();
+      showToast(`已匯入 ${parsed.length} 筆詞條`);
+    }
+
+    function requestResetCustomTerms() {
+      document.getElementById('reset-storage-wrap').innerHTML = `
+        <span class="text-[11px] text-ink-crimson font-medium">確定清除本機暫存匯入？</span>
+        <button type="button" onclick="confirmResetCustomTerms()" class="px-2 py-0.5 text-[11px] rounded bg-ink-crimson text-white">確認</button>
+        <button type="button" onclick="cancelResetCustomTerms()" class="px-2 py-0.5 text-[11px] rounded border border-paper-border text-ink-secondary">取消</button>
+      `;
+    }
+
+    function cancelResetCustomTerms() {
+      const el = document.getElementById('reset-storage-wrap');
+      if (el) el.innerHTML = `<button type="button" onclick="requestResetCustomTerms()" class="text-[11px] text-ink-muted hover:text-ink-crimson underline underline-offset-2">清除本機暫存匯入</button>`;
+    }
+
+    function confirmResetCustomTerms() {
+      try { localStorage.removeItem(STORAGE_CUSTOM_TERMS_KEY); } catch (_) {}
+      cancelResetCustomTerms();
+      saveSourceConfig();
+    }
+
+    // ========================================================================
+    // 13. 渲染引擎（導覽列、閱讀器、表格、分冊頁、總覽頁）
+    // ========================================================================
+    function renderNavTabs() {
+      const nav = document.getElementById('page-nav-tabs');
+      const isHub = state.currentPage === 'HUB';
+
+      let html = `
+        <button type="button" onclick="navigateTo('HUB')" class="shrink-0 px-3 py-2 text-xs font-semibold border-b-2 transition ${
+          isHub ? 'border-ink-crimson text-ink-crimson' : 'border-transparent text-ink-secondary hover:text-ink-primary'
+        }">總覽目錄</button>
+        <span class="text-paper-border mx-1 select-none">|</span>
+      `;
+
+      DOMAINS.forEach(dom => {
+        const active = state.currentPage === dom.id;
+        const status = state.domainStatus.get(dom.id);
+        const count = (state.domainTerms.get(dom.id) || []).length;
+        const badge = status === 'loading' ? '…' : (status === 'loaded' || count > 0 ? `(${count})` : '');
+
+        html += `
+          <button type="button" onclick="navigateTo('${dom.id}')" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 text-xs border-b-2 transition ${
+            active ? 'border-ink-prussian text-ink-prussian font-semibold' : 'border-transparent text-ink-secondary hover:text-ink-primary font-medium'
+          }">
+            <span class="font-mono text-[11px] ${active ? 'text-ink-crimson font-semibold' : 'text-ink-muted'}">${dom.id}</span>
+            <span>${dom.zh}</span>
+            ${badge ? `<span class="font-mono text-[10px] text-ink-muted">${badge}</span>` : ''}
+          </button>
+        `;
+      });
+
+      nav.innerHTML = html;
+      document.getElementById('nav-starred-count').textContent = state.starredIds.size;
+      const starBtn = document.getElementById('btn-bookmark-filter');
+      const starIcon = document.getElementById('icon-bookmark-nav');
+      if (state.onlyStarred) {
+        starBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded border border-ink-crimson bg-[#FDF6F6] text-ink-crimson transition shrink-0';
+        starIcon.setAttribute('fill', '#8B2635');
+      } else {
+        starBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border border-paper-border bg-white text-ink-secondary hover:text-ink-primary hover:border-ink-muted transition shrink-0';
+        starIcon.setAttribute('fill', 'none');
+      }
+    }
+
+    function renderJumpTrail() {
+      const bar = document.getElementById('jump-trail-bar');
+      const container = document.getElementById('jump-trail-items');
+      const validTrail = state.jumpTrail.filter(tid => state.termMap.has(tid));
+      if (!validTrail.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      container.innerHTML = `<span class="font-serif font-semibold text-ink-secondary mr-1">查閱路徑：</span>` +
+        validTrail.map((tid, idx) => {
+          const t = state.termMap.get(tid);
+          const isCurr = state.activeTermId === tid;
+          return `
+            <button type="button" onclick="openTerm('${escapeHtml(t.id)}', true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] transition ${
+              isCurr ? 'bg-ink-prussian text-white font-semibold' : 'bg-paper-stone text-ink-primary hover:bg-paper-border/70'
+            }">
+              <span class="font-mono text-[10px]">${escapeHtml(t.id)}</span>
+              <span>${escapeHtml(t.zh)}</span>
+            </button>
+            ${idx < validTrail.length - 1 ? '<span class="text-ink-muted">→</span>' : ''}
+          `;
+        }).join('');
+    }
+
+    function renderMonographSheetHTML(term, isModal = false) {
+      if (!term) {
+        return `
+          <div class="bg-white rounded border border-paper-border p-10 text-center space-y-2">
+            <p class="font-serif text-base font-semibold text-ink-primary">點選左側總表任一專有名詞</p>
+            <p class="text-xs text-ink-muted">此處將即時展開該詞條的五段式標準論文詳解、公式推導與 Python／MATLAB／LaTeX 程式碼對照。</p>
+          </div>
+        `;
+      }
+
+      const dom = getDomainObj(term.domain);
+      const starred = state.starredIds.has(term.id);
+      const safeId = escapeHtml(term.id);
+
+      return `
+        <article class="bg-white ${isModal ? '' : 'rounded border border-paper-border'} p-5 sm:p-6 space-y-5">
+          <div class="border-b border-paper-border pb-4 flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap text-xs">
+                <span class="font-mono font-semibold text-ink-crimson">${safeId}</span>
+                <span class="text-ink-muted">·</span>
+                <button type="button" onclick="navigateTo('${dom.id}')" class="text-ink-prussian hover:underline font-medium">${escapeHtml(dom.chapter)}：${escapeHtml(dom.zh)}</button>
+                <span class="text-ink-muted">·</span>
+                <span class="text-ink-muted">${escapeHtml(term.level)}</span>
+              </div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink-primary mt-1.5 leading-snug">${escapeHtml(term.zh)}</h2>
+              <p class="font-serif italic text-sm text-ink-secondary mt-0.5">${escapeHtml(term.en)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleStar('${safeId}', event)" class="px-2.5 py-1.5 rounded border text-xs font-medium transition ${
+                starred ? 'border-ink-crimson bg-[#FDF6F6] text-ink-crimson' : 'border-paper-border bg-paper-bg text-ink-secondary hover:text-ink-primary'
+              }">${starred ? '★ 已加書籤' : '☆ 書籤'}</button>
+              <button type="button" onclick="closeActiveTerm()" class="px-2.5 py-1.5 rounded border border-paper-border bg-paper-bg text-ink-secondary hover:text-ink-primary text-xs">✕</button>
+            </div>
+          </div>
+
+          <section class="bg-paper-stone/70 rounded border border-paper-rule p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <span class="font-semibold text-ink-secondary block mb-1">§1 前置概念（Prerequisites）</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${(term.prerequisites.length ? term.prerequisites : ['無前置要求']).map(p => `<span class="px-2 py-0.5 rounded bg-white border border-paper-border text-ink-primary">${escapeHtml(p)}</span>`).join('')}
+              </div>
+            </div>
+            <div>
+              <span class="font-semibold text-ink-secondary block mb-1">後續應用（Applications）</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${(term.applications.length ? term.applications : ['跨領域基礎應用']).map(a => `<span class="px-2 py-0.5 rounded bg-white border border-paper-border text-ink-prussian">${escapeHtml(a)}</span>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-1.5">
+            <h3 class="font-serif text-sm font-bold text-ink-primary border-l-2 border-ink-prussian pl-2.5">§2 直觀與幾何意義（Intuition &amp; Geometric Meaning）</h3>
+            <p class="text-sm text-ink-primary leading-relaxed pl-3">${renderRichMathText(term.intuition)}</p>
+          </section>
+
+          <section class="space-y-2">
+            <h3 class="font-serif text-sm font-bold text-ink-primary border-l-2 border-ink-crimson pl-2.5">§3 嚴格定義與核心定理（Formal Definition &amp; Formula）</h3>
+            <p class="text-sm text-ink-primary leading-relaxed pl-3">${renderRichMathText(term.definition)}</p>
+            ${term.formula ? `<div class="ml-3 p-3.5 bg-paper-bg border border-paper-border rounded formula-scroll text-base">${renderKaTeXHtml(term.formula, true)}</div>` : ''}
+          </section>
+
+          <section class="space-y-1.5">
+            <h3 class="font-serif text-sm font-bold text-ink-primary border-l-2 border-ink-muted pl-2.5">§4 數值計算與演算法考量（Numerical &amp; Algorithmic Notes）</h3>
+            <p class="text-sm text-ink-secondary leading-relaxed pl-3">${renderRichMathText(term.numerical)}</p>
+          </section>
+
+          <section class="space-y-2.5 pt-1">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-serif text-sm font-bold text-ink-primary border-l-2 border-ink-prussian pl-2.5">§5 實作與排版速查（Python / MATLAB / LaTeX）</h3>
+              <div class="inline-flex border border-paper-border rounded overflow-hidden text-[11px]">
+                ${[{ id: 'ALL', label: '全部並列' }, { id: 'PY', label: 'Python' }, { id: 'MAT', label: 'MATLAB' }, { id: 'TEX', label: 'LaTeX' }].map(t => `
+                  <button type="button" onclick="setCodeTab('${t.id}')" class="px-2.5 py-1 font-medium transition ${
+                    state.codeTab === t.id ? 'bg-ink-prussian text-white' : 'bg-white text-ink-secondary hover:bg-paper-stone'
+                  }">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-2.5 pl-3">
+              ${(state.codeTab === 'ALL' || state.codeTab === 'PY') && term.python ? `
+                <div class="rounded border border-paper-border border-l-4 border-l-ink-prussian bg-paper-code overflow-hidden">
+                  <div class="px-3 py-1.5 border-b border-paper-border flex items-center justify-between text-[11px]">
+                    <span class="font-mono font-semibold text-ink-prussian">Python</span>
+                    <button type="button" onclick="copyTermCode('${safeId}', 'python')" class="text-ink-secondary hover:text-ink-primary underline">複製</button>
+                  </div>
+                  <pre class="p-3 text-xs font-mono text-ink-primary overflow-x-auto leading-relaxed"><code>${escapeHtml(term.python)}</code></pre>
+                </div>` : ''}
+              ${(state.codeTab === 'ALL' || state.codeTab === 'MAT') && term.matlab ? `
+                <div class="rounded border border-paper-border border-l-4 border-l-ink-crimson bg-paper-code overflow-hidden">
+                  <div class="px-3 py-1.5 border-b border-paper-border flex items-center justify-between text-[11px]">
+                    <span class="font-mono font-semibold text-ink-crimson">MATLAB</span>
+                    <button type="button" onclick="copyTermCode('${safeId}', 'matlab')" class="text-ink-secondary hover:text-ink-primary underline">複製</button>
+                  </div>
+                  <pre class="p-3 text-xs font-mono text-ink-primary overflow-x-auto leading-relaxed"><code>${escapeHtml(term.matlab)}</code></pre>
+                </div>` : ''}
+              ${(state.codeTab === 'ALL' || state.codeTab === 'TEX') && term.latex ? `
+                <div class="rounded border border-paper-border border-l-4 border-l-ink-muted bg-paper-code overflow-hidden">
+                  <div class="px-3 py-1.5 border-b border-paper-border flex items-center justify-between text-[11px]">
+                    <span class="font-mono font-semibold text-ink-secondary">LaTeX</span>
+                    <button type="button" onclick="copyTermCode('${safeId}', 'latex')" class="text-ink-secondary hover:text-ink-primary underline">複製</button>
+                  </div>
+                  <pre class="p-3 text-xs font-mono text-ink-primary overflow-x-auto leading-relaxed"><code>${escapeHtml(term.latex)}</code></pre>
+                </div>` : ''}
+            </div>
+          </section>
+
+          ${term.relatedIds.length ? `
+            <section class="pt-4 border-t border-paper-border space-y-2">
+              <h4 class="text-xs font-semibold text-ink-secondary">跨學科關聯詞條（點擊即時按需載入並跳轉）：</h4>
+              <div class="flex flex-wrap gap-2">
+                ${term.relatedIds.map(rid => {
+                  const rt = state.termMap.get(rid);
+                  const rDom = getDomainObj(inferDomainFromId(rid));
+                  return `
+                    <button type="button" onclick="openTerm('${escapeHtml(rid)}', true)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-paper-border bg-paper-bg hover:bg-white hover:border-ink-prussian text-xs transition">
+                      <span class="font-mono text-[11px] font-semibold text-ink-crimson">${escapeHtml(rid)}</span>
+                      <span class="text-ink-primary font-medium">${rt ? escapeHtml(rt.zh) : escapeHtml(rDom.zh)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>` : ''}
+        </article>
+      `;
+    }
+
+    function copyTermCode(termId, field) {
+      const t = state.termMap.get(termId);
+      if (t && t[field]) copyText(t[field], `${termId} (${field.toUpperCase()})`);
+    }
+
+    function renderIndexAndReaderWorkspace(list, showDomainCol = true) {
+      const activeTerm = state.termMap.get(state.activeTermId) || null;
+      const hasSplit = Boolean(activeTerm);
+      const visibleList = list.slice(0, state.visibleLimit);
+      const remaining = list.length - visibleList.length;
+
+      const tableHtml = list.length === 0
+        ? `
+          <div class="bg-white rounded border border-paper-border p-10 text-center space-y-2">
+            <p class="font-serif text-base font-semibold text-ink-primary">目前無符合條件的已載入詞條</p>
+            <p class="text-xs text-ink-muted">請切換上方學科分冊載入對應 JSON，或點擊「預載全部 9 分冊」進行全庫檢索。</p>
+          </div>
+        `
+        : `
+          <div class="bg-white rounded border border-paper-border overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-paper-stone border-b border-paper-border text-[11px] uppercase tracking-wider text-ink-secondary">
+                  <tr>
+                    <th class="py-2.5 px-3.5 font-semibold whitespace-nowrap">編號</th>
+                    ${showDomainCol ? '<th class="py-2.5 px-3 font-semibold whitespace-nowrap">學科</th>' : ''}
+                    <th class="py-2.5 px-3.5 font-semibold">中文專有名詞</th>
+                    <th class="py-2.5 px-3.5 font-semibold ${hasSplit ? 'hidden xl:table-cell' : ''}">英文名稱</th>
+                    ${!hasSplit ? '<th class="py-2.5 px-3.5 font-semibold hidden lg:table-cell">核心公式</th>' : ''}
+                    <th class="py-2.5 px-3 font-semibold text-center whitespace-nowrap">書籤</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-paper-rule text-xs sm:text-sm">
+                  ${visibleList.map(t => {
+                    const dom = getDomainObj(t.domain);
+                    const isSelected = state.activeTermId === t.id;
+                    const starred = state.starredIds.has(t.id);
+                    const safeId = escapeHtml(t.id);
+                    return `
+                      <tr data-term-id="${safeId}" onclick="openTerm('${safeId}', false)" class="cursor-pointer transition ${
+                        isSelected ? 'bg-[#EEF2F6]' : 'hover:bg-[#FAF9F6]'
+                      }">
+                        <td class="term-id-cell py-2.5 px-3.5 font-mono text-xs font-semibold whitespace-nowrap ${
+                          isSelected ? 'text-ink-crimson' : 'text-ink-prussian'
+                        }">${safeId}</td>
+                        ${showDomainCol ? `
+                          <td class="py-2.5 px-3 whitespace-nowrap">
+                            <button type="button" onclick="event.stopPropagation(); navigateTo('${dom.id}')" class="text-xs text-ink-secondary hover:text-ink-prussian hover:underline">${escapeHtml(dom.zh)}</button>
+                          </td>` : ''}
+                        <td class="py-2.5 px-3.5 font-semibold text-ink-primary">
+                          <div>${escapeHtml(t.zh)}</div>
+                          <div class="text-[11px] font-normal text-ink-muted ${hasSplit ? 'xl:hidden' : 'sm:hidden'} mt-0.5">${escapeHtml(t.en)}</div>
+                        </td>
+                        <td class="py-2.5 px-3.5 text-xs text-ink-secondary ${hasSplit ? 'hidden xl:table-cell' : 'hidden sm:table-cell'}">${escapeHtml(t.en)}</td>
+                        ${!hasSplit ? `<td class="py-2.5 px-3.5 text-xs hidden lg:table-cell max-w-xs overflow-hidden">${renderKaTeXHtml(t.formula, false)}</td>` : ''}
+                        <td class="py-2.5 px-3 text-center">
+                          <button type="button" data-star-btn="${safeId}" onclick="toggleStar('${safeId}', event)" class="px-1.5 py-0.5 text-xs ${starred ? 'text-ink-crimson font-bold' : 'text-ink-muted hover:text-ink-primary'}">${starred ? '★' : '☆'}</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            ${remaining > 0 ? `
+              <div class="px-4 py-3 bg-paper-bg border-t border-paper-rule flex items-center justify-between text-xs">
+                <span class="text-ink-muted font-mono">已顯示 ${visibleList.length} / ${list.length} 筆（剩餘 ${remaining} 筆）</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="loadMoreRows(false)" class="px-3 py-1 rounded border border-paper-border bg-white hover:border-ink-prussian text-ink-prussian font-medium transition">再載入 ${Math.min(PAGE_SIZE, remaining)} 筆</button>
+                  <button type="button" onclick="loadMoreRows(true)" class="px-3 py-1 rounded border border-paper-border bg-white hover:border-ink-muted text-ink-secondary transition">顯示全部</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+      if (!hasSplit) return tableHtml;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-5">${tableHtml}</div>
+          <div id="desktop-monograph-reader" class="hidden lg:block lg:col-span-7 sticky top-28">
+            ${renderMonographSheetHTML(activeTerm, false)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFilterToolbarHTML(placeholder, count, total) {
+      return `
+        <div class="bg-white rounded border border-paper-border p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1">
+              <svg class="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                id="active-search-input"
+                type="text"
+                value="${escapeHtml(state.searchQuery)}"
+                oninput="setLocalSearch(this.value)"
+                placeholder="${escapeHtml(placeholder)}"
+                class="w-full pl-8 pr-3 py-1.5 text-xs bg-paper-bg border border-paper-border rounded text-ink-primary focus:bg-white focus:outline-none focus:border-ink-prussian transition"
+              />
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-ink-secondary">
+              <span id="filtered-count-label" class="font-mono">符合 ${count} / 已載入 ${total} 筆</span>
+              ${state.selectedBridge !== 'ALL' ? `<button type="button" onclick="setBridge('ALL')" class="text-ink-crimson underline underline-offset-2">取消橋接篩選</button>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-paper-rule text-xs">
+            <span class="text-ink-secondary font-medium mr-1">層級篩選：</span>
+            <button type="button" onclick="setLevel('ALL')" class="px-2.5 py-1 rounded border transition ${state.selectedLevel === 'ALL' ? 'bg-ink-primary text-white border-ink-primary font-medium' : 'bg-paper-bg text-ink-secondary border-paper-border hover:text-ink-primary'}">全部</button>
+            ${ABSTRACTION_LEVELS.map(lvl => `
+              <button type="button" onclick="setLevel('${lvl}')" class="px-2.5 py-1 rounded border transition ${state.selectedLevel === lvl ? 'bg-ink-prussian text-white border-ink-prussian font-medium' : 'bg-paper-bg text-ink-secondary border-paper-border hover:text-ink-primary'}">${lvl}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHubPage() {
+      const filtered = getFilteredTerms('ALL');
+      const loadedDomainsCount = DOMAINS.filter(d => state.domainStatus.get(d.id) === 'loaded').length;
+
+      return `
+        <div class="space-y-8">
+          <section class="bg-white rounded border border-paper-border p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="max-w-3xl space-y-2">
+              <div class="text-xs font-mono text-ink-crimson font-semibold tracking-wide uppercase">
+                General Index · 分冊 JSON 動態載入架構
+              </div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-ink-primary">
+                從純數理論定義到計算模擬與學術排版的系統化對照
+              </h2>
+              <p class="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                每個學科分冊獨立存放於 <code class="font-mono bg-paper-code px-1 rounded">data/*.json</code>，點擊分冊或跨科詞條時即時按需載入，兼顧 1,800 詞規模與毫秒級回應速度。
+              </p>
+            </div>
+            <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
+              <span class="text-xs font-mono text-ink-secondary">已載入分冊：${loadedDomainsCount} / ${DOMAINS.length}（共 ${state.termMap.size} 詞）</span>
+              <button type="button" onclick="preloadAllDomains()" class="px-3.5 py-1.5 text-xs font-medium rounded border border-ink-prussian text-ink-prussian bg-paper-bg hover:bg-ink-prussian hover:text-white transition">
+                ⬇ 預載全部 9 分冊以啟用全庫檢索
+              </button>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-paper-border pb-2">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-ink-primary">一、九大獨立學科分冊目錄</h3>
+              <span class="text-xs font-mono text-ink-muted">data/*.json</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              ${BLOCKS.map(blk => {
+                const blockDomains = DOMAINS.filter(d => d.block === blk.id);
+                return `
+                  <div class="bg-white rounded border border-paper-border p-4 sm:p-5">
+                    <div class="border-b border-paper-rule pb-2.5 mb-3 flex items-baseline justify-between">
+                      <div>
+                        <span class="font-mono text-[11px] font-semibold text-ink-crimson">${blk.numeral}</span>
+                        <h4 class="font-serif text-base font-bold text-ink-primary">${blk.name}</h4>
+                      </div>
+                      <span class="font-mono text-[11px] text-ink-muted">${blk.targetCount} 詞架構</span>
+                    </div>
+                    <p class="text-xs text-ink-secondary mb-3">${blk.subtitle}</p>
+                    <div class="divide-y divide-paper-rule border-t border-b border-paper-rule">
+                      ${blockDomains.map(dom => {
+                        const status = state.domainStatus.get(dom.id);
+                        const cnt = (state.domainTerms.get(dom.id) || []).length;
+                        const statusText = status === 'loaded' ? `${cnt} 詞` : (status === 'loading' ? '載入中...' : dom.jsonFile);
+                        return `
+                          <div class="py-2.5 flex items-center justify-between gap-2 group">
+                            <button type="button" onclick="navigateTo('${dom.id}')" class="text-left flex-1 min-w-0">
+                              <div class="flex items-baseline gap-2">
+                                <span class="font-mono text-xs font-semibold text-ink-prussian">${dom.id}</span>
+                                <span class="text-sm font-semibold text-ink-primary group-hover:text-ink-prussian group-hover:underline">${dom.zh}</span>
+                              </div>
+                              <p class="text-[11px] text-ink-muted line-clamp-1 mt-0.5">${dom.desc}</p>
+                            </button>
+                            <div class="flex items-center gap-2 shrink-0">
+                              <span class="font-mono text-[11px] ${status === 'loaded' ? 'text-[#1E4D3B] font-semibold' : 'text-ink-muted'}">${statusText}</span>
+                              <button type="button" onclick="navigateTo('${dom.id}')" class="px-2 py-1 text-[11px] font-medium rounded border border-paper-border bg-paper-bg hover:bg-ink-prussian hover:text-white hover:border-ink-prussian transition">進入</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-paper-border pb-2 flex-wrap gap-2">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-ink-primary">二、跨領域核心概念串連矩陣</h3>
+              <span class="text-xs text-ink-muted">點擊編號將自動按需載入該分冊 JSON 並開啟詳解</span>
+            </div>
+            <div class="bg-white rounded border border-paper-border overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="bg-paper-stone border-b border-paper-border text-ink-secondary">
+                    <tr>
+                      <th class="py-3 px-4 font-semibold whitespace-nowrap">核心概念節點</th>
+                      <th class="py-3 px-4 font-semibold">純數與理論視角</th>
+                      <th class="py-3 px-4 font-semibold">離散與數值視角</th>
+                      <th class="py-3 px-4 font-semibold">程式實作與公式</th>
+                      <th class="py-3 px-4 font-semibold whitespace-nowrap text-right">關聯詞條</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-paper-rule">
+                    ${CONCEPT_BRIDGES.map(b => {
+                      const active = state.selectedBridge === b.id;
+                      return `
+                        <tr class="${active ? 'bg-[#EEF2F6]' : 'hover:bg-[#FAF9F6]'} transition align-top">
+                          <td class="py-3 px-4 font-semibold text-ink-primary whitespace-nowrap">
+                            <div>${escapeHtml(b.title)}</div>
+                            <button type="button" onclick="setBridge('${b.id}')" class="mt-1 text-[11px] font-normal underline underline-offset-2 ${active ? 'text-ink-crimson font-semibold' : 'text-ink-prussian'}">${active ? '取消篩選' : '篩選主題'}</button>
+                          </td>
+                          <td class="py-3 px-4 text-ink-secondary leading-relaxed min-w-[200px]">${escapeHtml(b.theory)}</td>
+                          <td class="py-3 px-4 text-ink-secondary leading-relaxed min-w-[200px]">${escapeHtml(b.numerical)}</td>
+                          <td class="py-3 px-4 space-y-1.5 min-w-[220px]">
+                            <div class="font-mono text-[11px] text-ink-primary">${escapeHtml(b.codeLabel)}</div>
+                            <div class="text-xs overflow-x-auto">${renderKaTeXHtml(b.formula, false)}</div>
+                          </td>
+                          <td class="py-3 px-4 text-right min-w-[160px]">
+                            <div class="flex flex-wrap justify-end gap-1">
+                              ${b.links.map(tid => `<button type="button" onclick="openTerm('${escapeHtml(tid)}', true)" class="font-mono text-[11px] px-1.5 py-0.5 rounded border border-paper-border bg-paper-bg hover:bg-ink-prussian hover:text-white hover:border-ink-prussian transition">${escapeHtml(tid)}</button>`).join('')}
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between border-b border-paper-border pb-2">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-ink-primary">三、已載入詞條檢索總表</h3>
+              <span class="text-xs text-ink-muted">輸入 2 字以上關鍵字將自動背景載入所有分冊</span>
+            </div>
+            ${renderFilterToolbarHTML('全域檢索 9 大學科：輸入編號 (CALC-01, MAT-61, PY-01)、中英名詞或公式...', filtered.length, state.termMap.size)}
+            <div id="workspace-container">
+              ${renderIndexAndReaderWorkspace(filtered, true)}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderDomainPage(domainId) {
+      const dom = getDomainObj(domainId);
+      const status = state.domainStatus.get(domainId);
+      const errorMsg = state.domainErrors.get(domainId);
+      const allDomTerms = state.domainTerms.get(domainId) || [];
+      const filtered = getFilteredTerms(domainId);
+      const chapterRanges = DOMAIN_CHAPTER_RANGES[domainId] || null;
+      const activeRangeId = state.domainRangeFilters[domainId] || 'ALL';
+
+      return `
+        <div class="space-y-6">
+          <section class="bg-white rounded border border-paper-border p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-paper-rule pb-3 mb-4 text-xs">
+              <div class="flex items-center gap-2 text-ink-secondary">
+                <button type="button" onclick="navigateTo('HUB')" class="text-ink-prussian hover:underline font-medium">← 返回總覽目錄</button>
+                <span>/</span>
+                <span class="font-mono font-semibold text-ink-crimson">${dom.chapter} · ${dom.id} (${dom.jsonFile})</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="loadDomain('${dom.id}', true).then(renderApp)" class="px-2.5 py-1.5 rounded border border-paper-border bg-paper-bg hover:border-ink-muted text-ink-secondary transition">↻ 重新讀取</button>
+                <button type="button" onclick="exportDomainJSON('${dom.id}')" class="px-3 py-1.5 rounded border border-paper-border bg-paper-bg hover:bg-ink-prussian hover:text-white hover:border-ink-prussian text-xs font-medium transition">↓ 匯出 ${dom.jsonFile}</button>
+              </div>
+            </div>
+
+            <div class="max-w-4xl">
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink-primary">${dom.zh}專有名詞分冊（${dom.en}）</h2>
+              <p class="text-sm text-ink-secondary mt-2 leading-relaxed">${dom.desc}</p>
+            </div>
+
+            ${chapterRanges ? `
+              <div class="mt-4 pt-3.5 border-t border-paper-rule flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="font-semibold text-ink-secondary mr-1">章節區間：</span>
+                ${chapterRanges.map(r => `
+                  <button type="button" onclick="setDomainChapterRange('${domainId}', '${r.id}')" class="px-2.5 py-1 rounded border transition ${
+                    activeRangeId === r.id ? 'bg-ink-crimson text-white border-ink-crimson font-medium' : 'bg-paper-bg text-ink-secondary border-paper-border hover:text-ink-primary'
+                  }">${r.label}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </section>
+
+          ${status === 'loading' ? `
+            <div class="bg-white rounded border border-paper-border p-12 text-center space-y-2">
+              <div class="font-mono text-xs text-ink-prussian animate-pulse">正在讀取 ${escapeHtml(buildDomainUrl(domainId))} ...</div>
+            </div>
+          ` : ''}
+
+          ${status === 'error' ? `
+            <div class="bg-[#FDF6F6] rounded border border-[#E5B8B8] p-5 text-xs text-ink-crimson space-y-2.5">
+              <div class="font-semibold">分冊 JSON 載入失敗</div>
+              <p class="leading-relaxed">${escapeHtml(errorMsg)}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="openSourceModal()" class="px-3 py-1.5 rounded bg-ink-prussian text-white font-medium">⚙ 設定 GitHub 資料來源</button>
+                <button type="button" onclick="openImportModal()" class="px-3 py-1.5 rounded border border-ink-crimson bg-white text-ink-crimson font-medium">＋ 直接從本機匯入 JSON</button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${(status === 'loaded' || allDomTerms.length > 0) ? `
+            ${renderFilterToolbarHTML(`在「${dom.zh}」分冊中檢索編號 (${dom.id}-...)、中文、英文或公式...`, filtered.length, allDomTerms.length)}
+            <div id="workspace-container">
+              ${renderIndexAndReaderWorkspace(filtered, false)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderWorkspaceOnly() {
+      const container = document.getElementById('workspace-container');
+      if (!container) return;
+      const isHub = state.currentPage === 'HUB';
+      const total = isHub ? state.termMap.size : (state.domainTerms.get(state.currentPage) || []).length;
+      const filtered = getFilteredTerms(isHub ? 'ALL' : state.currentPage);
+      container.innerHTML = renderIndexAndReaderWorkspace(filtered, isHub);
+      const cntEl = document.getElementById('filtered-count-label');
+      if (cntEl) cntEl.textContent = `符合 ${filtered.length} / 已載入 ${total} 筆`;
+    }
+
+    function renderApp() {
+      renderNavTabs();
+      renderJumpTrail();
+      updateFooterSourceLabel();
+      const main = document.getElementById('app-main');
+      if (!main) return;
+      main.innerHTML = state.currentPage === 'HUB' ? renderHubPage() : renderDomainPage(state.currentPage);
+    }
+
+    // ========================================================================
+    // 14. Hash 路由與初始化
+    // ========================================================================
+    async function syncFromHash() {
+      if (isProgrammaticHashUpdate) return;
+      const rawHash = decodeURIComponent((window.location.hash || '#hub').replace(/^#/, ''));
+      const [pagePart, termPart] = rawHash.split('/');
+      const domainId = (pagePart || 'HUB').toUpperCase();
+
+      if (DOMAIN_MAP.has(domainId)) {
+        state.currentPage = domainId;
+        renderApp();
+        await loadDomain(domainId);
+        const targetId = termPart ? termPart.toUpperCase() : null;
+        if (targetId && state.termMap.has(targetId)) {
+          state.activeTermId = targetId;
+        } else {
+          const list = state.domainTerms.get(domainId) || [];
+          state.activeTermId = list.length ? list[0].id : null;
+        }
+        renderApp();
+      } else {
+        state.currentPage = 'HUB';
+        renderApp();
+      }
+    }
+
+    window.__onKaTeXReady = () => {
+      katexCache.clear();
+      renderApp();
+      if (!document.getElementById('mobile-drawer-backdrop').classList.contains('hidden')) {
+        openMobileDrawer(false);
+      }
+    };
+
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('global-search-input')?.focus();
+      } else if (e.key === 'Escape') {
+        closeImportModal();
+        closeSourceModal();
+        document.getElementById('mobile-drawer-backdrop').classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // 先載入本機自訂暫存詞條
+      upsertTermsIntoIndex(loadCustomTerms());
+      syncFromHash();
+    });
+  </script>
+</body>
+</html>
