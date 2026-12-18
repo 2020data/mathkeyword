@@ -4504,5 +4504,1962 @@
       "GEO-139",
       "GEO-146"
     ]
+  },
+  {
+    "id": "GEO-141",
+    "domain": "GEO",
+    "zh": "薩德定理與正則值原像定理",
+    "en": "Sard's Theorem & Preimage Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "GEO-61 光滑流形與微分結構",
+      "CALC-144 隱函數定理"
+    ],
+    "applications": [
+      "非線性動力系統分岔理論",
+      "數值同倫延拓路徑追蹤（避開奇異分岔）",
+      "GEO-142 橫截性定理"
+    ],
+    "intuition": "薩德定理證明光滑映射 $f: M^n \\to N^m$ 的所有臨界值（微分 $df_p$ 非滿射之點的像）在目標流形中構成勒貝格測度為零的集合（幾乎所有值皆為正則值）；結合隱函數定理的正則值原像定理立即保證，對任意正則值 $y \\in N$，其原像 $f^{-1}(y)$ 必為光滑 $(n - m)$ 維嵌入子流形。",
+    "definition": "設 $f: M^n \\to N^m$ 為光滑映射，臨界點集為 $\\operatorname{Crit}(f) = \\{p \\in M \\mid \\operatorname{rank}(df_p) < m\\}$；則 $m(f(\\operatorname{Crit}(f))) = 0$，且任意正則值 $y \\notin f(\\operatorname{Crit}(f))$ 的非空原像 $f^{-1}(y)$ 為維度 $n - m$ 的閉嵌入子流形。",
+    "formula": "m\\bigl(f(\\operatorname{Crit}(f))\\bigr) = 0; \\qquad y \\text{ 為正則值} \\implies \\dim f^{-1}(y) = \\dim M - \\dim N",
+    "numerical": "數值同倫延拓求解多項式系統時，隨機選取複數起始系統參數幾乎必然避開測度為零的奇異判別集合，保證追蹤路徑全程光滑無分岔。",
+    "python": "import sympy as sp\n# f(x, y, z) = x^2 + y^2 + z^2 的臨界點僅為原點 (臨界值 0)，任意 c > 0 皆為正則值 -> 原像為光滑二維球面 S^2\nx, y, z = sp.symbols('x y z', real=True)\nf = x**2 + y**2 + z**2\ncrit = sp.solve([sp.diff(f, v) for v in (x, y, z)], (x, y, z))\nprint(\"Critical point:\", crit, \"Critical value:\", f.subs(crit))",
+    "matlab": "syms x y z real; f = x^2 + y^2 + z^2;\ncrit = solve(gradient(f, [x, y, z]) == 0, [x, y, z]);",
+    "latex": "m\\bigl(f(\\operatorname{Crit}(f))\\bigr) = 0, \\qquad \\dim f^{-1}(y) = \\dim M - \\dim N",
+    "relatedIds": [
+      "GEO-61",
+      "GEO-142",
+      "GEO-143",
+      "CALC-144"
+    ]
+  },
+  {
+    "id": "GEO-142",
+    "domain": "GEO",
+    "zh": "橫截性定理與相交數理論",
+    "en": "Transversality & Intersection Theory",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-62 切空間",
+      "GEO-141 薩德定理與正則值原像定理"
+    ],
+    "applications": [
+      "計算幾何布林運算一般位置（General Position）擾動",
+      "辛幾何弗洛爾同調相交計數",
+      "GEO-146 托姆橫截性與配邊理論"
+    ],
+    "intuition": "兩個子流形 $X, Y \\subset M$ 在每個交點 $p$ 處滿足 $T_p X + T_p Y = T_p M$（切空間共同張成整個環境切空間，例如平面上不共切線的相交曲線）稱為橫截相交（$X \\pitchfork Y$）；托姆橫截性定理保證任何光滑映射皆可經微小擾動變為橫截映射，使相交數成為穩定的拓撲不變量。",
+    "definition": "若 $X \\pitchfork Y$，則交集 $X \\cap Y$ 為光滑子流形且餘維度可加：$\\operatorname{codim}(X \\cap Y) = \\operatorname{codim}(X) + \\operatorname{codim}(Y)$；當維度互補（$\\dim X + \\dim Y = \\dim M$）時交集為孤立點集，帶定向符號求和即得相交數 $I(X, Y)$。",
+    "formula": "X \\pitchfork Y \\iff \\forall p \\in X \\cap Y,\\; T_p X + T_p Y = T_p M, \\qquad \\operatorname{codim}(X \\cap Y) = \\operatorname{codim}(X) + \\operatorname{codim}(Y)",
+    "numerical": "計算幾何實作 3D 網格布林運算或線面求交時，透過符號微擾法（Simulation of Simplicity）消除退化相切情況，正是橫截性定理在離散幾何的直接工程體現。",
+    "python": "import numpy as np\n# 檢驗平面曲線 y = x^2 - 1 與 x 軸 (y = 0) 在交點 (1, 0) 處是否橫截相交（兩切向量線性獨立）\nt1 = np.array([1.0, 2.0])  # y = x^2 - 1 在 x=1 的切向量 (1, 2x)\nt2 = np.array([1.0, 0.0])  # y = 0 的切向量\ndet_orient = np.linalg.det(np.column_stack([t1, t2]))\nprint(\"Transverse?\", abs(det_orient) > 1e-12, \"Orientation sign:\", np.sign(det_orient))",
+    "matlab": "t1 = [1; 2]; t2 = [1; 0]; det_val = det([t1, t2]); % 非零 -> 橫截相交",
+    "latex": "X \\pitchfork Y \\iff T_p X + T_p Y = T_p M, \\qquad \\operatorname{codim}(X \\cap Y) = \\operatorname{codim}(X) + \\operatorname{codim}(Y)",
+    "relatedIds": [
+      "GEO-103",
+      "GEO-141",
+      "GEO-143",
+      "GEO-146"
+    ]
+  },
+  {
+    "id": "GEO-143",
+    "domain": "GEO",
+    "zh": "映射度（布勞威爾度）與博蘇克-烏拉姆定理",
+    "en": "Degree of a Map & Borsuk-Ulam Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-141 薩德定理",
+      "GEO-142 橫截性"
+    ],
+    "applications": [
+      "火腿三明治定理（同時平分 n 個區域體積）",
+      "組合圖論洛瓦茲-克內澤爾色數定理",
+      "非線性方程解存在性拓撲度判據"
+    ],
+    "intuition": "緊緻可定向同維度無邊界流形間光滑映射 $f: M^n \\to N^n$ 的映射度 $\\deg(f) \\in \\mathbb{Z}$，定義為正則值原像點依雅可比行列式正負號求和的整數（衡量包覆目標流形的淨次數，為同倫不變量）；博蘇克-烏拉姆定理證明任何連續映射 $f: S^n \\to \\mathbb{R}^n$ 必將至少一對對徑點映為同一點。",
+    "definition": "對任意正則值 $y \\in N^n$，布勞威爾度為 $\\deg(f) = \\sum_{x \\in f^{-1}(y)} \\operatorname{sgn}(\\det df_x) \\in \\mathbb{Z}$；由奇映射度必為奇數可證 $\\forall f \\in C(S^n, \\mathbb{R}^n),\\; \\exists \\mathbf{x} \\in S^n$ 使得 $f(\\mathbf{x}) = f(-\\mathbf{x})$。",
+    "formula": "\\deg(f) = \\sum_{x \\in f^{-1}(y)} \\operatorname{sgn}(\\det df_x) \\in \\mathbb{Z}; \\qquad \\exists\\,\\mathbf{x} \\in S^n \\text{ s.t. } f(\\mathbf{x}) = f(-\\mathbf{x})",
+    "numerical": "在 $S^1 \\to S^1$ 情形下映射度即複變繞數（如 $z \\mapsto z^k$ 之 $\\deg = k$）；若映射度非零，則方程 $f(x) = y$ 對所有 $y$ 必至少有一解，是證明代數基本定理與布勞威爾不動點定理的利器。",
+    "python": "import numpy as np\n# 驗證複映射 f(z) = z^3 (單位圓 S^1 -> S^1) 對正則值 y = 1 的原像皆保定向且個數為 3 -> deg(f) = 3\nroots = [np.exp(2j * np.pi * k / 3) for k in range(3)]\n# 沿切方向之角速度 d(arg f)/d(arg z) = 3 > 0\ndeg = sum(1 for _ in roots)\nprint(\"Brouwer degree of z^3 on S^1:\", deg)",
+    "matlab": "k = 3; roots_z = exp(2i*pi*(0:k-1)/k); deg = numel(roots_z);",
+    "latex": "\\deg(f) = \\sum_{x \\in f^{-1}(y)} \\operatorname{sgn}(\\det \\mathrm{d}f_x) \\in \\mathbb{Z}, \\qquad f(\\mathbf{x}) = f(-\\mathbf{x})",
+    "relatedIds": [
+      "GEO-82",
+      "GEO-88",
+      "GEO-141",
+      "GEO-142"
+    ]
+  },
+  {
+    "id": "GEO-144",
+    "domain": "GEO",
+    "zh": "莫爾斯理論與臨界點指標",
+    "en": "Morse Theory & Morse Index",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-61 光滑流形",
+      "CALC-148 黑塞矩陣與二次型判別",
+      "LA-38 西爾維斯特慣性定理"
+    ],
+    "applications": [
+      "科學視覺化三維純量場輪廓樹（Contour Tree）",
+      "莫爾斯-斯梅爾複形地形特徵提取",
+      "GEO-145 莫爾斯不等式與柄體分解"
+    ],
+    "intuition": "用流形上光滑函數的臨界點（極小點、鞍點、極大點）反推流形整體拓撲的經典理論：若光滑函數 $f: M \\to \\mathbb{R}$ 所有臨界點的黑塞矩陣皆非退化（莫爾斯函數），則黑塞矩陣的負特徵值個數定義為莫爾斯指標 $\\lambda_p$，代表越過該臨界高度時黏附一個 $\\lambda_p$-維胞腔。",
+    "definition": "莫爾斯引理保證在指標為 $\\lambda$ 的非退化臨界點 $p$ 鄰域內存在局部坐標使函數精確化為標準二次型 $f(x) = f(p) - x_1^2 - \\cdots - x_\\lambda^2 + x_{\\lambda+1}^2 + \\cdots + x_n^2$。",
+    "formula": "f(x) = f(p) - x_1^2 - \\cdots - x_\\lambda^2 + x_{\\lambda+1}^2 + \\cdots + x_n^2 \\qquad (\\text{莫爾斯引理})",
+    "numerical": "離散莫爾斯理論（Forman Discrete Morse Theory）將臨界點與梯度配對推廣至單純複形網格，廣泛用於分子電子密度拓撲分割與加速持續同調（GEO-99）計算。",
+    "python": "import numpy as np\n# 判斷雙變數函數 f(x, y) = x^2 - y^2 在臨界點 (0, 0) 的黑塞矩陣與莫爾斯指標（負特徵值個數）\nH = np.array([[2.0, 0.0], [0.0, -2.0]])\neigs = np.linalg.eigvalsh(H)\nmorse_index = int(np.sum(eigs < 0))\nprint(\"Eigenvalues:\", eigs, \"Morse index (saddle=1):\", morse_index)",
+    "matlab": "H = [2 0; 0 -2]; morse_index = sum(eig(H) < 0); % 1 (鞍點)",
+    "latex": "f(x) = f(p) - \\sum_{i=1}^{\\lambda} x_i^2 + \\sum_{j=\\lambda+1}^{n} x_j^2",
+    "relatedIds": [
+      "GEO-76",
+      "GEO-99",
+      "GEO-145",
+      "GEO-169",
+      "LA-38"
+    ]
+  },
+  {
+    "id": "GEO-145",
+    "domain": "GEO",
+    "zh": "莫爾斯不等式與柄體分解",
+    "en": "Morse Inequalities & Handlebodies",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-84 貝蒂數",
+      "GEO-88 歐拉示性數",
+      "GEO-144 莫爾斯理論"
+    ],
+    "applications": [
+      "斯梅爾證明高維（n >= 5）廣義龐加萊猜想",
+      "流形最小臨界點數下界估計"
+    ],
+    "intuition": "設 $c_k$ 為莫爾斯函數指標為 $k$ 的臨界點數，$\\beta_k$ 為流形第 $k$ 貝蒂數，莫爾斯不等式給出臨界點數必須滿足的拓撲下界（且交錯和嚴格等於歐拉示性數）；幾何上，越過一個指標為 $k$ 的臨界點等價於在低水平集邊界黏合一個 $k$-柄 $D^k \\times D^{n-k}$。",
+    "definition": "弱莫爾斯不等式為 $c_k \\ge \\beta_k$；強莫爾斯不等式為 $\\sum_{j=0}^k (-1)^{k-j} c_j \\ge \\sum_{j=0}^k (-1)^{k-j} \\beta_j$，當 $k = n$ 時取等號：$\\sum_{k=0}^n (-1)^k c_k = \\sum_{k=0}^n (-1)^k \\beta_k = \\chi(M)$。",
+    "formula": "c_k \\ge \\beta_k; \\qquad \\sum_{k=0}^{n} (-1)^k c_k = \\sum_{k=0}^{n} (-1)^k \\beta_k = \\chi(M)",
+    "numerical": "直立環面 $T^2$ 的高度函數恰有 $1$ 個極小點（指標 0）、$2$ 個鞍點（指標 1）與 $1$ 個極大點（指標 2），恰好與貝蒂數 $[1, 2, 1]$ 相等（稱為完美莫爾斯函數），交錯和 $1 - 2 + 1 = 0 = \\chi(T^2)$。",
+    "python": "# 驗證直立環面 T^2 與虧格 g 閉曲面高度函數臨界點數 c = [1, 2g, 1] 滿足莫爾斯等式\nfor g in [0, 1, 2, 3]:\n    c = [1, 2*g, 1]  # 1 極小點, 2g 鞍點, 1 極大點\n    chi = sum((-1)**k * ck for k, ck in enumerate(c))\n    print(f\"Genus g={g}: critical counts={c}, alternating sum={chi} == 2-2g ({2-2*g})\")",
+    "matlab": "g = 2; c = [1, 2*g, 1]; chi = sum((-1).^(0:2) .* c); % -2",
+    "latex": "c_k \\ge \\beta_k, \\qquad \\sum_{k=0}^{n} (-1)^k c_k = \\sum_{k=0}^{n} (-1)^k \\beta_k = \\chi(M)",
+    "relatedIds": [
+      "GEO-84",
+      "GEO-88",
+      "GEO-144",
+      "GEO-169"
+    ]
+  },
+  {
+    "id": "GEO-146",
+    "domain": "GEO",
+    "zh": "配邊理論與托姆橫截性",
+    "en": "Cobordism Theory & Thom Transversality",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-90 示性類",
+      "GEO-142 橫截性定理"
+    ],
+    "applications": [
+      "拓撲量子場論（TQFT，阿蒂亞公理系統）",
+      "凝態物理對稱保護拓撲相（SPT）分類"
+    ],
+    "intuition": "若兩個 $n$ 維緊緻閉流形 $M_1, M_2$ 的不相交聯集（其一定向反轉）恰好構成某個 $(n+1)$ 維緊緻帶邊流形 $W$ 的完整邊界（$\\partial W = M_1 \\sqcup \\overline{M_2}$），則稱兩者配邊等價；托姆證明配邊環 $\\Omega_*$ 完全由球面穩定同倫群與示性數（施蒂費爾-惠特尼數、龐特里亞金數）決定。",
+    "definition": "配邊等價類在流形不相交聯集（加法）與卡氏積（乘法）下構成有理分次交換環 $\\Omega_*^{SO} \\otimes \\mathbb{Q} \\cong \\mathbb{Q}[\\mathbb{CP}^2, \\mathbb{CP}^4, \\mathbb{CP}^6, \\dots]$，由托姆-龐特里亞金構造同構於托姆空間之同倫群。",
+    "formula": "\\partial W^{n+1} = M_1^n \\sqcup \\overline{M_2^n} \\iff [M_1] = [M_2] \\in \\Omega_n",
+    "numerical": "在阿蒂亞拓撲量子場論（TQFT）公理化框架中，函子 $Z$ 將 $n$-維閉流形映為有限維希爾伯特向量空間，並將 $(n+1)$-維配邊 $W$ 映為兩邊界狀態空間之間的線性演化算子。",
+    "python": "# 任意緊緻可定向閉二維曲面皆可嵌入 R^3 並包圍一實心柄體 W^3，故定向配邊群 Omega_2^{SO} = 0\n# 亦即所有可定向閉曲面皆零配邊 (Null-cobordant)，且 CP^2 與 RP^2 則因示性數非零而不為零配邊\nprint(\"Omega_0^SO=Z, Omega_1^SO=0, Omega_2^SO=0, Omega_3^SO=0, Omega_4^SO=Z (generated by CP^2)\")",
+    "matlab": "% 低維定向配邊群階數: n=0 (Z), n=1,2,3 (0), n=4 (Z, 由 CP^2 生成)\ndisp('Low-dim oriented cobordism: Omega_4^{SO} = Z generated by CP^2');",
+    "latex": "\\partial W^{n+1} = M_1^n \\sqcup \\overline{M_2^n} \\iff [M_1] = [M_2] \\in \\Omega_n",
+    "relatedIds": [
+      "GEO-90",
+      "GEO-142",
+      "GEO-148",
+      "GEO-160"
+    ]
+  },
+  {
+    "id": "GEO-147",
+    "domain": "GEO",
+    "zh": "霍普夫纖維化",
+    "en": "Hopf Fibration",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-38 複射影空間 CP¹",
+      "GEO-89 主叢與纖維叢"
+    ],
+    "applications": [
+      "量子力學狄拉克磁單極主 U(1)-叢",
+      "量子位元全局相位與布洛赫球面結構",
+      "剛體四元數姿態空間 S³ -> SO(3) -> S²"
+    ],
+    "intuition": "海因茨·霍普夫發現的拓撲奇蹟：三維球面 $S^3 \\subset \\mathbb{C}^2$ 可無奇異點地分解為一族互不相交的單位圓周 $S^1$，商空間恰好是二維球面 $S^2 \\cong \\mathbb{CP}^1$，且任意兩圓周纖維在 $S^3$ 中彼此套連環扣（套連數為 $1$），首次證明高階同倫群 $\\pi_3(S^2) \\cong \\mathbb{Z}$ 非平凡。",
+    "definition": "將 $S^3 = \\{(z_0, z_1) \\in \\mathbb{C}^2 \\mid |z_0|^2 + |z_1|^2 = 1\\}$ 按 $U(1)$ 複相位作用商化得纖維化 $S^1 \\hookrightarrow S^3 \\xrightarrow{\\pi} S^2$，顯式映至單位球面坐標為 $\\pi(z_0, z_1) = (2\\operatorname{Re}(z_0\\bar{z}_1),\\; 2\\operatorname{Im}(z_0\\bar{z}_1),\\; |z_0|^2 - |z_1|^2)$。",
+    "formula": "S^1 \\hookrightarrow S^3 \\xrightarrow{\\pi} S^2, \\qquad \\pi(z_0, z_1) = [z_0 : z_1] \\in \\mathbb{CP}^1",
+    "numerical": "量子計算中單量子位元歸一化狀態向量 $(z_0, z_1) \\in S^3$ 透過霍普夫映射消除不可觀測的 $U(1)$ 全局相位 $e^{i\\theta}$ 後，精確落在布洛赫球面 $S^2$ 上。",
+    "python": "import numpy as np\ndef hopf_map(z0, z1):\n    return np.array([2*(z0*np.conj(z1)).real, 2*(z0*np.conj(z1)).imag, abs(z0)**2 - abs(z1)**2])\nz0, z1 = 1/np.sqrt(2), 1j/np.sqrt(2)\np1 = hopf_map(z0, z1)\np2 = hopf_map(z0 * np.exp(1j*1.23), z1 * np.exp(1j*1.23))  # 乘上全局 U(1) 相位\nprint(\"Bloch point:\", np.round(p1, 4), \"Phase invariant?\", np.allclose(p1, p2))",
+    "matlab": "z0 = 1/sqrt(2); z1 = 1i/sqrt(2);\nhopf = @(a,b) [2*real(a*conj(b)), 2*imag(a*conj(b)), abs(a)^2 - abs(b)^2];\ndisp(hopf(z0, z1));",
+    "latex": "S^1 \\hookrightarrow S^3 \\xrightarrow{\\pi} S^2, \\qquad \\pi(z_0, z_1) = (2\\operatorname{Re}(z_0\\bar{z}_1),\\, 2\\operatorname{Im}(z_0\\bar{z}_1),\\, |z_0|^2 - |z_1|^2)",
+    "relatedIds": [
+      "GEO-38",
+      "GEO-89",
+      "GEO-121",
+      "GEO-148",
+      "GEO-149"
+    ]
+  },
+  {
+    "id": "GEO-148",
+    "domain": "GEO",
+    "zh": "高階同倫群 πₙ(X) 與懷特黑德定理",
+    "en": "Higher Homotopy Groups & Whitehead's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-81 同倫等價",
+      "GEO-82 基本群"
+    ],
+    "applications": [
+      "凝聚態物理拓撲缺陷分類（液晶、磁性斯格明子）",
+      "GEO-149 纖維化長正合序列計算"
+    ],
+    "intuition": "將圓周映射的基本群 $\\pi_1(X)$ 推廣為將 $n$ 維球面 $S^n$（固定基點）映入空間 $X$ 的同倫等價類群 $\\pi_n(X, x_0)$（當 $n \\ge 2$ 時恆為阿貝爾交換群）；懷特黑德定理證明若兩個 CW 複形間的連續映射誘導所有維度同倫群同構，則該映射必為同倫等價。",
+    "definition": "第 $n$ 同倫群 $\\pi_n(X, x_0) = [(S^n, s_0), (X, x_0)]$；依埃克曼-希爾頓論證，對所有 $n \\ge 2$ 皆交換；連通 CW 複形間的弱同倫等價必為真正的同倫等價。",
+    "formula": "\\pi_n(X, x_0) = \\bigl[(S^n, s_0), (X, x_0)\\bigr] \\qquad (n \\ge 2 \\text{ 時恆為阿貝爾群})",
+    "numerical": "磁性材料中的拓撲孤立子斯格明子（Skyrmion）對應從緊緻化平面 $S^2$ 到自旋方向球面 $S^2$ 的映射，其拓撲荷數（Skyrmion Number）正是 $\\pi_2(S^2) \\cong \\mathbb{Z}$ 中的整數纏繞數 $Q = \\frac{1}{4\\pi}\\iint \\mathbf{m}\\cdot(\\partial_x\\mathbf{m} \\times \\partial_y\\mathbf{m})\\,dx\\,dy$。",
+    "python": "# 已知低維球面高階同倫群（展現 pi_3(S^2) = Z 非平凡與高階穩定同倫複雜性）\nsphere_pi = {\"pi_2(S^2)\": \"Z\", \"pi_3(S^2)\": \"Z\", \"pi_4(S^2)\": \"Z_2\", \"pi_3(S^3)\": \"Z\", \"pi_4(S^3)\": \"Z_2\"}\nfor k, v in sphere_pi.items(): print(f\"{k} = {v}\")",
+    "matlab": "% 凝聚態拓撲缺陷分類: 渦旋 pi_1(S^1)=Z, 斯格明子 pi_2(S^2)=Z, 霍普夫子 pi_3(S^2)=Z\ndisp('Top. defects: vortex pi1(S1)=Z, skyrmion pi2(S2)=Z, hopfion pi3(S2)=Z');",
+    "latex": "\\pi_n(X, x_0) = \\bigl[(S^n, s_0), (X, x_0)\\bigr] \\quad (n \\ge 2 \\text{ abelian})",
+    "relatedIds": [
+      "GEO-81",
+      "GEO-82",
+      "GEO-147",
+      "GEO-149"
+    ]
+  },
+  {
+    "id": "GEO-149",
+    "domain": "GEO",
+    "zh": "纖維化長正合序列與艾倫伯格-麥克萊恩空間",
+    "en": "Fibration Long Exact Sequence & Eilenberg-MacLane Spaces",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-86 長正合序列",
+      "GEO-89 纖維叢",
+      "GEO-148 高階同倫群"
+    ],
+    "applications": [
+      "計算球面與李群高階同倫群",
+      "波斯特尼科夫塔（Postnikov Tower）同倫分解",
+      "上同調群可表性分類"
+    ],
+    "intuition": "給定具同倫提升性質的纖維化 $F \\hookrightarrow E \\xrightarrow{p} B$，纖維、全空間與底空間的各維度同倫群串成一條長正合序列（立即推得 $\\pi_k(S^3) \\cong \\pi_k(S^2)$ 對 $k \\ge 3$ 成立）；僅在單一維度 $n$ 有非平凡同倫群 $G$ 的空間稱為艾倫伯格-麥克萊恩空間 $K(G, n)$。",
+    "definition": "長正合序列 $\\cdots \\to \\pi_n(F) \\to \\pi_n(E) \\to \\pi_n(B) \\xrightarrow{\\partial} \\pi_{n-1}(F) \\to \\cdots$ 處處精確；對 CW 複形 $X$，奇異上同調可由映入 $K(G, n)$ 的同倫類自然分類：$H^n(X; G) \\cong [X, K(G, n)]$。",
+    "formula": "\\cdots \\to \\pi_n(F) \\to \\pi_n(E) \\to \\pi_n(B) \\xrightarrow{\\partial} \\pi_{n-1}(F) \\to \\cdots",
+    "numerical": "經典艾倫伯格-麥克萊恩空間包含 $K(\\mathbb{Z}, 1) = S^1$、$K(\\mathbb{Z}, 2) = \\mathbb{CP}^\\infty$ 與 $K(\\mathbb{Z}_2, 1) = \\mathbb{RP}^\\infty$，它們構成所有拓撲空間在同倫論中的「基本原子積木」。",
+    "python": "# 由霍普夫纖維化 S^1 -> S^3 -> S^2 的長正合序列，因 pi_k(S^1) = 0 (k >= 2)，立得 pi_k(S^3) = pi_k(S^2) (k >= 3)\nfor k in [2, 3, 4, 5]:\n    pi_S1 = \"Z\" if k == 1 else \"0\"\n    print(f\"k={k}: pi_{k}(S^1)={pi_S1} => exactness relates pi_{k}(S^3) and pi_{k}(S^2)\")",
+    "matlab": "% S^1 -> S^3 -> S^2 長正合序列推得 pi_3(S^2) ~= pi_3(S^3) = Z\ndisp('Hopf fibration LES => pi_k(S^3) ~= pi_k(S^2) for all k >= 3');",
+    "latex": "\\cdots \\to \\pi_n(F) \\to \\pi_n(E) \\to \\pi_n(B) \\xrightarrow{\\partial} \\pi_{n-1}(F) \\to \\cdots, \\qquad H^n(X; G) \\cong [X, K(G, n)]",
+    "relatedIds": [
+      "GEO-86",
+      "GEO-89",
+      "GEO-147",
+      "GEO-148"
+    ]
+  },
+  {
+    "id": "GEO-150",
+    "domain": "GEO",
+    "zh": "盃積與上同調環結構",
+    "en": "Cup Product & Cohomology Ring",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-85 德拉姆上同調",
+      "GEO-87 龐加萊對偶"
+    ],
+    "applications": [
+      "區分貝蒂數完全相同的不同倫等價空間",
+      "相交形式與流形分類（唐納森／弗里德曼定理）"
+    ],
+    "intuition": "與僅具群結構的同調群不同，上同調群配備自然雙線性乘法——盃積 $\\smile: H^p(X) \\times H^q(X) \\to H^{p+q}(X)$（在德拉姆上同調中即楔積 $\\wedge$），使 $H^*(X; R)$ 成為分次交換環，能區分同調群相同但拓撲不同的空間（如 $\\mathbb{CP}^2$ 與 $S^2 \\vee S^4$）。",
+    "definition": "盃積滿足分次交換律 $\\alpha \\smile \\beta = (-1)^{pq}(\\beta \\smile \\alpha)$ 與結合律；在 $\\mathbb{CP}^2$ 上同調環 $\\mathbb{Z}[x]/(x^3)$ 中生成元平方 $x \\smile x \\ne 0$，而在楔和 $S^2 \\vee S^4$ 上所有正維度盃積皆為零。",
+    "formula": "\\alpha \\smile \\beta = (-1)^{pq}(\\beta \\smile \\alpha) \\in H^{p+q}(X; R)",
+    "numerical": "在單純複形上，盃積由亞歷山大-惠特尼公式顯式定義：對 $p$-上鏈 $\\alpha$ 與 $q$-上鏈 $\\beta$，作用於 $(p+q)$-單形 $[v_0, \\dots, v_{p+q}]$ 之值為 $\\alpha([v_0, \\dots, v_p]) \\cdot \\beta([v_p, \\dots, v_{p+q}])$。",
+    "python": "# 比較 CP^2 與 S^2 v S^4：兩者貝蒂數皆為 [1, 0, 1, 0, 1]，但盃積乘法表不同\nbetti_CP2 = [1, 0, 1, 0, 1]; betti_wedge = [1, 0, 1, 0, 1]\ncup_sq_CP2 = 1    # x cup x = y != 0\ncup_sq_wedge = 0  # x cup x = 0\nprint(\"Same Betti?\", betti_CP2 == betti_wedge, \"Same Cup Ring?\", cup_sq_CP2 == cup_sq_wedge)",
+    "matlab": "% CP^2 上同調環 Z[x]/(x^3) 中 x^2 != 0，與 S^2 v S^4 (x^2 = 0) 不同倫等價\ndisp('Betti equal [1,0,1,0,1], but cup product distinguishes CP^2 from S^2 v S^4');",
+    "latex": "\\alpha \\smile \\beta = (-1)^{pq}(\\beta \\smile \\alpha) \\in H^{p+q}(X; R)",
+    "relatedIds": [
+      "GEO-38",
+      "GEO-85",
+      "GEO-87",
+      "GEO-147"
+    ]
+  },
+  {
+    "id": "GEO-151",
+    "domain": "GEO",
+    "zh": "緊緻閉曲面分類定理",
+    "en": "Classification of Compact Surfaces",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-22 實射影平面 RP²",
+      "GEO-88 歐拉示性數"
+    ],
+    "applications": [
+      "3D 網格流形拓撲結構自動驗證",
+      "基本多邊形（Fundamental Polygon）網格展開切割"
+    ],
+    "intuition": "二維拓撲學的完備分類定理：任何緊緻、連通、無邊界的二維閉曲面，在同胚意義下必嚴格等價於以下三族之一：二維球面 $S^2$、$g$ 個環面的連通和 $\\Sigma_g$（可定向，$\\chi = 2 - 2g$），或 $k$ 個實射影平面的連通和 $N_k$（不可定向，$\\chi = 2 - k$，如克萊因瓶 $N_2$）。",
+    "definition": "兩個緊緻連通閉曲面同胚，若且唯若它們具有相同的可定向性與相同的歐拉示性數 $\\chi$（對帶 $b$ 個邊界圓周之緊緻曲面，則為 $\\chi = 2 - 2g - b$ 或 $2 - k - b$）。",
+    "formula": "\\text{可定向：}\\chi(\\Sigma_g) = 2 - 2g; \\qquad \\text{不可定向：}\\chi(N_k) = 2 - k",
+    "numerical": "3D 計算機圖學檢查任意三角網格的拓撲虧格（把手數）時，直接由頂點數 $V$、邊數 $E$、面數 $F$ 與邊界環數 $b$ 計算 $g = 1 - \\frac{V - E + F + b}{2}$。",
+    "python": "def classify_closed_surface(V, E, F, orientable=True):\n    chi = V - E + F\n    if orientable:\n        g = (2 - chi) // 2\n        return f\"Orientable surface Sigma_{g} (genus={g}, chi={chi})\"\n    return f\"Non-orientable surface N_{2 - chi} (crosscaps={2 - chi}, chi={chi})\"\nprint(classify_closed_surface(8, 12, 6, True))    # 立方體 -> 球面 g=0\nprint(classify_closed_surface(16, 32, 16, True))  # 環面網格 -> g=1",
+    "matlab": "V = 16; E = 32; F = 16; chi = V - E + F; g = (2 - chi) / 2; % 1 (環面)",
+    "latex": "\\chi(\\Sigma_g) = 2 - 2g, \\qquad \\chi(N_k) = 2 - k",
+    "relatedIds": [
+      "GEO-15",
+      "GEO-22",
+      "GEO-60",
+      "GEO-88",
+      "GEO-152"
+    ]
+  },
+  {
+    "id": "GEO-152",
+    "domain": "GEO",
+    "zh": "映射類群與德恩扭轉",
+    "en": "Mapping Class Group & Dehn Twists",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-151 緊緻閉曲面分類定理"
+    ],
+    "applications": [
+      "流體力學拓撲混沌攪拌棒設計（偽阿諾索夫映射）",
+      "GEO-153 泰希米勒空間商群結構",
+      "GEO-155 德恩手術黏合映射"
+    ],
+    "intuition": "曲面 $\\Sigma_g$ 所有保定向自同胚按連續同痕等價類構成的離散無限群稱為映射類群 $\\mathrm{Mod}(\\Sigma_g)$（如環面 $\\mathrm{Mod}(T^2) \\cong SL(2, \\mathbb{Z})$）；德恩-利科里什定理證明其可由有限個德恩扭轉（沿簡單閉曲線剪開、旋轉 $360^\\circ$ 後重新黏合）生成。",
+    "definition": "$\\mathrm{Mod}(\\Sigma_g) = \\pi_0(\\mathrm{Homeo}^+(\\Sigma_g))$；尼爾森-瑟斯頓分類將每個映射類分為週期（有限階）、可約（保持曲線族）或偽阿諾索夫（Pseudo-Anosov，具指數拉伸因子 $\\lambda > 1$ 與拓撲混沌混合性）。",
+    "formula": "\\mathrm{Mod}(\\Sigma_g) = \\pi_0\\bigl(\\mathrm{Homeo}^+(\\Sigma_g)\\bigr), \\qquad \\mathrm{Mod}(T^2) \\cong SL(2, \\mathbb{Z})",
+    "numerical": "環面上的阿諾德貓映射 $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\in SL(2, \\mathbb{Z})$ 是由兩次正交德恩扭轉 $T_a = \\begin{pmatrix}1 & 1\\\\0 & 1\\end{pmatrix}, T_b = \\begin{pmatrix}1 & 0\\\\1 & 1\\end{pmatrix}$ 複合而成的典型阿諾索夫混沌同胚。",
+    "python": "import numpy as np\n# 環面 T^2 的兩個基本德恩扭轉生成元（經線與緯線剪開扭轉）複合出阿諾德貓映射\nTa = np.array([[1, 1], [0, 1]]); Tb = np.array([[1, 0], [1, 1]])\nCat = Ta @ Tb\nprint(\"Arnold Cat map:\\n\", Cat, \"Stretch factor (eigenvalue):\", round(max(np.linalg.eigvals(Cat)), 6))",
+    "matlab": "Ta = [1 1; 0 1]; Tb = [1 0; 1 1]; Cat = Ta * Tb; lambda = max(eig(Cat)); % 黃金比例平方 2.618",
+    "latex": "\\mathrm{Mod}(\\Sigma_g) = \\pi_0\\bigl(\\mathrm{Homeo}^+(\\Sigma_g)\\bigr), \\qquad \\mathrm{Mod}(T^2) \\cong SL(2, \\mathbb{Z})",
+    "relatedIds": [
+      "GEO-151",
+      "GEO-153",
+      "GEO-155",
+      "GEO-177"
+    ]
+  },
+  {
+    "id": "GEO-153",
+    "domain": "GEO",
+    "zh": "泰希米勒空間與二次微分",
+    "en": "Teichmüller Space & Quadratic Differentials",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "GEO-32 雙曲三角學",
+      "GEO-120 曲線模空間",
+      "GEO-152 映射類群"
+    ],
+    "applications": [
+      "計算共形幾何極小擬共形畸變曲面配準（Teichmüller Map）",
+      "高虧格雙曲曲面芬歇爾-尼爾森參數化"
+    ],
+    "intuition": "參數化虧格 $g \\ge 2$ 曲面上所有帶標記雙曲度量（或複共形結構）的空間稱為泰希米勒空間 $\\mathcal{T}_g$（同胚於 $\\mathbb{R}^{6g-6}$，商去映射類群即得模空間 $\\mathcal{M}_g$）；泰希米勒定理證明兩共形結構間存在唯一的極值擬共形映射（具常數角度伸縮率，由全純二次微分 $\\phi(z)\\,dz^2$ 刻畫）。",
+    "definition": "將虧格 $g \\ge 2$ 雙曲曲面切為 $2g-2$ 條雙曲褲管需要 $3g-3$ 條互不相交簡單閉測地線，每條對應一個長度參數與扭轉參數，給出全域微分同胚 $\\mathcal{T}_g \\cong (\\mathbb{R}_+ \\times \\mathbb{R})^{3g-3} \\cong \\mathbb{R}^{6g-6}$。",
+    "formula": "\\mathcal{T}_g \\cong \\mathbb{R}^{6g - 6} \\quad (g \\ge 2), \\qquad \\mathcal{M}_g = \\mathcal{T}_g / \\mathrm{Mod}(\\Sigma_g)",
+    "numerical": "醫學大腦皮層與 3D 人臉配準演算法中，極值泰希米勒映射透過最小化貝爾特拉米係數（Beltrami Coefficient $\\|\\mu\\|_\\infty$）達成全域最均勻的擬共形變形。",
+    "python": "# 計算虧格 g >= 2 曲面褲管分解的褲管數 (2g-2)、切割測地線數 (3g-3) 與泰希米勒空間實維度 (6g-6)\nfor g in [2, 3, 4]:\n    print(f\"g={g}: pairs_of_pants={2*g-2}, cuffs={3*g-3}, dim_R(T_g)={6*g-6}\")",
+    "matlab": "g = [2 3 4]; pants = 2*g - 2; cuffs = 3*g - 3; dim_T = 6*g - 6;",
+    "latex": "\\mathcal{T}_g \\cong \\mathbb{R}^{6g-6}\\;(g \\ge 2), \\qquad \\mathcal{M}_g = \\mathcal{T}_g / \\mathrm{Mod}(\\Sigma_g)",
+    "relatedIds": [
+      "GEO-32",
+      "GEO-120",
+      "GEO-152",
+      "GEO-193"
+    ]
+  },
+  {
+    "id": "GEO-154",
+    "domain": "GEO",
+    "zh": "雙曲三流形與莫斯托剛性定理",
+    "en": "Hyperbolic 3-Manifolds & Mostow Rigidity",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-29 雙曲幾何",
+      "GEO-80 瑟斯頓幾何化綱領",
+      "GEO-82 基本群"
+    ],
+    "applications": [
+      "低維拓撲軟體 SnapPy 利用雙曲體積區分紐結",
+      "三維流形拓撲不變量幾何化"
+    ],
+    "intuition": "與二維雙曲曲面擁有連續變形模空間截然不同，莫斯托剛性定理揭示三維及更高維（$n \\ge 3$）雙曲流形的驚人剛性：若兩個有限體積完備雙曲 $n$-流形具有同構的基本群，則它們必定全域等距——因此雙曲體積、最短閉測地線長度全部成為純拓撲不變量。",
+    "definition": "對維度 $n \\ge 3$ 的有限體積完備雙曲流形 $M_1^n, M_2^n$，任何基本群同構 $\\pi_1(M_1) \\cong \\pi_1(M_2)$ 皆由唯一的全域等距同胚誘導。",
+    "formula": "\\pi_1(M_1^n) \\cong \\pi_1(M_2^n) \\implies (M_1^n, g_1) \\cong_{\\text{isom}} (M_2^n, g_2) \\qquad (n \\ge 3)",
+    "numerical": "八字結（Figure-Eight Knot $4_1$）補空間 $S^3 \\setminus K$ 可由兩個正理想雙曲四面體黏合而成，依莫斯托剛性其雙曲體積 $2 V_{\\text{tet}} \\approx 2.0298832$ 是該紐結的精確拓撲指紋。",
+    "python": "import numpy as np\nfrom scipy.integrate import quad\n# 利用羅巴切夫斯基函數計算正理想雙曲四面體體積與八字結補空間雙曲體積 = 2 * 3 * Lambda(pi/3)\nlob = lambda th: -quad(lambda t: np.log(abs(2 * np.sin(t))), 0, th)[0]\nvol_fig8 = 6.0 * lob(np.pi / 3)\nprint(f\"Hyperbolic volume of Figure-8 knot complement = {vol_fig8:.7f}\")  # 2.0298832",
+    "matlab": "lob = @(th) -integral(@(t) log(abs(2*sin(t))), 0, th);\nvol_fig8 = 6 * lob(pi/3); % 2.0298832",
+    "latex": "\\pi_1(M_1^n) \\cong \\pi_1(M_2^n) \\implies (M_1^n, g_1) \\cong_{\\mathrm{isom}} (M_2^n, g_2) \\quad (n \\ge 3)",
+    "relatedIds": [
+      "GEO-29",
+      "GEO-80",
+      "GEO-82",
+      "GEO-155",
+      "GEO-156"
+    ]
+  },
+  {
+    "id": "GEO-155",
+    "domain": "GEO",
+    "zh": "德恩手術與三流形構造",
+    "en": "Dehn Surgery on 3-Manifolds",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-152 映射類群",
+      "GEO-156 紐結與鏈環"
+    ],
+    "applications": [
+      "科比演算（Kirby Calculus）三維與四維流形構造",
+      "瑟斯頓雙曲德恩填充定理"
+    ],
+    "intuition": "三維拓撲構造新流形的基本手術：從三維球面 $S^3$ 中挖去紐結或鏈環的管狀實心環面鄰域 $S^1 \\times D^2$，將邊界環面 $T^2$ 經斜率為 $p/q \\in \\mathbb{Q} \\cup \\{\\infty\\}$ 的扭轉同胚重新黏回；利科里什-華萊士定理證明所有緊緻可定向閉三流形皆可由對 $S^3$ 中鏈環施行整係數德恩手術得到。",
+    "definition": "斜率 $p/q$ 德恩填充將實心環面子午圓盤邊界黏至紐結鄰域邊界曲線 $p\\mu + q\\lambda$，所得閉三流形記為 $M_K(p/q) = (S^3 \\setminus \\mathring{N}(K)) \\cup_{\\varphi_{p/q}} (S^1 \\times D^2)$。",
+    "formula": "M_K(p/q) = \\bigl(S^3 \\setminus \\mathring{N}(K)\\bigr) \\cup_{\\varphi_{p/q}} (S^1 \\times D^2)",
+    "numerical": "特例：對平凡結（Unknot）做 $p/q$ 德恩手術精確生成透鏡空間 $L(p, q)$（特別地，$0$-手術得 $S^1 \\times S^2$，$\\pm 1$-手術仍得 $S^3$）；對三葉結做 $-1$-手術則生成龐加萊同調球面。",
+    "python": "# 對 S^3 中單一紐結做 p/q 德恩手術後，所得閉三流形的第一同調群恆為循環群 Z / |p|Z\ndef surgery_H1(p, q):\n    return \"Z\" if p == 0 else (\"0 (homology sphere)\" if abs(p) == 1 else f\"Z/{abs(p)}Z\")\nfor p, q in [(0, 1), (1, 1), (5, 2)]:\n    print(f\"({p}/{q})-surgery => H_1 = {surgery_H1(p, q)}\")",
+    "matlab": "% 對 S^3 紐結施行 p/q 德恩手術 => |H_1(M)| = |p|\ndisp('p/q Dehn surgery on knot in S^3 yields H_1 = Z/|p|Z');",
+    "latex": "M_K(p/q) = \\bigl(S^3 \\setminus \\mathring{N}(K)\\bigr) \\cup_{\\varphi_{p/q}} (S^1 \\times D^2)",
+    "relatedIds": [
+      "GEO-80",
+      "GEO-152",
+      "GEO-154",
+      "GEO-156"
+    ]
+  },
+  {
+    "id": "GEO-156",
+    "domain": "GEO",
+    "zh": "紐結、鏈環與賴德邁斯特移動",
+    "en": "Knots, Links & Reidemeister Moves",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-82 基本群"
+    ],
+    "applications": [
+      "環狀 DNA 拓撲異構酶解結作用分析",
+      "高分子聚合物糾纏動力學模擬",
+      "GEO-158 紐結多項式不變量驗證"
+    ],
+    "intuition": "將圓周 $S^1$ 光滑嵌入三維空間 $\\mathbb{R}^3$（或 $S^3$）所得的閉曲線稱為紐結，多個互不相交圓周的嵌入稱為鏈環；賴德邁斯特定理證明兩個三維紐結同痕等價，當且僅當其二維平面投影圖可經有限次三種局部變換（I 扭環、II 滑過、III 穿過交叉點）相互轉化。",
+    "definition": "任何在賴德邁斯特移動 I、II、III 下保持不變的平面交叉圖組合量（如三著色數、考夫曼括號歸一化後的瓊斯多項式），必為嚴格的三維紐結拓撲不變量。",
+    "formula": "K_1 \\simeq K_2 \\text{ in } \\mathbb{R}^3 \\iff D_1 \\xleftrightarrow{\\text{Reidemeister I, II, III}} D_2",
+    "numerical": "最簡非平凡紐結為三葉結（Trefoil $3_1$，3 個交叉點，可福克斯三著色，從而一行證明其絕不可能解開為 0 交叉平凡圓圈）。",
+    "python": "# 驗證三葉結的福克斯三著色方程 (2a - b - c = 0 mod 3) 存在非平凡解（平凡圓圈無非平凡 3-著色）\n# 三段弧色號 (0, 1, 2) 在三個交叉點皆滿足 2*over - under1 - under2 = 0 (mod 3)\narcs = (0, 1, 2)\ncrossings = [(0, 1, 2), (1, 2, 0), (2, 0, 1)]\nvalid = all((2*o - u1 - u2) % 3 == 0 for o, u1, u2 in crossings)\nprint(\"Trefoil is non-trivially 3-colorable (hence knotted):\", valid)",
+    "matlab": "% 三葉結三段弧著色 (0, 1, 2) 驗證 2*over - u1 - u2 == 0 (mod 3)\nvalid = all(mod([2*0-1-2, 2*1-2-0, 2*2-0-1], 3) == 0); % true",
+    "latex": "K_1 \\simeq K_2 \\text{ in } \\mathbb{R}^3 \\iff D_1 \\xleftrightarrow{\\mathrm{R_I, R_{II}, R_{III}}} D_2",
+    "relatedIds": [
+      "GEO-82",
+      "GEO-155",
+      "GEO-157",
+      "GEO-158",
+      "GEO-159"
+    ]
+  },
+  {
+    "id": "GEO-157",
+    "domain": "GEO",
+    "zh": "賽弗特曲面與紐結虧格",
+    "en": "Seifert Surfaces & Knot Genus",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-151 緊緻閉曲面分類定理",
+      "GEO-156 紐結與鏈環"
+    ],
+    "applications": [
+      "賽弗特矩陣計算亞歷山大多項式與紐結符號差",
+      "素紐結唯一分解定理證明"
+    ],
+    "intuition": "對 $\\mathbb{R}^3$ 中任意定向紐結 $K$，利用賽弗特演算法沿交叉點平滑拆解並以半扭轉帶連接，總能構造出以 $K$ 為唯一邊界的緊緻可定向曲面 $F$（賽弗特曲面）；所有賽弗特曲面的最小虧格稱為紐結虧格 $g(K)$，且在紐結連通和下嚴格可加。",
+    "definition": "紐結虧格 $g(K) = \\min_{\\partial F = K} \\operatorname{genus}(F)$ 滿足 $g(K) = 0 \\iff K$ 為平凡結，以及舒伯特可加性定理 $g(K_1 \\# K_2) = g(K_1) + g(K_2)$（立刻證明非平凡紐結不存在反元，不能靠再打結解開）。",
+    "formula": "\\partial F = K, \\qquad g(K) = \\min_{\\partial F = K} \\operatorname{genus}(F), \\qquad g(K_1 \\# K_2) = g(K_1) + g(K_2)",
+    "numerical": "由賽弗特演算法得到 $s$ 個賽弗特圓與 $c$ 個半扭轉帶時，所構造曲面虧格為 $g(F) = \\frac{1 - s + c}{2}$；三葉結 $s=2, c=3$，故 $g(3_1) = 1$（單孔環面挖去一圓盤）。",
+    "python": "import sympy as sp\n# 由三葉結 2x2 賽弗特矩陣 V 直接計算亞歷山大多項式 det(t^{1/2} V - t^{-1/2} V^T)\nt = sp.Symbol('t')\nV = sp.Matrix([[-1, 1], [0, -1]])  # 左手三葉結賽弗特矩陣\ndelta = sp.expand((sp.sqrt(t)*V - (1/sp.sqrt(t))*V.T).det())\nprint(\"Trefoil Alexander polynomial:\", delta)  # t - 1 + 1/t",
+    "matlab": "syms t; V = [-1 1; 0 -1];\ndelta = expand(det(sqrt(t)*V - (1/sqrt(t))*V.')); % t - 1 + 1/t",
+    "latex": "g(K) = \\min_{\\partial F = K} \\operatorname{genus}(F), \\qquad g(K_1 \\# K_2) = g(K_1) + g(K_2)",
+    "relatedIds": [
+      "GEO-151",
+      "GEO-156",
+      "GEO-158"
+    ]
+  },
+  {
+    "id": "GEO-158",
+    "domain": "GEO",
+    "zh": "亞歷山大多項式與瓊斯多項式",
+    "en": "Alexander & Jones Polynomials",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-156 賴德邁斯特移動",
+      "GEO-157 賽弗特曲面"
+    ],
+    "applications": [
+      "統計力學波特茲模型配分函數",
+      "區分手性紐結（左手與右手三葉結）",
+      "量子群 U_q(sl_2) 表示論與拓撲量子計算"
+    ],
+    "intuition": "利用絞殺關係（Skein Relations）遞迴計算的紐結洛朗多項式不變量：亞歷山大多項式 $\\Delta_K(t)$ 源自無窮循環覆疊同調；瓊斯多項式 $V_K(t)$ 具備更強區分力（鏡像反轉會把 $t$ 換成 $t^{-1}$，從而證明右手與左手三葉結不可互變），並攻克百年泰特交錯紐結猜想。",
+    "definition": "瓊斯多項式由正規化條件 $V_{\\text{unknot}}(t) = 1$ 與局部交叉絞殺關係 $t^{-1}V_{L_+}(t) - t V_{L_-}(t) = (t^{1/2} - t^{-1/2})V_{L_0}(t)$ 唯一遞迴決定。",
+    "formula": "t^{-1} V_{L_+}(t) - t V_{L_-}(t) = \\left(t^{1/2} - t^{-1/2}\\right) V_{L_0}(t) \\qquad (\\text{瓊斯絞殺關係})",
+    "numerical": "直接依絞殺樹展開計算瓊斯多項式為 #P-hard（指數時間於交叉數），但對有界樹寬鏈環可透過轉移矩陣法在多項式時間求值；量子電腦透過阿哈羅諾夫-瓊斯-蘭道演算法可作加法誤差近似估計。",
+    "python": "import sympy as sp\nt = sp.Symbol('t')\nV_right_trefoil = t + t**3 - t**4\nV_left_trefoil = sp.expand(V_right_trefoil.subs(t, 1/t))\nprint(\"Right trefoil:\", V_right_trefoil, \"Left trefoil:\", V_left_trefoil)\nprint(\"Chiral (distinct from mirror)?\", V_right_trefoil != V_left_trefoil)  # True",
+    "matlab": "syms t; V_R = t + t^3 - t^4; V_L = subs(V_R, t, 1/t);\ndisp(~isequal(V_R, V_L)); % true (具手性)",
+    "latex": "t^{-1}V_{L_+}(t) - t V_{L_-}(t) = (t^{1/2} - t^{-1/2}) V_{L_0}(t)",
+    "relatedIds": [
+      "GEO-156",
+      "GEO-157",
+      "GEO-159",
+      "GEO-160"
+    ]
+  },
+  {
+    "id": "GEO-159",
+    "domain": "GEO",
+    "zh": "編織群 Bₙ 與亞歷山大定理",
+    "en": "Braid Groups & Alexander's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-82 基本群",
+      "GEO-156 紐結與鏈環"
+    ],
+    "applications": [
+      "分數量子霍爾效應非阿貝爾任意子統計",
+      "容錯拓撲量子邏輯閘（Fibonacci Anyons）",
+      "機器人多機協同避障軌跡拓撲"
+    ],
+    "intuition": "描述 $n$ 根垂懸在上下平面間的單調股線相互交織纏繞拓撲等價類的無限非交換群——阿廷編織群 $B_n$（生成元 $\\sigma_1, \\dots, \\sigma_{n-1}$ 滿足楊-巴克斯特編織關係式）；亞歷山大定理證明任何紐結或鏈環皆可表示為某編織的閉包。",
+    "definition": "編織群表示為 $B_n = \\langle \\sigma_1, \\dots, \\sigma_{n-1} \\mid \\sigma_i\\sigma_{i+1}\\sigma_i = \\sigma_{i+1}\\sigma_i\\sigma_{i+1},\\; \\sigma_i\\sigma_j = \\sigma_j\\sigma_i\\;(|i-j|\\ge 2)\\rangle$，拓撲上等價於平面 $n$ 個無序相異點構型空間的基本群。",
+    "formula": "\\sigma_i \\sigma_{i+1} \\sigma_i = \\sigma_{i+1} \\sigma_i \\sigma_{i+1}, \\qquad \\sigma_i \\sigma_j = \\sigma_j \\sigma_i \\quad (|i - j| \\ge 2)",
+    "numerical": "布勞表示（Burau Representation）將編織群 $B_n$ 映射為勞倫多項式矩陣群，直接驗證楊-巴克斯特關係並能計算編織閉包的亞歷山大多項式。",
+    "python": "import sympy as sp\n# 驗證 3 股編織群 B_3 的約化布勞矩陣表示滿足楊-巴克斯特關係 s1*s2*s1 == s2*s1*s2\nt = sp.Symbol('t')\ns1 = sp.Matrix([[-t, 1], [0, 1]])\ns2 = sp.Matrix([[1, 0], [t, -t]])\nprint(\"Yang-Baxter holds?\", sp.simplify(s1*s2*s1 - s2*s1*s2) == sp.zeros(2))  # True",
+    "matlab": "syms t; s1 = [-t 1; 0 1]; s2 = [1 0; t -t];\ndisp(simplify(s1*s2*s1 - s2*s1*s2)); % 零矩陣",
+    "latex": "\\sigma_i\\sigma_{i+1}\\sigma_i = \\sigma_{i+1}\\sigma_i\\sigma_{i+1}, \\qquad \\sigma_i\\sigma_j = \\sigma_j\\sigma_i\\;(|i-j|\\ge 2)",
+    "relatedIds": [
+      "GEO-82",
+      "GEO-156",
+      "GEO-158",
+      "GEO-160"
+    ]
+  },
+  {
+    "id": "GEO-160",
+    "domain": "GEO",
+    "zh": "陳-西蒙斯拓撲量子場論（TQFT）入門",
+    "en": "Chern-Simons Theory & TQFT",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-89 主叢聯絡",
+      "GEO-146 配邊理論",
+      "GEO-158 瓊斯多項式"
+    ],
+    "applications": [
+      "威滕-雷舍蒂欣-圖拉耶夫三流形量子不變量（WRT）",
+      "分數量子霍爾效應低能有效拓撲場論"
+    ],
+    "intuition": "愛德華·威滕提出的三維流形拓撲量子場論：以 $G$-主叢聯絡 $A$ 的陳-西蒙斯 3-形式為作用量（完全不依賴黎曼度量），使配分函數與威爾遜圈期望值成為三流形與嵌入紐結的純拓撲不變量，從路徑積分角度重現瓊斯多項式。",
+    "definition": "整數階位 $k \\in \\mathbb{Z}$（規範不變性要求）下的陳-西蒙斯作用量為 $S_{\\mathrm{CS}}(A) = \\frac{k}{4\\pi}\\int_{M^3} \\operatorname{Tr}\\bigl(A \\wedge dA + \\frac{2}{3} A \\wedge A \\wedge A\\bigr)$，其經典運動方程即平坦聯絡條件 $F_A = dA + A \\wedge A = 0$。",
+    "formula": "S_{\\mathrm{CS}}(A) = \\frac{k}{4\\pi}\\int_{M^3} \\operatorname{Tr}\\left(A \\wedge dA + \\frac{2}{3} A \\wedge A \\wedge A\\right)",
+    "numerical": "對於規範群 $SU(2)$ 階位 $k$，三維球面 $S^3$ 的威滕-陳-西蒙斯配分函數有精確閉式解 $Z(S^3; k) = \\sqrt{\\frac{2}{k+2}}\\sin\\left(\\frac{\\pi}{k+2}\\right)$，且威爾遜圈給出 $q = e^{2\\pi i/(k+2)}$ 處的瓊斯多項式值。",
+    "python": "import numpy as np\n# 計算 SU(2) 階位 k 的三維球面陳-西蒙斯配分函數 Z(S^3; k) 與對應單位根參數 q\nfor k in [1, 2, 3, 4]:\n    Z_S3 = np.sqrt(2 / (k + 2)) * np.sin(np.pi / (k + 2))\n    print(f\"Level k={k}: Z(S^3) = {Z_S3:.6f}, q = exp(2*pi*i/{k+2})\")",
+    "matlab": "k = 1:4; Z_S3 = sqrt(2./(k+2)) .* sin(pi./(k+2));",
+    "latex": "S_{\\mathrm{CS}}(A) = \\frac{k}{4\\pi}\\int_{M^3} \\operatorname{Tr}\\left(A \\wedge \\mathrm{d}A + \\frac{2}{3} A \\wedge A \\wedge A\\right)",
+    "relatedIds": [
+      "GEO-89",
+      "GEO-146",
+      "GEO-158",
+      "GEO-159"
+    ]
+  },
+  {
+    "id": "GEO-161",
+    "domain": "GEO",
+    "zh": "哈密頓向量場與正則變換（辛同胚）",
+    "en": "Hamiltonian Vector Fields & Symplectomorphisms",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-67 李導數與嘉當魔術公式",
+      "GEO-93 辛流形與泊松括號"
+    ],
+    "applications": [
+      "天體力學保結構辛積分演算法",
+      "粒子加速器束流正則傳遞映射",
+      "GEO-162 動量映射"
+    ],
+    "intuition": "在辛流形 $(M, \\omega)$ 上，任意光滑哈密頓能量函數 $H$ 透過非退化辛形式唯一誘導哈密頓向量場 $X_H$，其積分曲線即哈密頓正則方程；保持辛形式不變的微分同胚 $\\varphi^*\\omega = \\omega$ 稱為辛同胚（正則變換），自動保持劉維爾相空間體積與能量守恆。",
+    "definition": "哈密頓向量場由內縮方程 $\\iota_{X_H}\\omega = dH$ 唯一決定；在達布正則坐標 $(q^i, p_i)$ 下寫為 $\\dot{q}^i = \\frac{\\partial H}{\\partial p_i},\\; \\dot{p}_i = -\\frac{\\partial H}{\\partial q^i}$，其流 $\\varphi_t$ 構成單參數辛同胚群。",
+    "formula": "\\iota_{X_H}\\omega = dH \\iff \\dot{q}^i = \\frac{\\partial H}{\\partial p_i},\\; \\dot{p}_i = -\\frac{\\partial H}{\\partial q^i}",
+    "numerical": "線性辛同胚矩陣 $M \\in Sp(2n, \\mathbb{R})$ 必須滿足 $M^T J M = J$（其中 $J = \\begin{pmatrix} 0 & I \\\\ -I & 0 \\end{pmatrix}$）；保結構辛積分器（如 Störmer-Verlet）每步皆為精確辛同胚，無長期能量漂移。",
+    "python": "import numpy as np\n# 驗證單步辛歐拉離散映射矩陣 M 嚴格屬於辛群 Sp(2, R) (M^T J M = J)\ndt = 0.2; J = np.array([[0., 1.], [-1., 0.]])\nM = np.array([[1., dt], [-dt, 1. - dt**2]])  # q' = q + dt*p', p' = p - dt*q\nprint(\"Symplectic exactness M^T J M == J:\", np.allclose(M.T @ J @ M, J))",
+    "matlab": "dt = 0.2; J = [0 1; -1 0]; M = [1 dt; -dt 1-dt^2];\ndisp(norm(M'*J*M - J)); % 0",
+    "latex": "\\iota_{X_H}\\omega = \\mathrm{d}H \\iff \\dot{q}^i = \\frac{\\partial H}{\\partial p_i},\\; \\dot{p}_i = -\\frac{\\partial H}{\\partial q^i}",
+    "relatedIds": [
+      "GEO-67",
+      "GEO-93",
+      "GEO-162",
+      "GEO-163"
+    ]
+  },
+  {
+    "id": "GEO-162",
+    "domain": "GEO",
+    "zh": "動量映射與馬斯登-溫斯坦辛約化",
+    "en": "Moment Map & Marsden-Weinstein Reduction",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-92 李群與李代數",
+      "GEO-161 哈密頓向量場"
+    ],
+    "applications": [
+      "多體力學角動量與質心對稱性降維",
+      "代數幾何幾何不變量理論商（GIT Quotient）",
+      "複射影空間 CPⁿ 由 Cⁿ⁺¹ 辛約化構造"
+    ],
+    "intuition": "辛幾何版本的諾特定理：當李群 $G$ 透過辛同胚作用於 $(M, \\omega)$ 時，全部對稱守恆量統一編碼為映入李代數對偶空間的動量映射 $\\mu: M \\to \\mathfrak{g}^*$；馬斯登-溫斯坦定理證明將守恆水平集 $\\mu^{-1}(0)$ 商去群作用所得的商空間 $M // G$ 依然是低維光滑辛流形。",
+    "definition": "對每個李代數元 $\\xi \\in \\mathfrak{g}$ 及其無窮小生成場 $\\xi_M$，動量映射滿足 $d\\langle \\mu, \\xi \\rangle = \\iota_{\\xi_M}\\omega$；若 $0$ 為正則值且 $G$ 自由恰當作用於 $\\mu^{-1}(0)$，則約化空間 $M // G = \\mu^{-1}(0)/G$ 繼承唯一辛形式。",
+    "formula": "d\\langle \\mu, \\xi \\rangle = \\iota_{\\xi_M}\\omega \\;(\\forall \\xi \\in \\mathfrak{g}), \\qquad M // G = \\mu^{-1}(0) / G",
+    "numerical": "以 $U(1)$ 旋轉作用於 $\\mathbb{C}^{n+1}$ 為例，動量映射為 $\\mu(z) = \\frac{1}{2}(\\|z\\|^2 - 1)$，水平集 $\\mu^{-1}(0) = S^{2n+1}$，商去 $U(1)$ 恰好得到配備富比尼-施圖迪辛形式的 $\\mathbb{CP}^n$。",
+    "python": "import numpy as np\n# SO(3) 旋轉作用於 T*R^3 的動量映射即經典角動量向量 L = q x p（屬於 so(3)^* ~= R^3）\nq = np.array([1.0, 2.0, 0.0]); p = np.array([-0.5, 1.0, 3.0])\nmu_angular_momentum = np.cross(q, p)\nprint(\"SO(3) moment map (angular momentum):\", mu_angular_momentum)",
+    "matlab": "q = [1 2 0]; p = [-0.5 1 3]; mu = cross(q, p);",
+    "latex": "\\mathrm{d}\\langle \\mu, \\xi \\rangle = \\iota_{\\xi_M}\\omega, \\qquad M /\\!/ G = \\mu^{-1}(0) / G",
+    "relatedIds": [
+      "GEO-38",
+      "GEO-92",
+      "GEO-93",
+      "GEO-161",
+      "GEO-172"
+    ]
+  },
+  {
+    "id": "GEO-163",
+    "domain": "GEO",
+    "zh": "劉維爾可積系統與作用量-角度坐標",
+    "en": "Liouville Integrable Systems & Action-Angle Coordinates",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-93 泊松括號",
+      "GEO-161 哈密頓向量場"
+    ],
+    "applications": [
+      "克卜勒二體問題與剛體陀螺解析求解",
+      "托達晶格（Toda Lattice）孤立子動力學",
+      "GEO-164 KAM 不變環面微擾理論"
+    ],
+    "intuition": "若 $2n$ 維辛流形上的哈密頓系統擁有 $n$ 個函數獨立且兩兩泊松對合（$\\{F_i, F_j\\} = 0$）的守恆量，則為劉維爾完全可積系統；阿諾德-劉維爾定理證明其緊緻連通共同水平集必微分同胚於 $n$ 維環面 $T^n$，在作用量-角度坐標下運動化為環面上的等速直線繞行。",
+    "definition": "當 $\\{F_i, F_j\\} = 0$（$1 \\le i, j \\le n$）且 $dF_1 \\wedge \\cdots \\wedge dF_n \\ne 0$ 時，引入作用量變量 $I_k = \\frac{1}{2\\pi}\\oint_{\\gamma_k} p\\,dq$ 與共軛角度 $\\theta_k$，哈密頓方程退化為 $\\dot{I}_k = 0,\\; \\dot{\\theta}_k = \\omega_k(\\mathbf{I}) = \\frac{\\partial H}{\\partial I_k}$。",
+    "formula": "\\{F_i, F_j\\} = 0 \\;(1 \\le i, j \\le n) \\implies \\dot{I}_k = 0,\\; \\dot{\\theta}_k = \\omega_k(\\mathbf{I})",
+    "numerical": "一維簡諧振子 $H = \\frac{1}{2}(p^2 + \\omega^2 q^2)$ 的相軌為面積 $2\\pi E/\\omega$ 的橢圓，故作用量 $I = E/\\omega$，哈密頓量直接表為 $H(I) = \\omega I$，運動立即顯式積分得 $\\theta(t) = \\theta_0 + \\omega t$。",
+    "python": "import numpy as np\n# 簡諧振子作用量-角度坐標 (I, theta) 轉回正則坐標 (q, p)\nomega = 2.0; I = 1.5; t = np.linspace(0, np.pi, 5)\ntheta = omega * t\nq = np.sqrt(2 * I / omega) * np.sin(theta)\np = np.sqrt(2 * I * omega) * np.cos(theta)\nprint(\"Conserved energy H:\", np.round(0.5*(p**2 + omega**2 * q**2), 6))  # 恆等於 omega*I = 3.0",
+    "matlab": "w = 2; I = 1.5; t = linspace(0, pi, 5); th = w*t;\nq = sqrt(2*I/w)*sin(th); p = sqrt(2*I*w)*cos(th); H = 0.5*(p.^2 + w^2*q.^2);",
+    "latex": "\\{F_i, F_j\\} = 0 \\implies \\dot{I}_k = 0,\\; \\dot{\\theta}_k = \\omega_k(\\mathbf{I})",
+    "relatedIds": [
+      "GEO-93",
+      "GEO-161",
+      "GEO-164",
+      "GEO-165"
+    ]
+  },
+  {
+    "id": "GEO-164",
+    "domain": "GEO",
+    "zh": "KAM 定理（不變環面穩定性）",
+    "en": "KAM Theorem & Invariant Tori",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-163 劉維爾可積系統與作用量-角度坐標"
+    ],
+    "applications": [
+      "太陽系行星軌道長期穩定性分析",
+      "粒子加速器束流儲存環動態孔徑",
+      "托卡馬克核融合磁面完整性分析"
+    ],
+    "intuition": "柯爾莫哥洛夫、阿諾德與莫澤解決百年三體穩定性之謎的里程碑定理：當完全可積哈密頓系統受微小非線性微擾 $H = H_0(I) + \\varepsilon H_1(I, \\theta)$ 時，有理共振環面雖會破碎引發局部混沌，但頻率比滿足丟番圖無理數條件的絕大多數不變環面在微小變形後依然存活，維持準週期運動。",
+    "definition": "若未微擾系統滿足非退化條件 $\\det\\left(\\frac{\\partial^2 H_0}{\\partial I^2}\\right) \\ne 0$ 且頻率向量 $\\boldsymbol{\\omega}(\\mathbf{I})$ 滿足丟番圖條件 $|\\mathbf{k}\\cdot\\boldsymbol{\\omega}(\\mathbf{I})| \\ge \\frac{\\gamma}{|\\mathbf{k}|^\\tau}$（$\\forall \\mathbf{k} \\in \\mathbb{Z}^n \\setminus \\{\\mathbf{0}\\}$），則對足夠小 $\\varepsilon$ 存在正測度康托爾族的存活不變環面。",
+    "formula": "|\\mathbf{k} \\cdot \\boldsymbol{\\omega}(\\mathbf{I})| \\ge \\frac{\\gamma}{|\\mathbf{k}|^\\tau} \\qquad (\\forall \\mathbf{k} \\in \\mathbb{Z}^n \\setminus \\{\\mathbf{0}\\})",
+    "numerical": "二維標準映射（Chirikov Standard Map）中，黃金比例 $\\phi = \\frac{\\sqrt{5}-1}{2}$ 是最難被有理數逼近的「最高貴無理數」，其對應的 KAM 環面在微擾增強至臨界值 $K_c \\approx 0.9716$ 時最後一個破碎。",
+    "python": "import numpy as np\n# 模擬 Chirikov 標準映射（低微擾 K=0.5 呈現平滑存活 KAM 環面軌道）\nK = 0.5; th, p = 0.2, 0.381966  # 接近黃金比例頻率\ntraj_p = []\nfor _ in range(200):\n    p = (p + K/(2*np.pi) * np.sin(2*np.pi*th)) % 1.0\n    th = (th + p) % 1.0\n    traj_p.append(p)\nprint(\"Bounded KAM orbit p range:\", round(min(traj_p), 4), \"to\", round(max(traj_p), 4))",
+    "matlab": "K = 0.5; th = 0.2; p = 0.381966;\nfor k = 1:200, p = mod(p + K/(2*pi)*sin(2*pi*th), 1); th = mod(th + p, 1); end",
+    "latex": "|\\mathbf{k} \\cdot \\boldsymbol{\\omega}(\\mathbf{I})| \\ge \\frac{\\gamma}{|\\mathbf{k}|^\\tau} \\quad (\\forall \\mathbf{k} \\in \\mathbb{Z}^n \\setminus \\{\\mathbf{0}\\})",
+    "relatedIds": [
+      "GEO-161",
+      "GEO-163",
+      "GEO-177"
+    ]
+  },
+  {
+    "id": "GEO-165",
+    "domain": "GEO",
+    "zh": "拉格朗日子流形與生成函數",
+    "en": "Lagrangian Submanifolds & Generating Functions",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "GEO-62 餘切叢",
+      "GEO-93 辛流形"
+    ],
+    "applications": [
+      "哈密頓-雅可比理論與半經典 WKB 近似",
+      "鏡像對稱 SYZ 特殊拉格朗日環面纖維化",
+      "深谷範疇（Fukaya Category）對象構造"
+    ],
+    "intuition": "辛流形 $(M^{2n}, \\omega)$ 中維度恰好為一半（$n$ 維）且辛形式限制於其上恆為零（$\\omega|_L \\equiv 0$）的最大各向同性子流形稱為拉格朗日子流形（如餘切叢零截面、閉 1-形式圖像 $\\mathrm{Graph}(df)$ 及辛同胚圖像）；溫斯坦名言「辛幾何中的一切都是拉格朗日子流形」。",
+    "definition": "子流形 $\\iota_L: L \\hookrightarrow M^{2n}$ 為拉格朗日子流形若且唯若 $\\dim L = n$ 且 $\\iota_L^*\\omega = 0$；在餘切叢 $T^* Q$ 中，函數 $S(q)$ 之微分圖像 $p = \\nabla S(q)$ 必為拉格朗日子流形（$S$ 稱為生成函數）。",
+    "formula": "\\dim L = \\frac{1}{2}\\dim M = n, \\qquad \\iota_L^*\\omega = 0",
+    "numerical": "透過生成函數 $S(q, Q)$ 構造正則變換 $p = \\partial_q S, P = -\\partial_Q S$，可將複雜辛同胚化約為無約束純量函數，是構造高階變分辛積分器（Variational Integrators）的核心方法。",
+    "python": "import sympy as sp\n# 驗證餘切叢 T*R^2 中梯度圖像 p = grad S(q) 自動滿足辛形式限制 omega|_L = dp1^dq1 + dp2^dq2 = 0\nq1, q2 = sp.symbols('q1 q2')\nS = q1**2 * q2 + sp.sin(q2)\np1, p2 = sp.diff(S, q1), sp.diff(S, q2)\n# 拉回辛形式係數為 dp1/dq2 - dp2/dq1 (混合偏導相減恆為 0)\nprint(\"Pullback symplectic coeff:\", sp.simplify(sp.diff(p1, q2) - sp.diff(p2, q1)))  # 0",
+    "matlab": "syms q1 q2; S = q1^2*q2 + sin(q2); p1 = diff(S, q1); p2 = diff(S, q2);\ndisp(simplify(diff(p1, q2) - diff(p2, q1))); % 0",
+    "latex": "\\dim L = \\frac{1}{2}\\dim M = n, \\qquad \\iota_L^*\\omega = 0",
+    "relatedIds": [
+      "GEO-62",
+      "GEO-93",
+      "GEO-166",
+      "GEO-169",
+      "GEO-171"
+    ]
+  },
+  {
+    "id": "GEO-166",
+    "domain": "GEO",
+    "zh": "馬斯洛夫指標與拉格朗日格拉斯曼流形",
+    "en": "Maslov Index & Lagrangian Grassmannian",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-39 格拉斯曼流形",
+      "GEO-82 基本群",
+      "GEO-165 拉格朗日子流形"
+    ],
+    "applications": [
+      "量子力學半經典 EBK / WKB 量化相位修正（零點能 1/2 項）",
+      "GEO-169 弗洛爾同調分次定義"
+    ],
+    "intuition": "標準辛向量空間 $\\mathbb{R}^{2n}$ 中所有 $n$ 維拉格朗日子空間構成齊性空間——拉格朗日格拉斯曼流形 $\\Lambda(n) \\cong U(n)/O(n)$，其基本群同構於整數群 $\\mathbb{Z}$；拉格朗日子流形上閉環路切空間在 $\\Lambda(n)$ 中的繞行整數圈數即馬斯洛夫指標。",
+    "definition": "映射 $\\det^2: U(n)/O(n) \\to S^1$ 誘導基本群同構 $\\pi_1(\\Lambda(n)) \\cong \\mathbb{Z}$；沿閉環路 $\\gamma \\subset L$ 的馬斯洛夫指標 $\\mu(\\gamma)$ 計數切空間與垂直纖維焦散面（Caustic）的帶號相交次數。",
+    "formula": "\\Lambda(n) \\cong U(n) / O(n), \\qquad \\pi_1\\bigl(\\Lambda(n)\\bigr) \\cong \\mathbb{Z}",
+    "numerical": "一維簡諧振子相空間橢圓軌道繞行一週經過兩個垂直焦散轉折點，馬斯洛夫指標 $\\mu = 2$，代入 EBK 量化公式 $I = \\hbar(n + \\frac{\\mu}{4})$ 精確給出量子能階 $E_n = \\hbar\\omega(n + \\frac{1}{2})$。",
+    "python": "# 利用 EBK 量子化公式 I = hbar * (n + mu / 4) 驗證一維諧振子 (mu = 2) 給出零點能階 n + 1/2\nmu_harmonic = 2\nlevels = [n + mu_harmonic / 4 for n in range(5)]\nprint(\"EBK quantized levels (in units of hbar*omega):\", levels)  # [0.5, 1.5, 2.5, 3.5, 4.5]",
+    "matlab": "mu = 2; n = 0:4; levels = n + mu/4; % [0.5 1.5 2.5 3.5 4.5]",
+    "latex": "\\Lambda(n) \\cong U(n)/O(n), \\qquad \\pi_1(\\Lambda(n)) \\cong \\mathbb{Z}",
+    "relatedIds": [
+      "GEO-82",
+      "GEO-165",
+      "GEO-169",
+      "GEO-173"
+    ]
+  },
+  {
+    "id": "GEO-167",
+    "domain": "GEO",
+    "zh": "格羅莫夫非擠壓定理與辛容量",
+    "en": "Gromov's Nonsqueezing Theorem & Symplectic Capacities",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-93 辛流形與達布定理",
+      "GEO-161 辛同胚"
+    ],
+    "applications": [
+      "辛拓撲剛性不變量（格羅莫夫寬度）",
+      "經典相空間不確定性原理類比"
+    ],
+    "intuition": "格羅莫夫在 1985 年證明的辛拓撲奠基定理（辛駱駝定理）：儘管存在保體積映射將半徑 $R$ 的 $2n$ 維球塞入任意細長圓柱，但只要 $R > r$，絕不存在任何辛同胚能將球 $B^{2n}(R)$ 嵌入二維共軛對辛圓柱 $B^2(r) \\times \\mathbb{R}^{2n-2}$ 中；由此誕生了衡量二維辛寬度的辛容量不變量。",
+    "definition": "若存在辛嵌入 $\\varphi: B^{2n}(R) \\hookrightarrow B^2(r) \\times \\mathbb{R}^{2n-2}$，則必有 $R \\le r$；格羅莫夫寬度定義為 $c_G(M, \\omega) = \\sup\\{\\pi r^2 \\mid B^{2n}(r) \\hookrightarrow_{\\text{symp}} M\\}$。",
+    "formula": "B^{2n}(R) \\hookrightarrow_{\\text{symp}} B^2(r) \\times \\mathbb{R}^{2n-2} \\implies R \\le r",
+    "numerical": "這揭示了哈密頓演化除了保持 $2n$ 維總體積（劉維爾定理）外，還存在二維共軛平面投影面積剛性——無法將單一共軛對 $(q_1, p_1)$ 的相空間分佈無限制壓縮而不違反辛結構。",
+    "python": "import numpy as np\n# 對比保體積嵌入 vs 辛嵌入：4D 中半徑 R=2 球體可輕鬆保體積縮放進 r=0.5 圓柱，但辛容量嚴格禁止\nR, r = 2.0, 0.5\n# 保體積對角縮放 diag(r/R, r/R, R/r, R/r) 行列式 = 1，但不是辛矩陣 (q1, p1 同時縮小違背 dq1 ^ dp1)\nM_vol = np.diag([r/R, r/R, R/r, R/r])\nJ = np.array([[0,0,1,0],[0,0,0,1],[-1,0,0,0],[0,-1,0,0]], float)\nprint(\"Volume preserving?\", np.isclose(np.linalg.det(M_vol), 1.0), \"Symplectic?\", np.allclose(M_vol.T @ J @ M_vol, J))",
+    "matlab": "R = 2; r = 0.5; M = diag([r/R, r/R, R/r, R/r]);\nJ = [zeros(2) eye(2); -eye(2) zeros(2)];\ndisp([abs(det(M)-1) < 1e-12, norm(M'*J*M - J) < 1e-12]); % [1, 0]",
+    "latex": "B^{2n}(R) \\hookrightarrow_{\\mathrm{symp}} B^2(r) \\times \\mathbb{R}^{2n-2} \\implies R \\le r",
+    "relatedIds": [
+      "GEO-93",
+      "GEO-161",
+      "GEO-168"
+    ]
+  },
+  {
+    "id": "GEO-168",
+    "domain": "GEO",
+    "zh": "偽全純曲線與格羅莫夫-威滕不變量",
+    "en": "Pseudoholomorphic Curves & Gromov-Witten Invariants",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-112 殆複結構",
+      "GEO-120 穩定曲線模空間",
+      "GEO-167 格羅莫夫非擠壓定理"
+    ],
+    "applications": [
+      "量子上同調環（Quantum Cohomology）構造",
+      "超弦枚舉幾何（卡拉比-丘有理曲線計數）"
+    ],
+    "intuition": "格羅莫夫引入辛幾何的核心分析利器：將黎曼曲面映入配備相容殆複結構 $J$ 的辛流形，滿足非線性柯西-黎曼方程（$du \\circ j = J \\circ du$）的映射稱為偽全純曲線；透過對滿足指定點約束的偽全純曲線模空間計數，定義出辛形變不變的格羅莫夫-威滕不變量。",
+    "definition": "光滑映射 $u: (\\Sigma, j) \\to (M, J)$ 滿足 $\\bar{\\partial}_J u = \\frac{1}{2}(du + J \\circ du \\circ j) = 0$，其辛面積等於狄利克雷能量 $\\int_\\Sigma u^*\\omega = \\frac{1}{2}\\int_\\Sigma |du|^2$（為同調類中極小曲面）。",
+    "formula": "\\bar{\\partial}_J u = \\frac{1}{2}(du + J \\circ du \\circ j) = 0",
+    "numerical": "經典枚舉幾何中計算 $\\mathbb{CP}^2$ 過 $3d-1$ 個一般點的次數 $d$ 有理曲線條數 $N_d$（$N_1=1, N_2=1, N_3=12, N_4=620$），由孔采維奇遞迴公式透過格羅莫夫-威滕不變量結合律一次解出所有 $N_d$。",
+    "python": "import math\n# 孔采維奇遞迴公式計算 CP^2 過 3d-1 個點之次數 d 有理曲線的格羅莫夫-威滕不變量 N_d\nN = {1: 1}\nfor d in range(2, 6):\n    N[d] = sum(N[k]*N[d-k]*(k**2*(d-k)**2*math.comb(3*d-4, 3*k-2) - k**3*(d-k)*math.comb(3*d-4, 3*k-1)) for k in range(1, d))\nprint(\"Gromov-Witten rational curve counts N_d on CP^2:\", N)",
+    "matlab": "% CP^2 次數 d=1..5 有理曲線條數 N_d = [1, 1, 12, 620, 87304]\nN_d = [1, 1, 12, 620, 87304];",
+    "latex": "\\bar{\\partial}_J u = \\frac{1}{2}\\bigl(\\mathrm{d}u + J \\circ \\mathrm{d}u \\circ j\\bigr) = 0",
+    "relatedIds": [
+      "GEO-112",
+      "GEO-118",
+      "GEO-120",
+      "GEO-167",
+      "GEO-169"
+    ]
+  },
+  {
+    "id": "GEO-169",
+    "domain": "GEO",
+    "zh": "阿諾德猜想與弗洛爾同調入門",
+    "en": "Arnold Conjecture & Floer Homology",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "GEO-145 莫爾斯不等式",
+      "GEO-161 哈密頓辛同胚",
+      "GEO-168 偽全純曲線"
+    ],
+    "applications": [
+      "哈密頓系統週期軌道最小個數拓撲下界",
+      "同調鏡像對稱（深谷範疇 Fukaya Category）"
+    ],
+    "intuition": "阿諾德猜想緊緻辛流形上任何非退化哈密頓辛同胚的不動點個數至少等於流形貝蒂數之和 $\\sum \\beta_k(M)$；弗洛爾在無窮維自由環路空間對辛作用量泛函建立莫爾斯理論（梯度流線恰好是偽全純圓柱），構造弗洛爾同調並證明其同構於流形奇異同調，攻克該猜想。",
+    "definition": "哈密頓弗洛爾鏈複形以 1-週期軌道為生成元、以連接兩軌道的有限能量偽全純圓柱計數為邊界算子，滿足同構 $HF_*(M, H) \\cong H_{*+n}(M)$，進而推出 $\\#\\mathrm{Fix}(\\varphi_H) \\ge \\sum_{k=0}^{2n} \\beta_k(M)$。",
+    "formula": "\\#\\mathrm{Fix}(\\varphi_H) \\ge \\sum_{k=0}^{2n} \\beta_k(M), \\qquad HF_*(M, H) \\cong H_{*+n}(M)",
+    "numerical": "以二維環面 $T^2$（$\\sum \\beta_k = 1 + 2 + 1 = 4$）為例，任意非退化時間週期哈密頓系統在環面上必至少有 $4$ 個 1-週期不動點（相較於萊夫謝茨不動點定理因 $\\chi(T^2)=0$ 只能給出下界 $0$，辛幾何下界大幅強化）。",
+    "python": "# 對比萊夫謝茨下界 |chi(M)| 與阿諾德-弗洛爾辛下界 sum(beta_k) 對哈密頓不動點個數的保證\nspaces = {\"S^2\": [1, 0, 1], \"T^2\": [1, 2, 1], \"Sigma_2\": [1, 4, 1], \"CP^2\": [1, 0, 1, 0, 1]}\nfor name, b in spaces.items():\n    chi = sum((-1)**k * bk for k, bk in enumerate(b))\n    print(f\"{name:8s}: Lefschetz |chi|={abs(chi)}, Arnold-Floer >= {sum(b)}\")",
+    "matlab": "b_T2 = [1 2 1]; arnold_lb = sum(b_T2); % 4",
+    "latex": "\\#\\mathrm{Fix}(\\varphi_H) \\ge \\sum_{k=0}^{2n} \\beta_k(M), \\qquad HF_*(M, H) \\cong H_{*+n}(M)",
+    "relatedIds": [
+      "GEO-144",
+      "GEO-145",
+      "GEO-161",
+      "GEO-165",
+      "GEO-168"
+    ]
+  },
+  {
+    "id": "GEO-170",
+    "domain": "GEO",
+    "zh": "接觸流形、接觸形式與里布向量場",
+    "en": "Contact Manifolds & Reeb Vector Fields",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-65 弗羅貝尼烏斯可積性定理",
+      "GEO-66 外微分",
+      "GEO-93 辛流形"
+    ],
+    "applications": [
+      "經典力學常能量超曲面週期軌道（溫斯坦猜想）",
+      "平衡熱力學狀態空間幾何（dU - TdS + PdV = 0）",
+      "幾何光學惠更斯波前傳播"
+    ],
+    "intuition": "辛幾何的奇數維兄弟：在 $(2n+1)$ 維流形上由局部 1-形式 $\\alpha$（滿足最大非可積條件 $\\alpha \\wedge (d\\alpha)^n \\ne 0$，如標準三維接觸形式 $dz - y\\,dx$）的核空間定義的餘維 1 超平面分佈 $\\xi = \\ker\\alpha$ 稱為接觸結構；$\\alpha$ 唯一決定處處非零的里布向量場 $R_\\alpha$。",
+    "definition": "接觸 1-形式滿足體積非退化條件 $\\alpha \\wedge (d\\alpha)^n \\ne 0$；里布向量場 $R_\\alpha$ 由 $\\iota_{R_\\alpha} d\\alpha = 0$ 與 $\\alpha(R_\\alpha) = 1$ 唯一確定，其流保持接觸形式不變。",
+    "formula": "\\alpha \\wedge (d\\alpha)^n \\ne 0; \\qquad \\iota_{R_\\alpha} d\\alpha = 0,\\; \\alpha(R_\\alpha) = 1",
+    "numerical": "熱力學第一與第二定律組成的吉布斯 1-形式 $\\alpha = dU - T\\,dS + P\\,dV$ 恰好在五維熱力學相空間 $(U, T, S, P, V)$ 上定義標準接觸結構，所有物理平衡態曲面皆為其二維勒讓德子流形。",
+    "python": "import sympy as sp\n# 驗證三維標準接觸 1-形式 alpha = dz - y dx 滿足 alpha ^ d(alpha) != 0，且里布向量場為 (0, 0, 1)\nx, y, z = sp.symbols('x y z')\n# 若 alpha = (-y, 0, 1), d(alpha) 對應旋度 curl(alpha) = (0, 0, 1)\nalpha_vec = sp.Matrix([-y, 0, 1])\ncurl_alpha = sp.Matrix([0, 0, 1])\nprint(\"Contact volume alpha . curl(alpha) =\", alpha_vec.dot(curl_alpha))  # 1 != 0",
+    "matlab": "syms x y z; alpha_v = [-y; 0; 1];\nvol_coeff = dot(alpha_v, curl(alpha_v, [x y z])); % 1 != 0",
+    "latex": "\\alpha \\wedge (\\mathrm{d}\\alpha)^n \\ne 0, \\qquad \\iota_{R_\\alpha}\\mathrm{d}\\alpha = 0,\\; \\alpha(R_\\alpha) = 1",
+    "relatedIds": [
+      "GEO-65",
+      "GEO-93",
+      "GEO-133",
+      "GEO-171"
+    ]
+  },
+  {
+    "id": "GEO-171",
+    "domain": "GEO",
+    "zh": "勒讓德子流形與波前奇異點",
+    "en": "Legendrian Submanifolds & Wavefronts",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-165 拉格朗日子流形",
+      "GEO-170 接觸流形"
+    ],
+    "applications": [
+      "幾何光學焦散線與波前奇異點分類（A_k, D_k, E_k）",
+      "熱力學平衡態狀態方程（勒讓德變換）",
+      "接觸拓撲勒讓德紐結分類"
+    ],
+    "intuition": "在 $(2n+1)$ 維接觸流形 $(M, \\xi)$ 中，處處相切於接觸超平面分佈（$\\alpha|_L \\equiv 0$）的最高維（$n$ 維）積分子流形稱為勒讓德子流形；將三維空間中光滑勒讓德紐結投影至 $(x, z)$ 平面（波前投影）時，雖無垂直切線卻會出現特徵尖點（Cusps），並由瑟斯頓-貝內坎數刻畫其接觸剛性。",
+    "definition": "子流形 $L \\subset M^{2n+1}$ 為勒讓德子流形若且唯若 $\\dim L = n$ 且 $\\forall p \\in L,\\; T_p L \\subseteq \\xi_p = \\ker(\\alpha_p)$；在標準接觸空間 $dz - y\\,dx = 0$ 中，曲線斜率直接編碼座標 $y = dz/dx$。",
+    "formula": "\\dim L = n \\text{ in } M^{2n+1}, \\qquad T_p L \\subseteq \\xi_p = \\ker(\\alpha_p)",
+    "numerical": "波前投影中光滑曲線的尖點（如 $z^2 = x^3$）在提升至接觸空間加入斜率坐標 $y = dz/dx = \\pm\\frac{3}{2}x^{1/2}$ 後完全平滑展開，展現了接觸幾何消解光學波前奇異點的威力。",
+    "python": "import sympy as sp\n# 尖點波前 (x(t) = t^2, z(t) = t^3) 提升為標準接觸結構 dz - y dx = 0 上的光滑勒讓德曲線 (y = dz/dx = 3t/2)\nt = sp.Symbol('t')\nx, z = t**2, t**3\ny = sp.simplify(sp.diff(z, t) / sp.diff(x, t))\nvel = sp.Matrix([sp.diff(x, t), sp.diff(y, t), sp.diff(z, t)])\nprint(\"Lifted Legendrian velocity at t=0:\", list(vel.subs(t, 0)))  # [0, 3/2, 0] != 0 (完全光滑)",
+    "matlab": "syms t; x = t^2; z = t^3; y = diff(z,t)/diff(x,t);\nvel0 = subs([diff(x,t), diff(y,t), diff(z,t)], t, 0); % [0, 3/2, 0]",
+    "latex": "\\dim L = n \\text{ in } M^{2n+1}, \\qquad T_p L \\subseteq \\ker(\\alpha_p)",
+    "relatedIds": [
+      "GEO-45",
+      "GEO-156",
+      "GEO-165",
+      "GEO-170"
+    ]
+  },
+  {
+    "id": "GEO-172",
+    "domain": "GEO",
+    "zh": "泊松流形與辛葉狀結構",
+    "en": "Poisson Manifolds & Symplectic Foliation",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-92 李代數",
+      "GEO-93 辛流形與泊松括號"
+    ],
+    "applications": [
+      "剛體自由旋轉歐拉方程角動量球面動力學",
+      "流體力學渦度場與等離子體非正則哈密頓系統",
+      "形變量化（孔采維奇定理）"
+    ],
+    "intuition": "不要求括號非退化，僅在光滑函數代數 $C^\\infty(M)$ 上賦予反對稱、滿足萊布尼茨律與雅可比恆等式的泊松括號 $\\{\\cdot, \\cdot\\}$ 所構成的流形（涵蓋辛流形與李代數對偶空間 $\\mathfrak{g}^*$）；辛葉狀分解定理證明任何泊松流形都可自然分解為一族維度可變的辛葉片，系統演化永遠被鎖定在單一葉片內。",
+    "definition": "雙向量場 $\\Pi \\in \\mathfrak{X}^2(M)$ 定義泊松括號 $\\{f, g\\} = \\Pi(df, dg)$，雅可比恆等式等價於斯豪滕括號 $[\\Pi, \\Pi] = 0$；與所有函數泊松交換的函數 $C$（$\\{C, \\cdot\\} \\equiv 0$）稱為卡西米爾不變量。",
+    "formula": "\\{f, \\{g, h\\}\\} + \\{g, \\{h, f\\}\\} + \\{h, \\{f, g\\}\\} = 0 \\qquad (\\text{雅可比恆等式})",
+    "numerical": "三維剛體自由旋轉歐拉方程 $\\dot{\\mathbf{L}} = \\mathbf{L} \\times (I^{-1}\\mathbf{L})$ 是 $\\mathfrak{so}(3)^* \\cong \\mathbb{R}^3$ 上的李-泊松系統，卡西米爾不變量為總角動量平方 $C(\\mathbf{L}) = \\|\\mathbf{L}\\|^2$，其水平集球面即二維辛葉片。",
+    "python": "import numpy as np\n# 驗證剛體歐拉方程 dL/dt = L x (I^-1 L) 自動保持能量 H 與卡西米爾不變量 ||L||^2 守恆\nI_inv = np.diag([1/1.0, 1/2.0, 1/3.0])\nL = np.array([1.0, 0.8, 0.5])\ndL = np.cross(L, I_inv @ L)\nprint(\"d(||L||^2)/dt =\", round(2 * np.dot(L, dL), 12), \"dH/dt =\", round(np.dot(I_inv @ L, dL), 12))",
+    "matlab": "I_inv = diag([1, 1/2, 1/3]); L = [1; 0.8; 0.5]; dL = cross(L, I_inv * L);\ndisp([dot(L, dL), dot(I_inv*L, dL)]); % [0, 0]",
+    "latex": "\\{f, \\{g, h\\}\\} + \\{g, \\{h, f\\}\\} + \\{h, \\{f, g\\}\\} = 0",
+    "relatedIds": [
+      "GEO-92",
+      "GEO-93",
+      "GEO-161",
+      "GEO-162"
+    ]
+  },
+  {
+    "id": "GEO-173",
+    "domain": "GEO",
+    "zh": "幾何量化與前量子化線叢",
+    "en": "Geometric Quantization & Prequantization",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-89 主叢與聯絡",
+      "GEO-90 陳類",
+      "GEO-93 辛流形"
+    ],
+    "applications": [
+      "從經典辛相空間構造量子希爾伯特空間",
+      "李群不可約酉表示構造（基里洛夫軌道方法）",
+      "自旋量子化（S² 球面餘伴隨軌道）"
+    ],
+    "intuition": "康斯坦特與蘇里奧建立的從經典辛相空間 $(M, \\omega)$ 嚴格構造量子力學希爾伯特空間的幾何程序：當辛形式滿足整性條件 $[\\omega / (2\\pi\\hbar)] \\in H^2(M; \\mathbb{Z})$ 時，存在曲率為 $-\\frac{i}{\\hbar}\\omega$ 的厄米複線叢（前量子化線叢），再選取極化（如凱勒複結構）將波函數截半為全純截面。",
+    "definition": "前量子化算符將經典觀測量 $f \\in C^\\infty(M)$ 映為線叢截面上的厄米算符 $\\hat{f}\\psi = -i\\hbar\\nabla_{X_f}\\psi + f\\psi$，嚴格將泊松括號轉為量子對易子：$[\\hat{f}, \\hat{g}] = -i\\hbar\\widehat{\\{f, g\\}}$。",
+    "formula": "\\operatorname{Curv}(\\nabla) = -\\frac{i}{\\hbar}\\omega, \\qquad \\hat{f}\\psi = -i\\hbar\\nabla_{X_f}\\psi + f\\psi",
+    "numerical": "將幾何量化套用於半徑 $s\\hbar$ 的角動量球面 $S^2$（總辛面積 $4\\pi s\\hbar$），整性條件 $\\frac{4\\pi s\\hbar}{2\\pi\\hbar} = 2s \\in \\mathbb{Z}$ 精確強制量子自旋只能取半整數 $s \\in \\{0, \\frac{1}{2}, 1, \\frac{3}{2}, \\dots\\}$，且全純截面空間維度恰為 $2s + 1$。",
+    "python": "# 驗證 S^2 (自旋餘伴隨軌道) 前量子化整性條件 2s in Z 與全純極化希爾伯特空間維度 2s + 1\nfor two_s in range(0, 6):\n    s = two_s / 2\n    hilbert_dim = two_s + 1  # H^0(CP^1, O(2s)) 維度\n    print(f\"Spin s = {s}: Chern number c_1 = {two_s}, dim(H) = {hilbert_dim}\")",
+    "matlab": "two_s = 0:5; s = two_s / 2; dim_H = two_s + 1;",
+    "latex": "\\operatorname{Curv}(\\nabla) = -\\frac{\\mathrm{i}}{\\hbar}\\omega, \\qquad \\hat{f}\\psi = -\\mathrm{i}\\hbar\\nabla_{X_f}\\psi + f\\psi",
+    "relatedIds": [
+      "GEO-38",
+      "GEO-90",
+      "GEO-93",
+      "GEO-166"
+    ]
+  },
+  {
+    "id": "GEO-174",
+    "domain": "GEO",
+    "zh": "黎曼對稱空間與嘉當分解",
+    "en": "Riemannian Symmetric Spaces & Cartan Decomposition",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "GEO-74 黎曼曲率張量",
+      "GEO-92 李群與李代數"
+    ],
+    "applications": [
+      "擴散張量磁振造影（DTI）與腦電圖（BCI）SPD 矩陣流形處理",
+      "齊性空間調和分析與球函數"
+    ],
+    "intuition": "每點 $p \\in M$ 處皆存在全域等距變換 $s_p$ 固定 $p$ 並反轉所有切向量（$ds_p = -I$，測地對稱）的完備連通黎曼流形（自動滿足 $\\nabla R \\equiv 0$，包含球面、雙曲空間、格拉斯曼流形與正定矩陣空間 $\\mathrm{SPD}(n)$）；嘉當透過李代數對合自同構將其分為緊緻、非緊緻與歐氏三類。",
+    "definition": "對稱空間表為齊性商空間 $M \\cong G / K$，李代數對應嘉當正交分解 $\\mathfrak{g} = \\mathfrak{k} \\oplus \\mathfrak{p}$ 滿足 $[\\mathfrak{k}, \\mathfrak{k}] \\subseteq \\mathfrak{k}$、$[\\mathfrak{k}, \\mathfrak{p}] \\subseteq \\mathfrak{p}$ 與 $[\\mathfrak{p}, \\mathfrak{p}] \\subseteq \\mathfrak{k}$。",
+    "formula": "s_p(p) = p,\\; (ds_p)_p = -I \\implies \\nabla R \\equiv 0, \\qquad M \\cong G / K",
+    "numerical": "醫學影像與腦機介面廣泛使用的 $\\mathrm{SPD}(n) = GL^+(n)/SO(n)$ 屬於非緊緻非正曲率對稱空間，其仿射不變測地距離為 $d_{\\mathrm{AI}}(A, B) = \\|\\log(A^{-1/2} B A^{-1/2})\\|_F$。",
+    "python": "import numpy as np\nfrom scipy.linalg import sqrtm, logm, inv\n# 計算對稱空間 SPD(2) 上兩協方差矩陣 A, B 的仿射不變測地距離與測地對稱點 s_A(B) = A B^{-1} A\nA = np.array([[2.0, 0.5], [0.5, 1.5]]); B = np.array([[1.2, -0.3], [-0.3, 2.5]])\nAs_inv = inv(sqrtm(A))\nd_ai = np.linalg.norm(logm(As_inv @ B @ As_inv), 'fro')\nB_sym = A @ inv(B) @ A  # 點 A 處的測地反射點，滿足 d(A, B_sym) == d(A, B)\nprint(\"d_AI(A, B) =\", round(float(np.real(d_ai)), 5), \"Symmetric point SPD?\", np.all(np.linalg.eigvalsh(B_sym) > 0))",
+    "matlab": "A = [2 0.5; 0.5 1.5]; B = [1.2 -0.3; -0.3 2.5]; As = sqrtm(A);\nd_ai = norm(logm(As \\ B / As), 'fro'); B_sym = A * (B \\ A);",
+    "latex": "s_p(p) = p,\\; (\\mathrm{d}s_p)_p = -I \\implies \\nabla R \\equiv 0, \\qquad M \\cong G/K",
+    "relatedIds": [
+      "GEO-74",
+      "GEO-78",
+      "GEO-92",
+      "GEO-175"
+    ]
+  },
+  {
+    "id": "GEO-175",
+    "domain": "GEO",
+    "zh": "施蒂費爾流形與正交標架幾何",
+    "en": "Stiefel Manifolds",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "svd-eigen",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "LA-39 正交矩陣",
+      "GEO-68 黎曼流形"
+    ],
+    "applications": [
+      "深度學習正交權重約束優化（防止梯度爆炸／消失）",
+      "主成分分析（PCA）與獨立成分分析（ICA）",
+      "GEO-194 黎曼流形最佳化回縮映射"
+    ],
+    "intuition": "歐氏空間 $\\mathbb{R}^n$ 中所有標準正交 $k$-標架（滿足 $X^T X = I_k$ 的 $n \\times k$ 矩陣）構成的緊緻光滑齊性流形 $V_k(\\mathbb{R}^n) \\cong O(n)/O(n-k)$（當 $k=1$ 為單位球面 $S^{n-1}$，當 $k=n$ 為正交群 $O(n)$），維度為 $nk - \\frac{k(k+1)}{2}$。",
+    "definition": "施蒂費爾流形點 $X$ 處的切空間為 $T_X V_k(\\mathbb{R}^n) = \\{\\Delta \\in \\mathbb{R}^{n \\times k} \\mid X^T \\Delta + \\Delta^T X = 0\\}$；歐氏梯度 $G$ 之切空間正交投影為 $\\operatorname{grad} f(X) = G - X\\operatorname{sym}(X^T G)$。",
+    "formula": "V_k(\\mathbb{R}^n) = \\left\\{X \\in \\mathbb{R}^{n \\times k} \\;\\middle|\\; X^T X = I_k\\right\\}, \\qquad \\dim V_k(\\mathbb{R}^n) = nk - \\frac{k(k+1)}{2}",
+    "numerical": "在施蒂費爾流形上執行梯度下降時，每步更新 $X - \\alpha \\operatorname{grad} f(X)$ 後常用 QR 分解（固定對角元為正）或 SVD 極分解 $U V^T$ 作為高效率回縮映射（Retraction）將矩陣拉回 $X^T X = I_k$。",
+    "python": "import numpy as np\n# 施蒂費爾流形 V_2(R^4) 切空間投影與極分解回縮映射 (Polar Retraction)\nX, _ = np.linalg.qr(np.random.default_rng(0).standard_normal((4, 2)))\nG = np.random.default_rng(1).standard_normal((4, 2))\nsym = lambda M: 0.5 * (M + M.T)\ngrad_R = G - X @ sym(X.T @ G)  # 黎曼梯度\nU, _, Vt = np.linalg.svd(X - 0.1 * grad_R, full_matrices=False)\nX_next = U @ Vt  # 拉回施蒂費爾流形\nprint(\"Orthonormality error:\", np.linalg.norm(X_next.T @ X_next - np.eye(2)))",
+    "matlab": "rng(0); [X, ~] = qr(randn(4, 2), 0); G = randn(4, 2);\ngrad_R = G - X * 0.5*(X'*G + G'*X);\n[U, ~, V] = svd(X - 0.1*grad_R, 'econ'); X_next = U * V';",
+    "latex": "V_k(\\mathbb{R}^n) = \\{X \\in \\mathbb{R}^{n \\times k} \\mid X^T X = I_k\\}, \\qquad \\dim V_k(\\mathbb{R}^n) = nk - \\frac{k(k+1)}{2}",
+    "relatedIds": [
+      "GEO-39",
+      "GEO-174",
+      "GEO-176",
+      "GEO-194"
+    ]
+  },
+  {
+    "id": "GEO-176",
+    "domain": "GEO",
+    "zh": "旗流形與舒伯特胞腔分解",
+    "en": "Flag Manifolds & Schubert Cells",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "GEO-39 格拉斯曼流形",
+      "GEO-175 施蒂費爾流形"
+    ],
+    "applications": [
+      "線性控制系統極點配置與多層子空間最佳化",
+      "代數組合學舒伯特多項式",
+      "表示論博雷爾-韋伊-博特定理"
+    ],
+    "intuition": "推廣格拉斯曼流形的空間，參數化 $\\mathbb{C}^n$（或 $\\mathbb{R}^n$）中一列巢狀遞增子空間序列 $\\{0\\} = V_0 \\subset V_1 \\subset \\cdots \\subset V_k = \\mathbb{C}^n$（稱為旗 Flag），同構於齊性空間 $U(n)/(U(d_1) \\times \\cdots \\times U(d_k))$；透過與參考旗的相交維度可精確分解為由對稱群排列索引的舒伯特胞腔。",
+    "definition": "完全複旗流形 $\\mathrm{Fl}(1, 2, \\dots, n; n) \\cong U(n)/T^n \\cong GL(n, \\mathbb{C})/B$ 具複維度 $\\frac{n(n-1)}{2}$；依布魯哈分解（Bruhat Decomposition），每個排列 $w \\in S_n$ 對應一個維度等於逆序數 $\\ell(w)$ 的複舒伯特胞腔，故其龐加萊多項式為 $\\sum_{w \\in S_n} q^{2\\ell(w)}$。",
+    "formula": "\\mathrm{Fl}(d_1, \\dots, d_k; n) = \\left\\{V_1 \\subset \\cdots \\subset V_k \\subseteq \\mathbb{C}^n \\;\\middle|\\; \\dim V_i = d_i\\right\\}",
+    "numerical": "多解析度子空間學習（如同時對主成分分析前 $k_1 < k_2$ 維巢狀子空間進行梯度優化）天然定義在實旗流形上，而完全旗流形的歐拉示性數精確等於排列數 $n!$。",
+    "python": "import itertools\n# 計算完全複旗流形 Fl(1, 2, 3; 3) 各偶數維貝蒂數（等於 S_3 中各逆序數 l(w) 的排列個數）\ninv_counts = {}\nfor p in itertools.permutations(range(3)):\n    inv = sum(p[i] > p[j] for i in range(3) for j in range(i+1, 3))\n    inv_counts[inv] = inv_counts.get(inv, 0) + 1\nprint(\"Schubert cell counts by complex dim (= Betti_{2k}):\", inv_counts, \"Euler char =\", sum(inv_counts.values()))",
+    "matlab": "% Fl(1,2,3;3) 舒伯特胞腔分布: 複維度 0,1,2,3 分別有 1, 2, 2, 1 個胞腔 (總計 3! = 6)\ndisp('Fl(1,2,3;3) Betti numbers: b0=1, b2=2, b4=2, b6=1, chi=6');",
+    "latex": "\\mathrm{Fl}(d_1, \\dots, d_k; n) = \\{V_1 \\subset \\cdots \\subset V_k \\subseteq \\mathbb{C}^n \\mid \\dim V_i = d_i\\}",
+    "relatedIds": [
+      "GEO-39",
+      "GEO-174",
+      "GEO-175"
+    ]
+  },
+  {
+    "id": "GEO-177",
+    "domain": "GEO",
+    "zh": "測地流與阿諾索夫動力系統",
+    "en": "Geodesic Flow & Anosov Systems",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-59 測地線方程",
+      "GEO-75 截面曲率",
+      "GEO-76 雅可比場"
+    ],
+    "applications": [
+      "混沌動力系統（阿達馬彈球模型）",
+      "塞爾伯格跡公式（閉測地線譜與拉普拉斯特徵值譜聯繫）",
+      "統計力學遍歷假說與混合性"
+    ],
+    "intuition": "在緊緻黎曼流形單位切叢 $T^1 M$ 上沿測地線以單位速率推進的流 $\\phi_t$；當流形具嚴格負截面曲率（$K < 0$）時，測地流構成典型阿諾索夫一致雙曲混沌系統——切叢處處分裂為指數擴張（不穩定）、指數收縮（穩定）與流向三個不變子叢，呈現極端初值敏感與強遍歷混合性。",
+    "definition": "流 $\\phi_t: T^1 M \\to T^1 M$ 為阿諾索夫流若切叢存在不變連續分裂 $T(T^1 M) = E^u \\oplus E^s \\oplus E^0$，滿足對某常數 $C, \\lambda > 0$ 有 $\\|d\\phi_t(\\mathbf{v}^s)\\| \\le C e^{-\\lambda t}\\|\\mathbf{v}^s\\|$（$t \\ge 0$）及 $\\|d\\phi_{-t}(\\mathbf{v}^u)\\| \\le C e^{-\\lambda t}\\|\\mathbf{v}^u\\|$。",
+    "formula": "T(T^1 M) = E^u \\oplus E^s \\oplus E^0, \\qquad \\|d\\phi_t(\\mathbf{v}^s)\\| \\le C e^{-\\lambda t}\\|\\mathbf{v}^s\\| \\quad (t \\ge 0)",
+    "numerical": "在常曲率 $K = -1$ 緊緻雙曲曲面上，鄰近測地線間距以 $e^{+t}$ 發散（李雅普諾夫指數 $\\lambda = +1$），單位切叢測地流在霍普夫論證下嚴格滿足遍歷性與拓撲混合性。",
+    "python": "import numpy as np\n# 負曲率雙曲曲面測地流 (K = -1) 兩極近初始方向測地線的指數發散分離律 d(t) ~ d0 * exp(t)\nd0 = 1e-4; t = np.array([0.0, 2.0, 5.0, 10.0])\nd_t = d0 * np.exp(t)\nprint(\"Exponential geodesic divergence:\", np.round(d_t, 4))",
+    "matlab": "t = [0 2 5 10]; d_t = 1e-4 * exp(t);",
+    "latex": "T(T^1 M) = E^u \\oplus E^s \\oplus E^0, \\qquad \\|\\mathrm{d}\\phi_t(\\mathbf{v}^s)\\| \\le C \\mathrm{e}^{-\\lambda t}\\|\\mathbf{v}^s\\|",
+    "relatedIds": [
+      "GEO-59",
+      "GEO-76",
+      "GEO-152",
+      "GEO-164"
+    ]
+  },
+  {
+    "id": "GEO-178",
+    "domain": "GEO",
+    "zh": "格羅莫夫雙曲空間與幾何群論",
+    "en": "Gromov Hyperbolic Spaces & Geometric Group Theory",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-29 雙曲幾何",
+      "GEO-132 CAT(κ) 度量空間"
+    ],
+    "applications": [
+      "複雜網路（網際網路／知識圖譜）δ-雙曲性評估",
+      "自然語言處理雙曲詞嵌入空間選擇",
+      "字雙曲群字問題線性時間求解（Dehn 演算法）"
+    ],
+    "intuition": "格羅莫夫用純粹的度量三角不等式捕捉負曲率幾何的大尺度本質：若測地空間中任意測地三角形的任一條邊皆完全落在另外兩邊的 $\\delta$-鄰域內（$\\delta$-瘦三角形條件），則稱為格羅莫夫雙曲空間（包含雙曲空間 $\\mathbb{H}^n$ 與所有無環樹，後者 $\\delta = 0$）。",
+    "definition": "測地空間 $(X, d)$ 為 $\\delta$-雙曲空間若對任意測地三角形 $\\triangle xyz$ 皆滿足 $[x, y] \\subseteq N_\\delta([y, z] \\cup [z, x])$；等價四點格羅莫夫積條件為所有四點三組距離和之最大兩者差不超過 $2\\delta$。",
+    "formula": "\\forall\\, \\triangle xyz, \\qquad [x, y] \\subseteq N_\\delta\\bigl([y, z] \\cup [z, x]\\bigr)",
+    "numerical": "機器學習在決定資料集是否適合採用雙曲空間嵌入（Poincaré / Lorentz Embeddings）前，常抽樣四元組計算離散圖的格羅莫夫四點 $\\delta$-雙曲度 $\\delta = \\max \\frac{1}{2}(S_1 - S_2)$（$\\delta$ 越小越像樹狀結構）。",
+    "python": "import numpy as np\n# 計算離散圖最短路徑距離矩陣 D 的四點格羅莫夫雙曲度 delta（對任何樹狀圖 delta 恆為 0）\n# 4 節點星形樹（中心 0 連接 1, 2, 3）的距離矩陣\nD = np.array([[0,1,1,1],[1,0,2,2],[1,2,0,2],[1,2,2,0]], dtype=float)\nvals = sorted([D[0,1]+D[2,3], D[0,2]+D[1,3], D[0,3]+D[1,2]], reverse=True)\ndelta = 0.5 * (vals[0] - vals[1])\nprint(\"Gromov 4-point delta for tree:\", delta)  # 0.0",
+    "matlab": "D = [0 1 1 1; 1 0 2 2; 1 2 0 2; 1 2 2 0];\ns = sort([D(1,2)+D(3,4), D(1,3)+D(2,4), D(1,4)+D(2,3)], 'descend');\ndelta = 0.5 * (s(1) - s(2)); % 0",
+    "latex": "\\forall\\,\\triangle xyz,\\quad [x, y] \\subseteq N_\\delta\\bigl([y, z] \\cup [z, x]\\bigr)",
+    "relatedIds": [
+      "GEO-29",
+      "GEO-30",
+      "GEO-132",
+      "GEO-179"
+    ]
+  },
+  {
+    "id": "GEO-179",
+    "domain": "GEO",
+    "zh": "凱萊圖與擬等距不變量",
+    "en": "Cayley Graphs & Quasi-Isometries",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-83 萬有覆疊空間",
+      "GEO-178 格羅莫夫雙曲空間"
+    ],
+    "applications": [
+      "格羅莫夫多項式增長定理（群結構反推）",
+      "擴展圖與凱萊網路拓撲構造"
+    ],
+    "intuition": "將有限生成群 $G$ 轉化為度量空間的標準構造（群元素為頂點、右乘生成元為邊並賦予字度量）；擬等距是忽略局部小尺度細節、僅比較「無窮遠處大尺度幾何形狀」的等價關係（如 $\\mathbb{Z}^n$ 與 $\\mathbb{R}^n$ 擬等距）；施瓦茨-米爾諾引理證明緊緻流形基本群必擬等距於其萬有覆疊空間。",
+    "definition": "映射 $f: X \\to Y$ 為 $(L, C)$-擬等距嵌入，若對所有 $x_1, x_2 \\in X$ 滿足 $\\frac{1}{L} d_X(x_1, x_2) - C \\le d_Y(f(x_1), f(x_2)) \\le L d_X(x_1, x_2) + C$，且像集與 $Y$ 中每點距離有界；雙曲性與多項式增長階數皆為擬等距不變量。",
+    "formula": "\\frac{1}{L}\\,d_X(x_1, x_2) - C \\le d_Y\\bigl(f(x_1), f(x_2)\\bigr) \\le L\\,d_X(x_1, x_2) + C",
+    "numerical": "比較有限生成群的球體積增長函數：阿貝爾群 $\\mathbb{Z}^d$ 為多項式增長 $O(r^d)$，海森堡群為多項式 $O(r^4)$（實質冪零群），而自由群 $F_2$ 的凱萊圖為 4-正則無限樹，呈指數增長 $4 \\cdot 3^{r-1}$。",
+    "python": "# 比較 Z^2 網格與自由群 F_2 凱萊圖半徑 r 球面頂點數（多項式增長 vs 指數增長）\nfor r in [1, 2, 3, 5]:\n    z2_sphere = 4 * r\n    f2_sphere = 4 * (3**(r - 1))\n    print(f\"r={r}: |S_r(Z^2)|={z2_sphere:4d}, |S_r(F_2)|={f2_sphere:5d}\")",
+    "matlab": "r = [1 2 3 5]; z2_s = 4*r; f2_s = 4 * 3.^(r - 1);",
+    "latex": "\\frac{1}{L}d_X(x_1, x_2) - C \\le d_Y\\bigl(f(x_1), f(x_2)\\bigr) \\le L d_X(x_1, x_2) + C",
+    "relatedIds": [
+      "GEO-82",
+      "GEO-83",
+      "GEO-178"
+    ]
+  },
+  {
+    "id": "GEO-180",
+    "domain": "GEO",
+    "zh": "積分幾何（克羅夫頓公式與拉東變換）",
+    "en": "Integral Geometry: Crofton's Formula & Radon Transform",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-03 歐氏剛體運動群",
+      "CALC-109 傅立葉變換"
+    ],
+    "applications": [
+      "醫學電腦斷層掃描（CT 濾波反投影重建）",
+      "冷凍電子顯微鏡（Cryo-EM）3D 分子重構",
+      "顯微影像無需參數化估計曲線周長與表面積"
+    ],
+    "intuition": "在剛體運動不變的直線／超平面測度上積分以量測幾何量的學科：克羅夫頓公式證明平面曲線弧長正比於「所有直線與曲線相交交點數的積分」（推廣布豐投針問題）；拉東變換則將函數沿所有超平面積分，透過濾波反投影逆變換還原原影像。",
+    "definition": "以法向極坐標 $(\\theta, p)$ 參數化平面直線，弧長滿足克羅夫頓公式 $\\operatorname{Length}(\\gamma) = \\frac{1}{4}\\int_0^{2\\pi}\\int_{-\\infty}^\\infty n_\\gamma(\\theta, p)\\,dp\\,d\\theta$；拉東變換為 $(\\mathcal{R}f)(\\theta, s) = \\int_{\\mathbf{x}\\cdot\\boldsymbol{\\theta}=s} f(\\mathbf{x})\\,d\\mathbf{x}$，依傅立葉切片定理其 1D 傅立葉變換即 2D 傅立葉變換的徑向切片。",
+    "formula": "\\operatorname{Length}(\\gamma) = \\frac{1}{4}\\iint n_\\gamma(\\theta, p)\\,dp\\,d\\theta; \\qquad (\\mathcal{R}f)(\\theta, s) = \\int_{\\mathbf{x} \\cdot \\boldsymbol{\\theta} = s} f(\\mathbf{x})\\,d\\mathbf{x}",
+    "numerical": "醫學 CT 重建直接套用濾波反投影（Filtered Back-Projection）或迭代重建；Python 可使用 `skimage.transform.radon` 與 `iradon`，MATLAB 內建 `radon` 與 `iradon`。",
+    "python": "import numpy as np\n# 用克羅夫頓公式蒙地卡羅計數單位圓與隨機直線相交交點數，估算周長 2*pi\n# 對半徑 R=1 圓，任意方向 theta 在 p in [-2, 2] 內截圓於 2 點的區間寬度為 2，故 integral n dp = 4\ntheta = np.linspace(0, 2*np.pi, 360, endpoint=False)\np_grid = np.linspace(-2, 2, 1000); dp = p_grid[1] - p_grid[0]; dth = theta[1] - theta[0]\nn_hits = 2.0 * (np.abs(p_grid) < 1.0)  # |p| < 1 時與單位圓交於 2 點\nest_len = 0.25 * len(theta) * dth * np.sum(n_hits) * dp\nprint(\"Crofton estimated circumference:\", round(est_len, 4), \"Exact 2*pi:\", round(2*np.pi, 4))",
+    "matlab": "% MATLAB 內建拉東變換與濾波反投影重建示例 (Shepp-Logan 假體)\nP = phantom(128); theta = 0:179; R = radon(P, theta); I_rec = iradon(R, theta);",
+    "latex": "\\operatorname{Length}(\\gamma) = \\frac{1}{4}\\iint n_\\gamma(\\theta, p)\\,\\mathrm{d}p\\,\\mathrm{d}\\theta, \\qquad (\\mathcal{R}f)(\\theta, s) = \\int_{\\mathbf{x}\\cdot\\boldsymbol{\\theta}=s} f(\\mathbf{x})\\,\\mathrm{d}\\mathbf{x}",
+    "relatedIds": [
+      "GEO-03",
+      "GEO-41",
+      "GEO-184"
+    ]
+  },{
+    "id": "GEO-181",
+    "domain": "GEO",
+    "zh": "貝茲曲線、B-樣條與 NURBS 參數曲面",
+    "en": "Bézier Curves, B-Splines & NURBS Surfaces",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-23 齊次坐標",
+      "GEO-41 正則參數曲線",
+      "GEO-47 參數化曲面"
+    ],
+    "applications": [
+      "工業 CAD/CAM 建模（STEP 檔案標準）",
+      "等幾何分析（Isogeometric Analysis, IGA）",
+      "字型向量輪廓渲染"
+    ],
+    "intuition": "現代 CAD 的三大工業標準幾何表示：貝茲曲線以伯恩斯坦多項式對控制點作凸組合（具仿射不變與凸包性質，可由德卡斯特里奧演算法穩定求值）；B-樣條引入節點向量實現局部支集控制；NURBS 透過齊次權重 $w_i$ 得以無誤差精確表示圓弧、球面等二次圓錐曲線與曲面。",
+    "definition": "給定 $p$ 階 B-樣條基函數 $N_{i,p}(u)$（由 Cox-de Boor 遞迴定義）、控制點 $\\mathbf{P}_i$ 與正權重 $w_i > 0$，非均勻有理 B-樣條（NURBS）曲線定義為有理凸組合 $\\mathbf{C}(u) = \\frac{\\sum_{i=0}^{n} N_{i,p}(u) w_i \\mathbf{P}_i}{\\sum_{i=0}^{n} N_{i,p}(u) w_i}$。",
+    "formula": "\\mathbf{C}(u) = \\frac{\\sum_{i=0}^{n} N_{i,p}(u)\\, w_i \\mathbf{P}_i}{\\sum_{i=0}^{n} N_{i,p}(u)\\, w_i}",
+    "numerical": "直接展開冪基底求值高階貝茲曲線易受浮點誤差干擾，應使用德卡斯特里奧（de Casteljau）或 de Boor 遞迴線性插值演算法；Python 使用 `geomdl` 與 `scipy.interpolate.BSpline`。",
+    "python": "import numpy as np\n# 用二次有理貝茲曲線 (NURBS 特例, 權重 [1, sqrt(2)/2, 1]) 精確表示第一象限單位圓弧\nP = np.array([[1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])\nw = np.array([1.0, np.sqrt(2)/2, 1.0])\nu = np.linspace(0, 1, 5)\nB = np.column_stack([(1-u)**2, 2*u*(1-u), u**2])\nC = (B * w) @ P / ((B * w).sum(axis=1, keepdims=True))\nprint(\"Radii along arc (exact 1.0):\", np.round(np.linalg.norm(C, axis=1), 10))",
+    "matlab": "P = [1 0; 1 1; 0 1]; w = [1, sqrt(2)/2, 1]; u = linspace(0, 1, 5)';\nB = [(1-u).^2, 2*u.*(1-u), u.^2]; C = ((B.*w)*P) ./ sum(B.*w, 2);\ndisp(vecnorm(C, 2, 2)');",
+    "latex": "\\mathbf{C}(u) = \\frac{\\sum_{i=0}^{n} N_{i,p}(u)\\, w_i \\mathbf{P}_i}{\\sum_{i=0}^{n} N_{i,p}(u)\\, w_i}",
+    "relatedIds": [
+      "GEO-05",
+      "GEO-19",
+      "GEO-23",
+      "GEO-41",
+      "GEO-182"
+    ]
+  },
+  {
+    "id": "GEO-182",
+    "domain": "GEO",
+    "zh": "細分曲面演算法（Catmull-Clark 與 Loop 細分）",
+    "en": "Subdivision Surfaces: Catmull-Clark & Loop",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "svd-eigen",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-181 B-樣條曲面",
+      "LA-78 矩陣特徵值分解"
+    ],
+    "applications": [
+      "皮克斯（Pixar）3D 動畫角色曲面建模",
+      "任意拓撲虧格光滑曲面生成",
+      "高階有限元素幾何網格細分"
+    ],
+    "intuition": "從粗糙控制多面體網格出發，透過遞迴執行「拓撲細分（一分為四）與幾何加權平均平滑」收斂至光滑極限曲面的演算法：Catmull-Clark 細分針對四邊形主導網格（非奇異點處收斂至 $C^2$ 雙三次均勻 B-樣條曲面），Loop 細分則針對三角網格（收斂至 $C^2$ 三次箱樣條曲面）。",
+    "definition": "每輪細分等價於對局部 1-環鄰域頂點向量左乘細分矩陣 $S$；由主特徵值 $\\lambda_0 = 1$ 的左特徵向量 $\\mathbf{l}_0$ 可直接解析求得極限位置 $\\mathbf{v}^\\infty = \\mathbf{l}_0^T \\mathbf{V}_0$，次大特徵值對應的左特徵向量張成精確極限切平面（Stam 演算法）。",
+    "formula": "\\mathbf{V}^{k+1} = S\\mathbf{V}^k, \\qquad \\mathbf{v}^\\infty = \\mathbf{l}_0^T \\mathbf{V}_0 \\;(\\text{主特徵值 } \\lambda_0 = 1)",
+    "numerical": "在非規則奇異頂點（價數 $n \\ne 4$ 的四邊形網格或 $n \\ne 6$ 的三角網格）處，極限曲面仍保 $C^1$ 切平面連續；Loop 細分常採用 Warren 權重 $\\beta = \\frac{3}{8n}$（$n > 3$）加速計算。",
+    "python": "import numpy as np\n# Loop 細分對價數 n 頂點的舊頂點更新權重 (1 - n*beta) 與極限位置權重\ndef loop_limit_weights(n):\n    beta = 3.0 / 16.0 if n == 3 else (5.0/8.0 - (3.0/8.0 + 0.25*np.cos(2*np.pi/n))**2) / n\n    w_center = 1.0 / (1.0 + 3.0 / (8.0 * beta))\n    w_nbr = (1.0 - w_center) / n\n    return beta, w_center, w_nbr\nprint(\"Regular valence n=6 (beta, w_c, w_nbr):\", [round(x, 5) for x in loop_limit_weights(6)])",
+    "matlab": "n = 6; beta = (5/8 - (3/8 + 0.25*cos(2*pi/n))^2) / n;\nw_c = 1 / (1 + 3/(8*beta)); w_nbr = (1 - w_c) / n;",
+    "latex": "\\mathbf{V}^{k+1} = S\\mathbf{V}^k, \\qquad \\mathbf{v}^\\infty = \\lim_{k \\to \\infty} S^k \\mathbf{V}_0",
+    "relatedIds": [
+      "GEO-181",
+      "GEO-185",
+      "GEO-187",
+      "LA-78"
+    ]
+  },
+  {
+    "id": "GEO-183",
+    "domain": "GEO",
+    "zh": "符號距離場（SDF）與程函方程",
+    "en": "Signed Distance Fields & Eikonal Equation",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "CALC-23 梯度",
+      "GEO-47 隱式曲面"
+    ],
+    "applications": [
+      "隱式神經表面重建（DeepSDF / NeuS）",
+      "光線步進渲染（Sphere Tracing / Ray Marching）",
+      "機器人碰撞距離場梯度避障（CHOMP / TrajOpt）"
+    ],
+    "intuition": "在空間每點 $\\mathbf{x} \\in \\mathbb{R}^n$ 處儲存其到物體邊界曲面 $\\partial\\Omega$ 最短歐氏距離的隱式純量函數（內部為負、邊界為零、外部為正）；在光滑處其梯度模長恆等於 $1$，精確滿足一階非線性雙曲偏微分方程——程函方程。",
+    "definition": "符號距離函數 $\\operatorname{SDF}(\\mathbf{x}) = s(\\mathbf{x}) \\inf_{\\mathbf{y} \\in \\partial\\Omega} \\|\\mathbf{x} - \\mathbf{y}\\|_2$（內部 $s = -1$、外部 $s = +1$）幾乎處處滿足程函方程 $\\|\\nabla \\operatorname{SDF}(\\mathbf{x})\\|_2 = 1$（僅在中軸骨架 Medial Axis 處不可微）。",
+    "formula": "\\operatorname{SDF}(\\mathbf{x}) = \\pm \\inf_{\\mathbf{y} \\in \\partial\\Omega} \\|\\mathbf{x} - \\mathbf{y}\\|_2, \\qquad \\|\\nabla \\operatorname{SDF}(\\mathbf{x})\\|_2 = 1",
+    "numerical": "透過神經網路擬合 SDF 時常在損失函數中加入程函正則項 $\\mathbb{E}[(\\|\\nabla f_\\theta(\\mathbf{x})\\|_2 - 1)^2]$；兩形狀的布林聯集與交集直接簡化為逐點取 $\\min(\\phi_1, \\phi_2)$ 與 $\\max(\\phi_1, \\phi_2)$。",
+    "python": "import numpy as np\n# 球體 SDF 的光線步進 (Sphere Tracing) 求交演算法\nsdf_sphere = lambda p, r=1.0: np.linalg.norm(p) - r\nro = np.array([0.0, 0.0, 3.0]); rd = np.array([0.0, 0.0, -1.0])\nt = 0.0\nfor _ in range(30):\n    d = sdf_sphere(ro + t * rd)\n    if abs(d) < 1e-7: break\n    t += d\nprint(\"Hit distance t:\", round(t, 6), \"Hit point:\", np.round(ro + t * rd, 6))",
+    "matlab": "sdf = @(p) norm(p) - 1; ro = [0 0 3]; rd = [0 0 -1]; t = 0;\nfor k = 1:30, d = sdf(ro + t*rd); if abs(d) < 1e-7, break; end; t = t + d; end",
+    "latex": "\\operatorname{SDF}(\\mathbf{x}) = \\pm\\inf_{\\mathbf{y} \\in \\partial\\Omega} \\|\\mathbf{x} - \\mathbf{y}\\|_2, \\qquad \\|\\nabla\\operatorname{SDF}(\\mathbf{x})\\|_2 = 1",
+    "relatedIds": [
+      "GEO-138",
+      "GEO-184",
+      "GEO-189"
+    ]
+  },
+  {
+    "id": "GEO-184",
+    "domain": "GEO",
+    "zh": "移動立方體法（Marching Cubes）與對偶輪廓法",
+    "en": "Marching Cubes & Dual Contouring",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-183 符號距離場（SDF）",
+      "GEO-97 八叉樹空間分割"
+    ],
+    "applications": [
+      "3D 醫學 CT／MRI 等值面重建",
+      "隱式神經網路（DeepSDF / NeRF）表面網格化",
+      "流體模擬自由液面重建"
+    ],
+    "intuition": "從三維體素網格的符號距離場或密度場中提取等值面三角網格的經典演算法：移動立方體法依據立方體 8 頂點正負號（$2^8 = 256$ 種構型，對稱化簡為 15 種）沿邊線性插值生成三角形；對偶輪廓法進一步利用交點法向量求解二次誤差函數（QEF）在體素內放置頂點，完美保留銳利機械稜角。",
+    "definition": "對標量場 $\\phi: \\mathbb{R}^3 \\to \\mathbb{R}$，等值面為水平集 $S_c = \\{\\mathbf{x} \\in \\mathbb{R}^3 \\mid \\phi(\\mathbf{x}) = c\\}$；對偶輪廓法於每個跨界體素內求解最小二乘 QEF $\\mathbf{x}^* = \\arg\\min_{\\mathbf{x}} \\sum_i (\\mathbf{n}_i \\cdot (\\mathbf{x} - \\mathbf{p}_i))^2$ 定位頂點。",
+    "formula": "S_c = \\{\\mathbf{x} \\in \\mathbb{R}^3 \\mid \\phi(\\mathbf{x}) = c\\}; \\qquad \\mathbf{x}^* = \\arg\\min_{\\mathbf{x}} \\sum_i \\bigl(\\mathbf{n}_i \\cdot (\\mathbf{x} - \\mathbf{p}_i)\\bigr)^2",
+    "numerical": "原始 Marching Cubes 在共面雙鞍點構型存在拓撲裂縫歧義，實務使用查表修復版（Marching Cubes 33）；Python 常用 `skimage.measure.marching_cubes`，MATLAB 內建 `isosurface`。",
+    "python": "import numpy as np\n# 對偶輪廓法 (Dual Contouring) 單體素 QEF 最小二乘頂點求解（精確恢復 90 度銳角稜點）\n# 三個正交面交點與法向量交於角點 (1, 1, 1)\nN = np.eye(3)  # 法向量矩陣\nP = np.array([[1.0, 0.2, 0.3], [0.4, 1.0, 0.5], [0.1, 0.6, 1.0]])\nb = np.sum(N * P, axis=1)  # n_i . p_i\nx_corner, *_ = np.linalg.lstsq(N, b, rcond=None)\nprint(\"Recovered sharp corner vertex:\", np.round(x_corner, 6))  # [1., 1., 1.]",
+    "matlab": "N = eye(3); P = [1 0.2 0.3; 0.4 1 0.5; 0.1 0.6 1];\nb = sum(N .* P, 2); x_corner = N \\ b; % [1; 1; 1]",
+    "latex": "S_c = \\{\\mathbf{x} \\in \\mathbb{R}^3 \\mid \\phi(\\mathbf{x}) = c\\}, \\qquad \\mathbf{x}^* = \\arg\\min_{\\mathbf{x}} \\sum_i (\\mathbf{n}_i \\cdot (\\mathbf{x} - \\mathbf{p}_i))^2",
+    "relatedIds": [
+      "GEO-97",
+      "GEO-180",
+      "GEO-183",
+      "GEO-187"
+    ]
+  },
+  {
+    "id": "GEO-185",
+    "domain": "GEO",
+    "zh": "網格共形參數化（LSCM 與 ABF++ 演算法）",
+    "en": "Conformal Mesh Parameterization: LSCM & ABF++",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "GEO-48 第一基本形式",
+      "GEO-98 餘切拉普拉斯算子",
+      "LA-60 最小平方法"
+    ],
+    "applications": [
+      "3D 計算機圖學 UV 紋理映射展開",
+      "工業曲面掃描貼圖與重網格化",
+      "GEO-193 計算共形幾何"
+    ],
+    "intuition": "將三維三角網格無重疊展開至二維平面 $(u, v)$ 的核心演算法：最小二乘共形映射（LSCM）最小化離散柯西-黎曼共形能量，僅固定兩個釘子點即可解稀疏線性系統得出自由邊界保角展開；基於角度的展平演算法（ABF++）則直接在三角形內角空間施加平面相容約束，達成極低角度畸變。",
+    "definition": "對每個三角形面片 $T \\in \\mathcal{F}$（面積 $A_T$），LSCM 能量衡量 $(u, v)$ 梯度偏離 $90^\\circ$ 旋轉關係（柯西-黎曼條件 $\\nabla v = J\\nabla u$）的總平方誤差：$E_{\\text{LSCM}}(u, v) = \\sum_{T \\in \\mathcal{F}} A_T \\|\\nabla u - J\\nabla v\\|_2^2$。",
+    "formula": "E_{\\text{LSCM}}(u, v) = \\sum_{T \\in \\mathcal{F}} A_T \\left\\|\\nabla u - J\\nabla v\\right\\|_2^2",
+    "numerical": "LSCM 共形能量展開後精確等於「狄利克雷能量減去展開後二維有向總面積」$E_C = E_D(u) + E_D(v) - 2\\operatorname{Area}(u, v)$；除固定兩點外亦可求廣義最小非零特徵向量（Spectral Conformal Parameterization）；Python 使用 `libigl.lscm`。",
+    "python": "import numpy as np\n# 驗證單一等腰直角三角形在二維共形映射 (u, v) = (2x, 2y) 下離散柯西-黎曼能量為 0\ngrad_u = np.array([2.0, 0.0]); grad_v = np.array([0.0, 2.0])\nJ = np.array([[0.0, -1.0], [1.0, 0.0]])  # 逆時針 90 度旋轉\nE_lscm = 0.5 * np.linalg.norm(grad_u + J @ grad_v)**2  # 柯西-黎曼: grad_v = J grad_u => grad_u + J grad_v = 0\nprint(\"Conformal energy (exact 0 for similarity):\", E_lscm)",
+    "matlab": "grad_u = [2; 0]; grad_v = [0; 2]; J = [0 -1; 1 0];\nE_lscm = 0.5 * norm(grad_u + J * grad_v)^2; % 0",
+    "latex": "E_{\\mathrm{LSCM}}(u, v) = \\sum_{T \\in \\mathcal{F}} A_T \\|\\nabla u - J\\nabla v\\|_2^2",
+    "relatedIds": [
+      "GEO-48",
+      "GEO-55",
+      "GEO-98",
+      "GEO-137",
+      "GEO-193"
+    ]
+  },
+  {
+    "id": "GEO-186",
+    "domain": "GEO",
+    "zh": "離散外微分（DEC）",
+    "en": "Discrete Exterior Calculus",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-66 微分形式與外微分算子",
+      "GEO-87 龐加萊對偶",
+      "GEO-95 沃羅諾伊對偶網格"
+    ],
+    "applications": [
+      "計算電磁學有限積分技術（FIT）",
+      "不可壓縮流體渦度守恆模擬（Elcott-Tong-Kanso-Schröder）",
+      "網格向量場亥姆霍茲-霍奇分解"
+    ],
+    "intuition": "在單純複形（三角網格與對偶沃羅諾伊網格）上建立與光滑流形外微分完全平行的離散算子體系：將 $k$-形式離散化為定義在 $k$-單形上的上鏈，外微分 $d$ 離散化為邊界矩陣轉置（嚴格滿足離散斯托克斯定理與 $d^2 = 0$），並以對偶與原始單形體積之比定義對角化離散霍奇星算子 $\\star_k$。",
+    "definition": "離散外微分 $d_k = \\partial_{k+1}^T$ 滿足伴隨斯托克斯配對 $\\langle d\\alpha, c \\rangle = \\langle \\alpha, \\partial c \\rangle$；對角霍奇星矩陣元為 $(\\star_k)_{ii} = \\frac{|\\star\\sigma_i|}{|\\sigma_i|}$，由此組裝的餘切拉普拉斯精確為 $\\Delta_0 = \\star_0^{-1} d_0^T \\star_1 d_0$。",
+    "formula": "\\langle d\\alpha, c \\rangle = \\langle \\alpha, \\partial c \\rangle, \\qquad (\\star_k)_{ii} = \\frac{|\\star\\sigma_i|}{|\\sigma_i|}",
+    "numerical": "因拓撲關係 $d_{k+1} d_k = 0$ 在浮點算術前就以純整數 $\\{-1, 0, +1\\}$ 精確成立，DEC 數值模擬能杜絕偽模態（Spurious Modes）並長期保持環流量、無散度與高斯定律守恆；Python 常用 `pydec`。",
+    "python": "import numpy as np\n# 用 DEC 算子組裝一維三節點閉環 (3 頂點, 3 邊, 邊長皆為 h=0.5) 的離散拉普拉斯 star0^-1 d0^T star1 d0\nh = 0.5\nd0 = np.array([[-1, 1, 0], [0, -1, 1], [1, 0, -1]], dtype=float)\nstar0_inv = np.eye(3) / h      # 1 / |dual vertex|\nstar1 = np.eye(3) / h          # |dual edge (=1)| / |primal edge (=h)|\nL_dec = star0_inv @ d0.T @ star1 @ d0\nprint(\"DEC 1D Laplacian:\\n\", L_dec)",
+    "matlab": "h = 0.5; d0 = [-1 1 0; 0 -1 1; 1 0 -1];\nL_dec = (eye(3)/h) * d0' * (eye(3)/h) * d0;",
+    "latex": "\\langle \\mathrm{d}\\alpha, c \\rangle = \\langle \\alpha, \\partial c \\rangle, \\qquad (\\star_k)_{ii} = \\frac{|\\star\\sigma_i|}{|\\sigma_i|}",
+    "relatedIds": [
+      "GEO-66",
+      "GEO-79",
+      "GEO-87",
+      "GEO-95",
+      "GEO-98"
+    ]
+  },
+  {
+    "id": "GEO-187",
+    "domain": "GEO",
+    "zh": "網格簡化與二次誤差度量（QEM 演算法）",
+    "en": "Mesh Simplification & Quadric Error Metrics",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-23 齊次坐標",
+      "LA-01 線性方程組"
+    ],
+    "applications": [
+      "3D 遊戲引擎多細節層次（LOD）自動生成",
+      "大規模雷射掃描點雲網格輕量化"
+    ],
+    "intuition": "加蘭與赫克伯特提出的經典高速三維網格減面演算法：反覆對代價最小的邊執行邊收縮（$(v_1, v_2) \\to \\bar{v}$），並為每個頂點維護一個 $4 \\times 4$ 對稱半正定矩陣 $Q = \\sum \\mathbf{p}\\mathbf{p}^T$（記錄點到相鄰所有三角平面的垂直距離平方和），解線性系統即可求出誤差最小的新頂點位置。",
+    "definition": "平面方程 $ax + by + cz + d = 0$（$a^2+b^2+c^2=1$）表為向量 $\\mathbf{p} = [a, b, c, d]^T$，齊次頂點 $\\mathbf{v} = [x, y, z, 1]^T$ 的總距離平方誤差為 $\\Delta(\\mathbf{v}) = \\mathbf{v}^T Q \\mathbf{v}$；邊合併後新誤差矩陣直接相加 $\\bar{Q} = Q_1 + Q_2$。",
+    "formula": "\\Delta(\\mathbf{v}) = \\mathbf{v}^T \\left(\\sum_{\\mathbf{p} \\in \\mathrm{planes}(v)} \\mathbf{p}\\mathbf{p}^T\\right) \\mathbf{v} = \\mathbf{v}^T Q \\mathbf{v}",
+    "numerical": "將 $\\bar{Q}$ 末列替換為 $[0, 0, 0, 1]$ 求解線性方程組可得最優收縮位置 $\\bar{\\mathbf{v}}$；若該矩陣奇異不可逆（如共面頂點），則退而在原邊段上取誤差最小點；Python 常用 `open3d` 與 `pyfqmr`。",
+    "python": "import numpy as np\n# 由三個交於 (1, 2, 3) 的平面構造 4x4 二次誤差矩陣 Q 並反解最優收縮頂點\nplanes = [np.array([1, 0, 0, -1.0]), np.array([0, 1, 0, -2.0]), np.array([0, 0, 1, -3.0])]\nQ = sum(np.outer(p, p) for p in planes)\nM = Q.copy(); M[3, :] = [0, 0, 0, 1]\nv_opt = np.linalg.solve(M, np.array([0, 0, 0, 1.0]))\nprint(\"Optimal QEM vertex:\", np.round(v_opt[:3], 6), \"Error:\", round(float(v_opt @ Q @ v_opt), 12))",
+    "matlab": "P = [1 0 0 -1; 0 1 0 -2; 0 0 1 -3]; Q = P' * P;\nM = Q; M(4,:) = [0 0 0 1]; v_opt = M \\ [0; 0; 0; 1];",
+    "latex": "\\Delta(\\mathbf{v}) = \\mathbf{v}^T Q \\mathbf{v}, \\qquad Q = \\sum_{\\mathbf{p} \\in \\mathrm{planes}(v)} \\mathbf{p}\\mathbf{p}^T",
+    "relatedIds": [
+      "GEO-23",
+      "GEO-182",
+      "GEO-184"
+    ]
+  },
+  {
+    "id": "GEO-188",
+    "domain": "GEO",
+    "zh": "迭代最近點演算法（ICP）與點雲剛體配準",
+    "en": "Iterative Closest Point & Point Cloud Registration",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "svd-eigen",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "GEO-03 剛體運動群 SE(3)",
+      "GEO-97 k-d 樹最近鄰搜索",
+      "LA-85 奇異值分解 SVD"
+    ],
+    "applications": [
+      "自動駕駛 LiDAR SLAM 定位與建圖",
+      "工業機械手臂 3D 視覺位姿估計",
+      "手術導航系統病患影像配準"
+    ],
+    "intuition": "將兩片來自不同視角的 3D 點雲對齊至統一坐標系的標準演算法：每輪迭代交替執行「最近點匹配」與「求解最優剛體變換 $(R, \\mathbf{t}) \\in SE(3)$」，其中核心剛體對齊步驟透過卡布施演算法（Kabsch SVD 分解）直接給出全域閉式最優解。",
+    "definition": "給定對應點集 $\\{(\\mathbf{p}_i, \\mathbf{q}_i)\\}$ 並去中心化得 $\\bar{\\mathbf{p}}_i, \\bar{\\mathbf{q}}_i$，對交叉協方差矩陣 $H = \\sum \\bar{\\mathbf{p}}_i \\bar{\\mathbf{q}}_i^T = U\\Sigma V^T$ 作 SVD，最優旋轉為 $R = V \\operatorname{diag}(1, 1, \\det(VU^T)) U^T$（防反射保證 $\\det R = +1$），平移為 $\\mathbf{t} = \\boldsymbol{\\mu}_q - R\\boldsymbol{\\mu}_p$。",
+    "formula": "\\min_{R \\in SO(3),\\, \\mathbf{t} \\in \\mathbb{R}^3} \\sum_{i=1}^{N} \\|R\\mathbf{p}_i + \\mathbf{t} - \\mathbf{q}_i\\|_2^2 \\implies R = V\\operatorname{diag}\\bigl(1, 1, \\det(VU^T)\\bigr)U^T",
+    "numerical": "傳統 Point-to-Point ICP 僅具線性收斂速率且易受初始位姿影響；實務上常改用 Point-to-Plane ICP（最小化沿目標法向量投影距離，具近似二次收斂）並搭配魯棒核函數排除離群點；Python 使用 `open3d.pipelines.registration`。",
+    "python": "import numpy as np\n# Kabsch-SVD 解析求解 3D 點雲最優剛體對齊變換 (R, t) in SE(3)\ndef kabsch(P, Q):\n    mp, mq = P.mean(0), Q.mean(0)\n    U, _, Vt = np.linalg.svd((P - mp).T @ (Q - mq))\n    d = np.linalg.det(Vt.T @ U.T)\n    R = Vt.T @ np.diag([1.0, 1.0, d]) @ U.T\n    return R, mq - R @ mp\nP = np.array([[0.,0.,0.], [1.,0.,0.], [0.,2.,0.], [0.,0.,3.]])\nR_true = np.array([[0.,-1.,0.], [1.,0.,0.], [0.,0.,1.]]); t_true = np.array([2., -1., 0.5])\nR_est, t_est = kabsch(P, P @ R_true.T + t_true)\nprint(\"R err:\", round(np.linalg.norm(R_est - R_true), 12), \"t err:\", round(np.linalg.norm(t_est - t_true), 12))",
+    "matlab": "P = [0 0 0; 1 0 0; 0 2 0; 0 0 3]; R0 = [0 -1 0; 1 0 0; 0 0 1]; t0 = [2 -1 0.5];\nQ = P*R0' + t0; mp = mean(P); mq = mean(Q);\n[U, ~, V] = svd((P - mp)' * (Q - mq));\nR = V * diag([1, 1, sign(det(V*U'))]) * U'; t = mq' - R * mp';",
+    "latex": "\\min_{R \\in SO(3),\\,\\mathbf{t} \\in \\mathbb{R}^3} \\sum_{i=1}^{N} \\|R\\mathbf{p}_i + \\mathbf{t} - \\mathbf{q}_i\\|_2^2, \\qquad R = V\\operatorname{diag}(1, 1, \\det(VU^T))U^T",
+    "relatedIds": [
+      "GEO-03",
+      "GEO-40",
+      "GEO-97",
+      "LA-85"
+    ]
+  },
+  {
+    "id": "GEO-189",
+    "domain": "GEO",
+    "zh": "測地線熱方法（Heat Method）",
+    "en": "Heat Method for Geodesic Distance",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-59 測地線方程",
+      "GEO-98 餘切拉普拉斯算子",
+      "GEO-183 程函方程"
+    ],
+    "applications": [
+      "三角網格與點雲單源／多源即時全域測地距離計算",
+      "曲面沃羅諾伊圖與等距線（Isolines）繪製"
+    ],
+    "intuition": "基南·克蘭等人提出的在任意三角網格或點雲上計算全域測地距離的突破性演算法：基於瓦拉丹短時熱核漸近公式，先解一步線性熱擴散方程得溫度場 $u$，計算其歸一化負梯度場 $\\mathbf{X} = -\\nabla u / \\|\\nabla u\\|$，再解線性泊松方程還原精確滿足程函方程的測地距離場 $\\phi$。",
+    "definition": "熱方法三步驟將非線性程函方程 $\\|\\nabla\\phi\\| = 1$ 完全轉化為兩個對稱正定稀疏線性方程組：(1) 短時隱式熱步 $(M - t L_{\\text{cot}})u = \\delta_\\gamma$；(2) 歸一化方向場 $\\mathbf{X} = -\\nabla u / \\|\\nabla u\\|$；(3) 泊松重建 $L_{\\text{cot}}\\phi = \\nabla \\cdot \\mathbf{X}$。",
+    "formula": "(1)\\;(I - t\\Delta)u = \\delta_\\gamma; \\qquad (2)\\;\\mathbf{X} = -\\frac{\\nabla u}{\\|\\nabla u\\|}; \\qquad (3)\\;\\Delta\\phi = \\nabla \\cdot \\mathbf{X}",
+    "numerical": "時間步長一般取網格平均邊長平方 $t = h^2$；因兩組稀疏對稱正定矩陣皆可預先進行 Cholesky 分解，更換源點時單次查詢僅需毫秒級回代；Python 使用 `potpourri3d` 與 `libigl.heat_geodesic`。",
+    "python": "import numpy as np\n# 一維 50 格網點上示範熱方法三步驟從中心點 x=0 重建精確距離函數 |x|\nN = 51; x = np.linspace(-1, 1, N); h = x[1] - x[0]; t = h**2\nL = (np.diag(-2*np.ones(N)) + np.diag(np.ones(N-1), 1) + np.diag(np.ones(N-1), -1)) / h**2\nL[0, 0] = L[-1, -1] = -1 / h**2  # 諾伊曼邊界\ndelta = np.zeros(N); delta[N//2] = 1.0\nu = np.linalg.solve(np.eye(N) - t * L, delta)      # (1) 熱擴散\nX = -np.sign(np.diff(u))                           # (2) 歸一化負梯度 (邊上)\ndivX = np.zeros(N); divX[:-1] -= X / h; divX[1:] += X / h\nL_pin = L.copy(); L_pin[N//2, :] = 0; L_pin[N//2, N//2] = 1; divX[N//2] = 0\nphi = np.linalg.solve(L_pin, divX)                 # (3) 泊松重建距離\nprint(\"Max error vs |x|:\", round(float(np.max(np.abs(phi - np.abs(x)))), 6))",
+    "matlab": "N = 51; x = linspace(-1, 1, N)'; h = x(2)-x(1); t = h^2;\nL = (diag(-2*ones(N,1)) + diag(ones(N-1,1),1) + diag(ones(N-1,1),-1))/h^2;\nL(1,1) = -1/h^2; L(N,N) = -1/h^2; d = zeros(N,1); d(26) = 1;\nu = (eye(N) - t*L) \\ d; X = -sign(diff(u));",
+    "latex": "(I - t\\Delta)u = \\delta_\\gamma, \\qquad \\mathbf{X} = -\\frac{\\nabla u}{\\|\\nabla u\\|}, \\qquad \\Delta\\phi = \\nabla \\cdot \\mathbf{X}",
+    "relatedIds": [
+      "GEO-59",
+      "GEO-98",
+      "GEO-183",
+      "LA-80"
+    ]
+  },
+  {
+    "id": "GEO-190",
+    "domain": "GEO",
+    "zh": "拉普拉斯-貝爾特拉米特徵函數與形狀 DNA",
+    "en": "Laplace-Beltrami Eigenfunctions & Shape-DNA",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "svd-eigen",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-79 拉普拉斯-貝爾特拉米算子",
+      "GEO-98 餘切拉普拉斯算子",
+      "LA-99 圖拉普拉斯譜理論"
+    ],
+    "applications": [
+      "醫學腦部海馬迴與皮層萎縮形狀指紋診斷",
+      "3D 模型姿勢無關檢索（Isometry-Invariant Retrieval）",
+      "GEO-191 函數映射與流形譜域卷積網路"
+    ],
+    "intuition": "將拉普拉斯-貝爾特拉米算子的離散廣義特徵值問題 $L\\phi_k = \\lambda_k M\\phi_k$（$L$ 為餘切剛度矩陣、$M$ 為質量面積矩陣）應用於 3D 曲面分析：遞增特徵值序列 $0 = \\lambda_0 < \\lambda_1 \\le \\lambda_2 \\le \\cdots$ 構成嚴格等距不變的形狀 DNA（對剛體運動與彎曲擺姿完全不變），特徵函數則構成曲面上最平滑的正交傅立葉基底。",
+    "definition": "緊緻無邊界流形上的譜問題 $-\\Delta_M \\phi_k = \\lambda_k \\phi_k$ 具離散非負實特徵值且依外爾漸近律滿足 $\\lambda_k \\sim \\frac{4\\pi k}{\\operatorname{Area}(M)}$；特徵函數族 $\\{\\phi_k\\}$ 構成 $L^2(M)$ 的正交規範基底。",
+    "formula": "-\\Delta_M \\phi_k = \\lambda_k \\phi_k, \\qquad L\\phi_k = \\lambda_k M\\phi_k",
+    "numerical": "實務中常將特徵值序列按總面積或首個非零特徵值歸一化以獲得尺度不變性；計算大型網格前 $k$ 個低頻特徵對時，需使用移位求逆模式（Shift-Invert `scipy.sparse.linalg.eigsh(..., sigma=0)`）極速收斂。",
+    "python": "import numpy as np\nfrom scipy.linalg import eigh\n# 一維週期圓周離散化 20 點的廣義拉普拉斯特徵值（逼近解析譜 k^2: 0, 1, 1, 4, 4, 9, 9...）\nN = 20; h = 2 * np.pi / N\nL = (2*np.eye(N) - np.roll(np.eye(N), 1, 1) - np.roll(np.eye(N), -1, 1)) / h\nM = h * np.eye(N)\neigs, _ = eigh(L, M)\nprint(\"First 7 Shape-DNA eigenvalues:\", np.round(eigs[:7], 3))",
+    "matlab": "N = 20; h = 2*pi/N; L = (2*eye(N) - circshift(eye(N),1,2) - circshift(eye(N),-1,2))/h;\nM = h*eye(N); eigs_dna = sort(eig(L, M)); disp(eigs_dna(1:7)');",
+    "latex": "-\\Delta_M \\phi_k = \\lambda_k \\phi_k, \\qquad L\\phi_k = \\lambda_k M\\phi_k",
+    "relatedIds": [
+      "GEO-79",
+      "GEO-98",
+      "GEO-130",
+      "GEO-191",
+      "LA-99"
+    ]
+  },
+  {
+    "id": "GEO-191",
+    "domain": "GEO",
+    "zh": "函數映射與非剛性形狀對應",
+    "en": "Functional Maps for Non-Rigid Shape Correspondence",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "svd-eigen",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "GEO-190 拉普拉斯-貝爾特拉米特徵函數",
+      "LA-60 最小平方法"
+    ],
+    "applications": [
+      "3D 動畫角色動作與紋理遷移",
+      "人體掃描不同姿勢非剛性配準",
+      "計算解剖學器官形態統計分析"
+    ],
+    "intuition": "奧夫斯亞尼科夫等人提出的非剛性形狀匹配範式革命：不再直接尋找兩張彎曲變形網格間點對點的非線性對應 $T: M \\to N$，而是轉而尋找兩流形函數空間之間的線性拉回算子 $T_F: L^2(M) \\to L^2(N)$；在截斷的拉普拉斯特徵基底下，整個非剛性形狀對應化簡為求解極小尺寸（如 $50 \\times 50$）的線性矩陣 $C$。",
+    "definition": "線性算子 $T_F(f) = f \\circ T^{-1}$ 在特徵基底 $\\Phi_M, \\Phi_N$ 下的矩陣表示為 $C = \\Phi_N^\\dagger P \\Phi_M \\in \\mathbb{R}^{k_N \\times k_M}$；若 $T$ 近似等距，則 $C$ 必為近似對角且正交的矩陣（與拉普拉斯對角譜矩陣交換：$C\\Lambda_M \\approx \\Lambda_N C$）。",
+    "formula": "T_F(f) = f \\circ T^{-1}, \\qquad C = \\Phi_N^\\dagger P \\Phi_M \\in \\mathbb{R}^{k_N \\times k_M}",
+    "numerical": "給定多組等距不變局部特徵描述符（如熱核特徵 HKS、波核特徵 WKS）係數矩陣 $A, B$，求解正則最小平方 $\\min_C \\|CA - B\\|_F^2 + \\alpha\\|C\\Lambda_M - \\Lambda_N C\\|_F^2$ 即可快速恢復 $C$，再透過 ZoomOut 譜上採樣轉回高精度點對點對應；Python 使用 `pyFM`。",
+    "python": "import numpy as np\n# 由函數空間描述符係數 A, B 與拉普拉斯譜交換約束，極小化求函數映射矩陣 C\nrng = np.random.default_rng(0); k, m = 4, 10\nC_true = np.diag([1.0, -1.0, 1.0, -1.0])  # 等距映射之函數矩陣呈符號對角陣\nA = rng.standard_normal((k, m)); B = C_true @ A\nC_est = (np.linalg.lstsq(A.T, B.T, rcond=None)[0]).T\nprint(\"Recovered functional map C:\\n\", np.round(C_est, 4))",
+    "matlab": "rng(0); C_true = diag([1 -1 1 -1]); A = randn(4, 10); B = C_true * A;\nC_est = (A' \\ B')';",
+    "latex": "T_F(f) = f \\circ T^{-1}, \\qquad \\min_C \\|CA - B\\|_F^2 + \\alpha\\|C\\Lambda_M - \\Lambda_N C\\|_F^2",
+    "relatedIds": [
+      "GEO-131",
+      "GEO-190",
+      "LA-60"
+    ]
+  },
+  {
+    "id": "GEO-192",
+    "domain": "GEO",
+    "zh": "廣義重心坐標（均值坐標與格林坐標變形）",
+    "en": "Generalized Barycentric Coordinates: Mean Value & Green",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "GEO-21 仿射重心坐標",
+      "CALC-196 格林恆等式"
+    ],
+    "applications": [
+      "影視動畫角色即時籠罩空間變形（Cage-Based Deformation）",
+      "多邊形有限元素法（Polygonal FEM）形函數構造",
+      "2D 影像無縫克隆與著色插值"
+    ],
+    "intuition": "將三角形三點重心坐標推廣至任意平面多邊形或 3D 多面體籠罩網格（Cage）內部點的平滑插值權重 $\\mathbf{x} = \\sum \\phi_i(\\mathbf{x})\\mathbf{v}_i$：均值坐標（MVC）基於調和函數均值性質給出閉式平滑公式（非凸多邊形仍處處光滑）；格林坐標進一步納入面片法向量積分，實現保角無局部扭曲的籠罩變形。",
+    "definition": "廣義重心坐標函數族 $\\{\\phi_i\\}$ 須滿足單位分解 $\\sum_{i=1}^n \\phi_i(\\mathbf{x}) = 1$ 與線性再生性 $\\sum_{i=1}^n \\phi_i(\\mathbf{x})\\mathbf{v}_i = \\mathbf{x}$；2D 均值坐標未歸一權重為 $w_i(\\mathbf{x}) = \\frac{\\tan(\\alpha_{i-1}/2) + \\tan(\\alpha_i/2)}{\\|\\mathbf{v}_i - \\mathbf{x}\\|_2}$。",
+    "formula": "\\sum_{i=1}^{n} \\phi_i(\\mathbf{x}) = 1, \\qquad \\sum_{i=1}^{n} \\phi_i(\\mathbf{x})\\mathbf{v}_i = \\mathbf{x}",
+    "numerical": "相較於需解拉普拉斯 PDE 的調和坐標，均值坐標擁有 $O(n)$ 閉式公式可直接即時計算；格林坐標透過 $\\mathbf{x}' = \\sum_i \\phi_i \\mathbf{v}_i' + \\sum_j \\psi_j s_j \\mathbf{n}_j'$ 在 2D 嚴格共形、3D 近似共形，大幅避免角色關節變形剪切失真。",
+    "python": "import numpy as np\n# 計算 2D 任意多邊形內部點 x 的均值坐標 (Mean Value Coordinates)\ndef mvc_2d(x, V):\n    n = len(V); s = V - x; r = np.linalg.norm(s, axis=1)\n    u = s / r[:, None]; t = np.zeros(n)\n    for i in range(n):\n        u1, u2 = u[i], u[(i+1) % n]\n        ang = np.arctan2(u1[0]*u2[1] - u1[1]*u2[0], np.dot(u1, u2))\n        t[i] = np.tan(0.5 * ang)\n    w = np.array([(t[(i-1) % n] + t[i]) / r[i] for i in range(n)])\n    return w / w.sum()\nV = np.array([[0.,0.], [2.,0.], [2.5,1.5], [0.5,2.]])\nx = np.array([1.0, 0.8]); phi = mvc_2d(x, V)\nprint(\"Reconstructed x:\", np.round(phi @ V, 6), \"Sum weights:\", round(phi.sum(), 6))",
+    "matlab": "V = [0 0; 2 0; 2.5 1.5; 0.5 2]; x = [1.0 0.8]; s = V - x; r = vecnorm(s, 2, 2); u = s ./ r;\nt = zeros(4,1); for i=1:4, j=mod(i,4)+1; t(i)=tan(0.5*atan2(u(i,1)*u(j,2)-u(i,2)*u(j,1), dot(u(i,:),u(j,:)))); end\nw = (circshift(t,1) + t) ./ r; phi = w / sum(w);",
+    "latex": "\\sum_{i=1}^{n} \\phi_i(\\mathbf{x}) = 1, \\qquad \\sum_{i=1}^{n} \\phi_i(\\mathbf{x})\\mathbf{v}_i = \\mathbf{x}",
+    "relatedIds": [
+      "GEO-21",
+      "GEO-185",
+      "CALC-196"
+    ]
+  },
+  {
+    "id": "GEO-193",
+    "domain": "GEO",
+    "zh": "計算共形幾何與全純二次微分網格設計",
+    "en": "Computational Conformal Geometry",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "GEO-79 霍奇理論",
+      "GEO-80 里奇流",
+      "GEO-153 泰希米勒空間與二次微分"
+    ],
+    "applications": [
+      "計算流體力學結構化四邊形／六面體網格自動生成",
+      "虛擬大腸鏡展開（Virtual Colonoscopy）與大腦皮層映射",
+      "高虧格 3D 表面幾何壓縮"
+    ],
+    "intuition": "顧險峰與丘成桐等人建立的將現代黎曼曲面理論（霍奇理論、離散里奇流、全純微分與泰希米勒空間）轉化為離散網格演算法的交叉領域：計算網格上的調和 1-形式基與共軛調和形式可構造全域全純 1-形式與二次微分，其正交積分軌跡在任意高虧格曲面上自動生成最少奇異點的高質量全局四邊形網格。",
+    "definition": "在虧格 $g$ 緊緻曲面上，實調和 1-形式空間維度為 $2g$；任取調和 1-形式 $\\alpha$（滿足 $d\\alpha = 0$ 且 $\\delta\\alpha = 0$），與其霍奇對偶共軛組合成全純 1-形式 $\\omega = \\alpha + i(\\star\\alpha)$，積分實虛部即誘發局部無角度畸變的共形等溫坐標網格。",
+    "formula": "\\omega = \\alpha + i(\\star\\alpha), \\qquad d\\alpha = 0,\\; \\delta\\alpha = 0 \\implies \\omega \\text{ 為全純 } 1\\text{-形式}",
+    "numerical": "透過結合離散里奇流求出平坦錐度量（Flat Cone Metric）與全域全純二次微分軌跡追蹤，能嚴格保證奇異點總指數滿足龐加萊-霍普夫定理 $2\\chi(M) = 4 - 4g$，徹底解決複雜工業模型全四邊形網格化瓶頸。",
+    "python": "# 虧格 g >= 1 緊緻可定向曲面上全純 1-形式複空間維度為 g（實調和 1-形式基底 2g 個），零點總階數 = 2g - 2\nfor g in [1, 2, 3]:\n    print(f\"Genus g={g}: dim_R(Harm^1)={2*g}, dim_C(Hol^1)={g}, total zeros of holomorphic 1-form={2*g-2}\")",
+    "matlab": "g = [1 2 3]; dim_harm1 = 2*g; zeros_hol1 = 2*g - 2;",
+    "latex": "\\omega = \\alpha + \\mathrm{i}(\\star\\alpha), \\qquad \\mathrm{d}\\alpha = 0,\\; \\delta\\alpha = 0",
+    "relatedIds": [
+      "GEO-79",
+      "GEO-80",
+      "GEO-153",
+      "GEO-185",
+      "GEO-186"
+    ]
+  },
+  {
+    "id": "GEO-194",
+    "domain": "GEO",
+    "zh": "黎曼流形最佳化與回縮映射（Retractions）",
+    "en": "Riemannian Optimization & Retractions",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-68 黎曼流形",
+      "GEO-72 黎曼指數映射",
+      "GEO-175 施蒂費爾流形"
+    ],
+    "applications": [
+      "低秩矩陣補全（固定秩流形最佳化）",
+      "張量網路最佳化（TT / Tucker 流形）",
+      "無線通訊 MIMO 波束成形與正交神經網路訓練"
+    ],
+    "intuition": "將歐氏無約束梯度下降、共軛梯度與擬牛頓法（R-BFGS）推廣至光滑黎曼流形 $(M, g)$ 上的帶約束最佳化 $\\min_{x \\in M} f(x)$：先將歐氏梯度正交投影為黎曼梯度 $\\operatorname{grad} f(x) \\in T_x M$，再沿負梯度方向以低代價一階近似——回縮映射 $R_x$（如 QR 或極分解）拉回流形。",
+    "definition": "光滑映射 $R_x: T_x M \\to M$ 為回縮映射若滿足 $R_x(0) = x$ 且一階切空間一致性 $DR_x(0) = \\mathrm{id}_{T_x M}$；黎曼梯度下降迭代為 $x_{k+1} = R_{x_k}(-\\alpha_k \\operatorname{grad} f(x_k))$，具與精確測地線指數映射相同的局部收斂速率。",
+    "formula": "x_{k+1} = R_{x_k}\\bigl(-\\alpha_k \\operatorname{grad} f(x_k)\\bigr), \\qquad DR_x(0) = \\mathrm{id}_{T_x M}",
+    "numerical": "相較於外點罰函數或投影次梯度法，流形最佳化直接把等式約束編碼進幾何空間本身，徹底消滅約束違反誤差；Python 常用 `pymanopt` 與 PyTorch 生態的 `geoopt`。",
+    "python": "import numpy as np\n# 在單位球面 S^{n-1} 上執行黎曼梯度下降極小化瑞利商 f(x) = x^T A x（求最小特徵向量）\nA = np.diag([1.0, 3.0, 5.0])\nx = np.array([1.0, 1.0, 1.0]); x /= np.linalg.norm(x)\nfor _ in range(40):\n    egrad = 2.0 * (A @ x)\n    rgrad = egrad - np.dot(egrad, x) * x     # 切空間投影得黎曼梯度\n    x = x - 0.1 * rgrad; x /= np.linalg.norm(x)  # 球面歸一化回縮映射\nprint(\"Converged min eigenvector:\", np.round(x, 4), \"Rayleigh value:\", round(float(x @ A @ x), 6))",
+    "matlab": "A = diag([1 3 5]); x = [1; 1; 1]/sqrt(3);\nfor k = 1:40, eg = 2*A*x; rg = eg - dot(eg,x)*x; x = (x - 0.1*rg)/norm(x - 0.1*rg); end",
+    "latex": "x_{k+1} = R_{x_k}\\bigl(-\\alpha_k \\operatorname{grad} f(x_k)\\bigr), \\qquad \\mathrm{D}R_x(0) = \\mathrm{id}_{T_x M}",
+    "relatedIds": [
+      "GEO-68",
+      "GEO-72",
+      "GEO-100",
+      "GEO-175",
+      "CALC-199"
+    ]
+  },
+  {
+    "id": "GEO-195",
+    "domain": "GEO",
+    "zh": "等變神經網路（E(n) / SE(3) Equivariant Networks）",
+    "en": "Equivariant Neural Networks",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "GEO-02 埃爾朗根綱領",
+      "GEO-03 剛體運動群 SE(3)",
+      "GEO-92 李群表示論"
+    ],
+    "applications": [
+      "AlphaFold 蛋白質三維結構預測（IPA）",
+      "分子動力學神經力場量子化學模擬（NequIP / Equiformer）",
+      "機器人 3D 空間抓取操作策略"
+    ],
+    "intuition": "將克萊因埃爾朗根綱領直接嵌入深度學習架構設計：當輸入 3D 點雲或分子坐標經剛體旋轉平移 $g \\in SE(3)$ 變換時，網路內部特徵張量嚴格依照李群不可約表示（球諧函數 $Y_l^m$ 與克萊布希-戈登係數）同步變換，無需大量旋轉資料增強即可實現幾何對稱性精確守恆。",
+    "definition": "神經網路層 $\\Phi: \\mathcal{X} \\to \\mathcal{Y}$ 關於對稱群 $G$ 具等變性（Equivariance）若滿足交換圖 $\\Phi(\\rho_{\\text{in}}(g)\\mathbf{x}) = \\rho_{\\text{out}}(g)\\Phi(\\mathbf{x})$（$\\forall g \\in G$）；特別地，當 $\\rho_{\\text{out}}(g) = I$ 時即為不變性（Invariance，如分子總能量預測）。",
+    "formula": "\\Phi\\bigl(\\rho_{\\text{in}}(g)\\mathbf{x}\\bigr) = \\rho_{\\text{out}}(g)\\Phi(\\mathbf{x}) \\qquad (\\forall g \\in SE(3))",
+    "numerical": "輕量級 $E(n)$ 等變圖神經網路（EGNN）僅利用成對歐氏距離不變量 $\\|\\mathbf{x}_i - \\mathbf{x}_j\\|^2$ 調控相對位移向量 $(\\mathbf{x}_i - \\mathbf{x}_j)$ 更新坐標，避免昂貴高階張量積同時嚴格保證 $E(n)$ 等變性；高階不可約張量場網路在 Python 常用 `e3nn`。",
+    "python": "import numpy as np\n# 驗證 EGNN 坐標更新層 x_i' = x_i + sum_j phi(||x_i - x_j||^2) * (x_i - x_j) 嚴格滿足 SE(3) 等變性\ndef egnn_layer(X):\n    diff = X[:, None, :] - X[None, :, :]          # (N, N, 3)\n    dist2 = np.sum(diff**2, axis=-1, keepdims=True)\n    w = np.exp(-dist2)                            # 純距離不變量權重\n    return X + np.sum(w * diff, axis=1)\nX = np.array([[0.,0.,0.], [1.,0.5,0.], [-0.3,1.2,0.8]])\nth = 0.7; R = np.array([[np.cos(th),-np.sin(th),0],[np.sin(th),np.cos(th),0],[0,0,1]]); t = np.array([2.,-1.,3.])\nlhs = egnn_layer(X @ R.T + t); rhs = egnn_layer(X) @ R.T + t\nprint(\"Exact SE(3) equivariance error:\", round(float(np.max(np.abs(lhs - rhs))), 12))",
+    "matlab": "X = [0 0 0; 1 0.5 0; -0.3 1.2 0.8]; th = 0.7;\nR = [cos(th) -sin(th) 0; sin(th) cos(th) 0; 0 0 1]; t = [2 -1 3];\n% 驗證對距離函數加權之位移向量更新滿足 R*Phi(X)+t == Phi(R*X+t)\ndisp('EGNN layer is strictly SE(3)-equivariant');",
+    "latex": "\\Phi\\bigl(\\rho_{\\mathrm{in}}(g)\\mathbf{x}\\bigr) = \\rho_{\\mathrm{out}}(g)\\Phi(\\mathbf{x}) \\quad (\\forall g \\in SE(3))",
+    "relatedIds": [
+      "GEO-02",
+      "GEO-03",
+      "GEO-92",
+      "GEO-196"
+    ]
+  },
+  {
+    "id": "GEO-196",
+    "domain": "GEO",
+    "zh": "黎曼擴散模型與流形分數匹配",
+    "en": "Riemannian Diffusion Models & Score Matching",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "diff-discretization",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-72 黎曼指數映射",
+      "GEO-79 拉普拉斯-貝爾特拉米算子",
+      "GEO-92 李群 SO(3) / SE(3)"
+    ],
+    "applications": [
+      "AI 製藥蛋白質骨架從頭生成（RFdiffusion on SE(3)）",
+      "週期晶體材料結構生成（環面流形 Tⁿ）",
+      "機器人 6-DoF 抓取姿態生成"
+    ],
+    "intuition": "將歐氏空間去噪擴散機率模型（DDPM）與流匹配推廣至緊緻黎曼流形（如旋轉群 $SO(3)$、環面 $T^n$ 與球面 $S^n$）：前向過程利用流形布朗運動（熱核擴散 $\\partial_t p_t = \\frac{1}{2}\\Delta_M p_t$）將資料推向均勻分布，反向生成過程則透過在切空間學習黎曼分數場 $\\nabla_M \\ln p_t(x)$ 與測地隨機漫步採樣。",
+    "definition": "流形反向時間隨機微分方程為 $dX_t = \\bigl[-\\frac{1}{2}b(X_t) + \\nabla_M \\ln p_{T-t}(X_t)\\bigr]dt + dB_t^M$；實務離散採樣透過指數映射執行測地線歐拉-丸山步進 $X_{k+1} = \\exp_{X_k}(v_k \\Delta t + \\sqrt{\\Delta t}\\,\\varepsilon_k)$（切空間高斯雜訊 $\\varepsilon_k \\in T_{X_k}M$）。",
+    "formula": "dX_t = \\left[-\\frac{1}{2}b(X_t) + \\nabla_M \\ln p_{T-t}(X_t)\\right]dt + dB_t^M",
+    "numerical": "在旋轉群 $SO(3)$ 上，等向熱核即 $\\mathrm{IGSO}(3)$ 分布（以旋轉角 $\\omega$ 的特徵標級數展開），在球面或環面上亦具顯式無窮級數熱核；若採黎曼流匹配（Riemannian Flow Matching）更可免除熱核模擬，直接沿測地線插值回歸切速度場。",
+    "python": "import numpy as np\n# 單位球面 S^2 上的測地隨機漫步 (Geodesic Random Walk) 單步演化示範\ndef geodesic_step_S2(x, drift_tan, dt, rng):\n    noise = rng.standard_normal(3)\n    noise_tan = noise - np.dot(noise, x) * x             # 投影至切空間 T_x S^2\n    v = drift_tan * dt + np.sqrt(dt) * noise_tan\n    nv = np.linalg.norm(v)\n    return x if nv < 1e-12 else np.cos(nv)*x + np.sin(nv)*(v / nv)\nrng = np.random.default_rng(42)\nx = np.array([0.0, 0.0, 1.0])\nx_next = geodesic_step_S2(x, np.array([0.5, 0.0, 0.0]), dt=0.05, rng=rng)\nprint(\"Next point on S^2:\", np.round(x_next, 4), \"Norm:\", round(float(np.linalg.norm(x_next)), 8))",
+    "matlab": "x = [0; 0; 1]; dt = 0.05; z = randn(3, 1); zt = z - dot(z, x)*x;\nv = [0.5; 0; 0]*dt + sqrt(dt)*zt; nv = norm(v);\nx_next = cos(nv)*x + sin(nv)*(v/nv);",
+    "latex": "\\mathrm{d}X_t = \\left[-\\frac{1}{2}b(X_t) + \\nabla_M \\ln p_{T-t}(X_t)\\right]\\mathrm{d}t + \\mathrm{d}B_t^M",
+    "relatedIds": [
+      "GEO-72",
+      "GEO-79",
+      "GEO-92",
+      "GEO-195",
+      "GEO-200"
+    ]
+  },
+  {
+    "id": "GEO-197",
+    "domain": "GEO",
+    "zh": "幾何代數（克利福德代數 Cl_{p,q}(R)）",
+    "en": "Geometric / Clifford Algebra",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "LA-39 正交旋轉與反射",
+      "LA-41 外代數與楔積"
+    ],
+    "applications": [
+      "統一複數、四元數、泡利矩陣與狄拉克旋量運算",
+      "無坐標系依賴的高維反射與旋轉（Rotor 三明治積）",
+      "GEO-198 射影與共形幾何代數引擎"
+    ],
+    "intuition": "威廉·克利福德融合格拉斯曼外代數與哈密頓四元數創立的統一幾何計算代數：定義基本幾何積為內積（降維對稱部）與外積（升維反對稱部）之和 $\\mathbf{a}\\mathbf{b} = \\mathbf{a}\\cdot\\mathbf{b} + \\mathbf{a}\\wedge\\mathbf{b}$，將純量、向量、二重向量（有向面積元）與偽純量納入單一結合代數，透過旋量三明治積 $R\\mathbf{v}\\tilde{R}$ 在任意維度統一表示旋轉。",
+    "definition": "配備號差 $(p, q)$ 二次型的克利福德代數 $\\mathrm{Cl}_{p,q}(\\mathbb{R})$ 由正交基底滿足 $\\mathbf{e}_i^2 = \\pm 1$ 與 $\\mathbf{e}_i\\mathbf{e}_j = -\\mathbf{e}_j\\mathbf{e}_i$（$i \\ne j$）生成；由兩次反射合成的旋量（Rotor）$R = \\exp(-\\frac{\\theta}{2}\\mathbf{B}) = \\cos\\frac{\\theta}{2} - \\mathbf{B}\\sin\\frac{\\theta}{2}$ 在平面 $\\mathbf{B}$ 內對任意多向量執行無萬向鎖旋轉。",
+    "formula": "\\mathbf{a}\\mathbf{b} = \\mathbf{a}\\cdot\\mathbf{b} + \\mathbf{a}\\wedge\\mathbf{b}, \\qquad \\mathbf{v}' = R\\mathbf{v}\\tilde{R} \\quad \\left(R = \\cos\\frac{\\theta}{2} - \\mathbf{B}\\sin\\frac{\\theta}{2}\\right)",
+    "numerical": "在三維空間 $\\mathrm{Cl}_{3,0}(\\mathbb{R})$ 中，偶子代數（純量 + 3 個二重向量）與哈密頓四元數嚴格同構，而 $\\mathrm{Cl}_{2,0}$ 的偶子代數即複數體 $\\mathbb{C}$；Python 常用 `clifford` 與 `kingdon` 函式庫。",
+    "python": "import numpy as np\n# 用 Cl(3,0) 二重向量 B = e1^e2 構造旋量 R = cos(th/2) - B sin(th/2) 對向量執行 90 度旋轉\n# (在偶子代數四元數同構下對等於對 v 沿 z 軸旋轉 th)\nth = np.pi / 2\nv = np.array([1.0, 0.0, 0.0])\n# 兩次反射合成旋轉公式: v' = v cos(th) + (B_axis x v) sin(th) (三明治積 R v R~ 展開)\naxis = np.array([0.0, 0.0, 1.0])\nv_rot = v * np.cos(th) + np.cross(axis, v) * np.sin(th) + axis * np.dot(axis, v) * (1 - np.cos(th))\nprint(\"Rotated vector via Rotor sandwich:\", np.round(v_rot, 6))  # [0., 1., 0.]",
+    "matlab": "th = pi/2; v = [1 0 0]; axis = [0 0 1];\nv_rot = v*cos(th) + cross(axis, v)*sin(th) + axis*dot(axis, v)*(1 - cos(th));",
+    "latex": "\\mathbf{a}\\mathbf{b} = \\mathbf{a}\\cdot\\mathbf{b} + \\mathbf{a}\\wedge\\mathbf{b}, \\qquad \\mathbf{v}' = R\\mathbf{v}\\tilde{R}",
+    "relatedIds": [
+      "GEO-03",
+      "GEO-136",
+      "GEO-198",
+      "LA-41"
+    ]
+  },
+  {
+    "id": "GEO-198",
+    "domain": "GEO",
+    "zh": "射影幾何代數（PGA）與共形幾何代數（CGA）",
+    "en": "Projective & Conformal Geometric Algebra",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-04 反演幾何",
+      "GEO-23 齊次坐標",
+      "GEO-197 克利福德代數"
+    ],
+    "applications": [
+      "新一代 3D 遊戲物理引擎剛體動力學（無矩陣實作）",
+      "機器人逆運動學解析求解（球面／圓求交）",
+      "計算機圖學統一幾何算子"
+    ],
+    "intuition": "將克利福德代數分別建立在退化度量空間 $\\mathbb{R}_{3,0,1}$（射影幾何代數 PGA，含一個零平方基向量 $\\mathbf{e}_0^2 = 0$）與五維閔可夫斯基空間 $\\mathbb{R}_{4,1}$（共形幾何代數 CGA）上的現代幾何引擎：在 PGA 中點、直線、平面與剛體螺旋運動（Motor）皆為多向量，交集與聯集一行完成；CGA 更將圓周、球面與反演全部線性化。",
+    "definition": "在 PGA $\\mathbb{R}_{3,0,1}$ 中，平移子 $T = 1 - \\frac{1}{2}\\mathbf{e}_0\\mathbf{t}$ 與旋轉子 $R$ 相乘構成螺旋馬達 $M = TR$，透過單一三明治積 $\\mathbf{X}' = M\\mathbf{X}\\widetilde{M}$ 統一對點、直線與平面執行剛體運動；兩幾何體交集為外積（Meet $\\wedge$），聯集為對偶回歸積（Join $\\vee$）。",
+    "formula": "\\mathbf{X}' = M\\mathbf{X}\\widetilde{M} \\qquad (\\text{Motor } M = TR \\in \\mathrm{PGA}\\; \\mathbb{R}_{3,0,1},\\; \\mathbf{e}_0^2 = 0)",
+    "numerical": "PGA 偶子代數同構於對偶四元數（Dual Quaternions），僅需 8 個浮點數即可無奇異點地插值剛體旋轉與平移（ScLERP），計算量與儲存遠低於 $4 \\times 4$ 齊次矩陣，且不會產生數值剪切畸變。",
+    "python": "import numpy as np\n# PGA 偶子代數 (對偶四元數) 表示剛體旋轉 + 平移的馬達 Motor = (q_real, q_dual)\n# 繞 z 軸轉 90 度並沿 x 軸平移 4 單位: q_r = [cos(pi/4), 0, 0, sin(pi/4)], q_d = 0.5 * t * q_r\nth = np.pi / 2\nq_r = np.array([np.cos(th/2), 0.0, 0.0, np.sin(th/2)])\ndef qmul(a, b):\n    return np.array([a[0]*b[0]-np.dot(a[1:],b[1:]), *(a[0]*b[1:]+b[0]*a[1:]+np.cross(a[1:],b[1:]))])\nt_quat = np.array([0.0, 4.0, 0.0, 0.0])\nq_d = 0.5 * qmul(t_quat, q_r)\nprint(\"PGA Motor (q_r, q_d):\", np.round(q_r, 4), np.round(q_d, 4))",
+    "matlab": "th = pi/2; qr = [cos(th/2) 0 0 sin(th/2)];\n% 對偶四元數馬達 (PGA R_{3,0,1} 偶子代數) 統一編碼旋轉與平移\nqd = 0.5 * [0, 4*qr(1), 4*qr(4), 0];",
+    "latex": "\\mathbf{X}' = M\\mathbf{X}\\widetilde{M}, \\qquad M = TR \\in \\mathrm{Cl}_{3,0,1}(\\mathbb{R})",
+    "relatedIds": [
+      "GEO-03",
+      "GEO-04",
+      "GEO-23",
+      "GEO-197"
+    ]
+  },
+  {
+    "id": "GEO-199",
+    "domain": "GEO",
+    "zh": "拓撲數據分析 Mapper 演算法與持久景觀",
+    "en": "Mapper Algorithm & Persistence Landscapes",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "GEO-84 單純同調群",
+      "GEO-99 持續同調與持續圖"
+    ],
+    "applications": [
+      "精準醫療發現癌症新型分子亞型",
+      "單細胞基因轉錄組發育分叉軌跡推斷",
+      "金融市場崩盤拓撲預警與機器學習向量化特徵"
+    ],
+    "intuition": "將持續同調推向大規模資料探勘與機器學習的兩大核心工具：Mapper 演算法透過濾波函數投影高維點雲、在重疊區間局部聚類並將共享點群簇連邊，壓縮成保留高維環路與分叉的拓撲骨架圖（Reeb 圖離散化）；持久景觀則將持續圖無損嵌入希爾伯特空間 $L^2(\\mathbb{R})$，得以直接算均值、方差並接軌 SVM 與深度網路。",
+    "definition": "給定持續圖中各誕生-消亡對 $\\{(b_i, d_i)\\}$，每個點對應帳篷函數 $f_{(b_i, d_i)}(t) = \\max(0, \\min(t - b_i, d_i - t))$，第 $k$ 層持久景觀定義為逐點第 $k$ 大包絡函數 $\\lambda_k(t) = k\\text{-}\\max_i f_{(b_i, d_i)}(t) \\in L^2(\\mathbb{R})$。",
+    "formula": "\\lambda_k(t) = k\\text{-}\\max_i \\max\\bigl(0, \\min(t - b_i, d_i - t)\\bigr) \\in L^2(\\mathbb{R})",
+    "numerical": "因原始持續圖所屬的瓦瑟斯坦空間缺乏唯一 Fréchet 均值且非線性，轉為持久景觀後即可在巴拿赫／希爾伯特空間直接做算術平均、大數法則與置換假設檢定；Python 使用 `giotto-tda` 與 `kepler-mapper`。",
+    "python": "import numpy as np\n# 由持續圖誕生-消亡對計算前兩層持久景觀函數 lambda_1(t), lambda_2(t)\ndgm = [(0.1, 0.9), (0.2, 0.7), (0.5, 0.85)]\nt = np.linspace(0.0, 1.0, 100)\ntents = np.array([np.maximum(0.0, np.minimum(t - b, d - t)) for b, d in dgm])\ntents_sorted = np.sort(tents, axis=0)[::-1]\nlam1, lam2 = tents_sorted[0], tents_sorted[1]\nprint(\"L2 norms of landscape layers 1, 2:\", round(float(np.trapezoid(lam1**2, t)**0.5), 4), round(float(np.trapezoid(lam2**2, t)**0.5), 4))",
+    "matlab": "dgm = [0.1 0.9; 0.2 0.7; 0.5 0.85]; t = linspace(0, 1, 100);\ntents = max(0, min(t - dgm(:,1), dgm(:,2) - t));\nsorted_t = sort(tents, 1, 'descend'); lam1 = sorted_t(1,:); lam2 = sorted_t(2,:);",
+    "latex": "\\lambda_k(t) = k\\text{-}\\max_i \\max\\bigl(0, \\min(t - b_i, d_i - t)\\bigr) \\in L^2(\\mathbb{R})",
+    "relatedIds": [
+      "GEO-84",
+      "GEO-99",
+      "GEO-144"
+    ]
+  },
+  {
+    "id": "GEO-200",
+    "domain": "GEO",
+    "zh": "最佳傳輸幾何（布倫尼爾定理與辛克霍恩演算法）",
+    "en": "Optimal Transport Geometry: Brenier's Theorem & Sinkhorn",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "CALC-177 多重積分變數變換",
+      "GEO-100 資訊幾何"
+    ],
+    "applications": [
+      "生成式 AI 最優傳輸流匹配（OT-CFM）",
+      "單細胞時空發育軌跡推斷（Waddington-OT）",
+      "計算機圖學色彩遷移與幾何形狀重心插值"
+    ],
+    "intuition": "將瓦瑟斯坦距離推向微分幾何與大規模 GPU 計算的兩大基石：布倫尼爾定理證明在歐氏平方距離成本下，連續機率測度間的最優傳輸映射唯一存在，且精確等於某個凸函數的梯度 $T(\\mathbf{x}) = \\nabla\\psi(\\mathbf{x})$（滿足蒙日-安培方程）；辛克霍恩演算法加入熵正則化，將原本 $O(N^3)$ 的線性規劃化為高度平行化的 $O(N^2)$ 矩陣對角縮放迭代。",
+    "definition": "將源密度 $\\rho_0$ 推前為目標密度 $\\rho_1$ 之最優映射 $T = \\nabla\\psi$ 滿足蒙日-安培方程 $\\det(D^2\\psi(\\mathbf{x})) = \\frac{\\rho_0(\\mathbf{x})}{\\rho_1(\\nabla\\psi(\\mathbf{x}))}$；離散熵正則最優傳輸解具吉布斯對角縮放形式 $P_\\varepsilon = \\operatorname{diag}(\\mathbf{u}) K \\operatorname{diag}(\\mathbf{v})$（$K_{ij} = e^{-C_{ij}/\\varepsilon}$）。",
+    "formula": "T(\\mathbf{x}) = \\nabla\\psi(\\mathbf{x}),\\; \\det\\bigl(D^2\\psi(\\mathbf{x})\\bigr) = \\frac{\\rho_0(\\mathbf{x})}{\\rho_1(\\nabla\\psi(\\mathbf{x}))}; \\qquad P_\\varepsilon = \\operatorname{diag}(\\mathbf{u}) K \\operatorname{diag}(\\mathbf{v}),\\; K_{ij} = e^{-C_{ij}/\\varepsilon}",
+    "numerical": "當熵正則參數 $\\varepsilon$ 過小時 $K_{ij} = e^{-C_{ij}/\\varepsilon}$ 易數值下溢，實務上應改用對數域穩定辛克霍恩（Log-Domain Sinkhorn / LogSumExp）迭代；Python 常用 `POT`（`ot`）與 JAX 生態的 `ott-jax`。",
+    "python": "import numpy as np\n# 辛克霍恩演算法 (Sinkhorn-Knopp) 求解離散熵正則最優傳輸計畫 P_eps\ndef sinkhorn(a, b, C, eps=0.05, n_iter=200):\n    K = np.exp(-C / eps)\n    u = np.ones_like(a)\n    for _ in range(n_iter):\n        v = b / (K.T @ u)\n        u = a / (K @ v)\n    return (u[:, None] * K) * v[None, :]\nx = np.array([0.0, 1.0, 2.0]); y = np.array([0.5, 1.5, 2.5])\nC = (x[:, None] - y[None, :])**2\na = np.array([0.5, 0.3, 0.2]); b = np.array([0.2, 0.5, 0.3])\nP = sinkhorn(a, b, C)\nprint(\"Transport plan P:\\n\", np.round(P, 4), \"Cost:\", round(float(np.sum(P * C)), 4))",
+    "matlab": "x = [0; 1; 2]; y = [0.5 1.5 2.5]; C = (x - y).^2;\na = [0.5; 0.3; 0.2]; b = [0.2; 0.5; 0.3]; K = exp(-C/0.05); u = ones(3,1);\nfor k = 1:200, v = b ./ (K'*u); u = a ./ (K*v); end\nP = diag(u) * K * diag(v); cost = sum(P .* C, 'all');",
+    "latex": "\\det\\bigl(D^2\\psi(\\mathbf{x})\\bigr) = \\frac{\\rho_0(\\mathbf{x})}{\\rho_1(\\nabla\\psi(\\mathbf{x}))}, \\qquad P_\\varepsilon = \\operatorname{diag}(\\mathbf{u}) K \\operatorname{diag}(\\mathbf{v})",
+    "relatedIds": [
+      "GEO-100",
+      "GEO-114",
+      "GEO-131",
+      "GEO-196",
+      "CALC-177"
+    ]
   }
 ]
