@@ -1,5 +1,3085 @@
 [
   {
+    "id": "DISC-01",
+    "domain": "DISC",
+    "zh": "命題邏輯與真值表",
+    "en": "Propositional Logic & Truth Tables",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "基本集合與真假布林概念"
+    ],
+    "applications": [
+      "數位邏輯電路設計",
+      "程式條件分支化簡",
+      "DISC-02 邏輯等價與德摩根定律"
+    ],
+    "intuition": "命題是具有明確「真（T）」或「假（F）」二元真值的陳述句；透過否定（$\\neg$）、合取（$\\land$）、析取（$\\lor$）、蘊含（$\\implies$）與雙條件（$\\iff$）等邏輯連接詞可組合複合命題，並以真值表窮舉所有 $2^n$ 種真值指派以判定恆真式（Tautology）或矛盾式。",
+    "definition": "由原子命題變數與邏輯連接詞構成之合式公式（WFF），其語意由賦值函數 $v: \\mathcal{P} \\to \\{0, 1\\}$ 遞迴決定，其中條件命題定義為 $p \\implies q \\equiv \\neg p \\lor q$。",
+    "formula": "(p \\implies q) \\equiv (\\neg p \\lor q), \\qquad (p \\iff q) \\equiv (p \\implies q) \\land (q \\implies p)",
+    "numerical": "當命題變數個數為 $n$ 時，完整真值表列數呈指數成長 $2^n$；實務數位驗證與靜態分析常改用有序二元決策圖（OBDD）或 SAT 求解器避免指數爆炸。",
+    "python": "import itertools\nprint('p q | p->q')\nfor p, q in itertools.product([False, True], repeat=2):\n    imp = (not p) or q\n    print(int(p), int(q), '|', int(imp))",
+    "matlab": "P = [0; 0; 1; 1]; Q = [0; 1; 0; 1];\nIMP = (~P) | Q;\ndisp(table(P, Q, IMP));",
+    "latex": "(p \\implies q) \\equiv (\\neg p \\lor q), \\qquad (p \\iff q) \\equiv (p \\implies q) \\land (q \\implies p)",
+    "relatedIds": [
+      "DISC-02",
+      "DISC-03",
+      "DISC-04",
+      "DISC-15"
+    ]
+  },
+  {
+    "id": "DISC-02",
+    "domain": "DISC",
+    "zh": "邏輯等價與德摩根定律",
+    "en": "Logical Equivalence & De Morgan's Laws",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-01 命題邏輯與真值表"
+    ],
+    "applications": [
+      "數位電路 NAND / NOR 通用閘轉換",
+      "資料庫 SQL 查詢條件最佳化",
+      "DISC-03 範式轉換"
+    ],
+    "intuition": "若兩個複合命題在所有真值指派下皆具有完全相同的真假值，則稱其邏輯等價（$P \\equiv Q$）；德摩根定律揭示否定符號跨過括號時，會將「且（$\\land$）」與「或（$\\lor$）」互換並將內部各命題取反。",
+    "definition": "兩命題公式 $P, Q$ 邏輯等價若且唯若 $P \\iff Q$ 為恆真式；德摩根定律給出 $\\neg(p \\land q) \\equiv (\\neg p \\lor \\neg q)$ 與 $\\neg(p \\lor q) \\equiv (\\neg p \\land \\neg q)$。",
+    "formula": "\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q, \\qquad \\neg(p \\lor q) \\equiv \\neg p \\land \\neg q",
+    "numerical": "編譯器與硬體合成工具利用德摩根定律與分配律進行邏輯化簡（如卡諾圖與 Quine-McCluskey 演算法），可大幅減少晶片邏輯閘數量與延遲。",
+    "python": "import sympy as sp\np, q = sp.symbols('p q')\nexpr1 = ~(p & q)\nexpr2 = (~p) | (~q)\nprint('De Morgan holds:', sp.Equivalent(expr1, expr2).simplify())",
+    "matlab": "p = logical([0 0 1 1]); q = logical([0 1 0 1]);\ndisp(isequal(~(p & q), (~p) | (~q)));",
+    "latex": "\\neg(p \\land q) \\equiv \\neg p \\lor \\neg q, \\qquad \\neg(p \\lor q) \\equiv \\neg p \\land \\neg q",
+    "relatedIds": [
+      "DISC-01",
+      "DISC-03",
+      "DISC-11",
+      "DISC-15"
+    ]
+  },
+  {
+    "id": "DISC-03",
+    "domain": "DISC",
+    "zh": "析取範式與合取範式（DNF / CNF）",
+    "en": "Disjunctive & Conjunctive Normal Forms",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-01 命題邏輯與真值表",
+      "DISC-02 邏輯等價與德摩根定律"
+    ],
+    "applications": [
+      "SAT 求解器標準輸入格式（DIMACS CNF）",
+      "可程式邏輯陣列（PLA）兩級電路實現"
+    ],
+    "intuition": "任何命題公式皆可等價改寫為兩種標準結構：析取範式（DNF，積之和 Sum-of-Products）由若干文字合取項以「或」連接；合取範式（CNF，和之積 Product-of-Sums）由若干文字析取子句以「且」連接，便於演算法統一處理。",
+    "definition": "設 $l_{ij}$ 為原子命題或其否定（文字 Literal），則 $\\bigvee_{i=1}^m \\bigwedge_{j=1}^{k_i} l_{ij}$ 為 DNF，而 $\\bigwedge_{i=1}^m \\bigvee_{j=1}^{k_i} l_{ij}$ 為 CNF。",
+    "formula": "\\text{DNF}: \\bigvee_{i=1}^{m}\\left(\\bigwedge_{j=1}^{k_i} l_{ij}\\right), \\qquad \\text{CNF}: \\bigwedge_{i=1}^{m}\\left(\\bigvee_{j=1}^{k_i} l_{ij}\\right)",
+    "numerical": "直接套用分配律將任意公式轉為等價 CNF 可能引發指數級膨脹；實務上改用采廷變換（Tseitin Transformation）引入輔助變數，可於線性時間與空間內產生等可滿足的 3-CNF。",
+    "python": "import sympy as sp\np, q, r = sp.symbols('p q r')\nf = sp.Implies(p, q & r)\nprint('CNF:', sp.to_cnf(f, simplify=True))\nprint('DNF:', sp.to_dnf(f, simplify=True))",
+    "matlab": "% (p -> (q & r)) 等價於 CNF: (~p | q) & (~p | r)\ndisp('CNF: (~p | q) & (~p | r)');",
+    "latex": "\\bigwedge_{i=1}^{m}\\left(\\bigvee_{j=1}^{k_i} l_{ij}\\right)",
+    "relatedIds": [
+      "DISC-01",
+      "DISC-02",
+      "DISC-04",
+      "DISC-15"
+    ]
+  },
+  {
+    "id": "DISC-04",
+    "domain": "DISC",
+    "zh": "布林滿足性問題（SAT）與歸結原理",
+    "en": "Boolean Satisfiability (SAT) & Resolution",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-03 析取範式與合取範式（DNF / CNF）"
+    ],
+    "applications": [
+      "硬體形式驗證與軟體模型檢驗",
+      "組合排程與約束滿足求解",
+      "庫克-萊文定理（NP-完全性基石）"
+    ],
+    "intuition": "SAT 問題詢問是否存在一組真值指派使給定 CNF 公式為真；歸結原理透過消去互補文字（如由 $A \\lor x$ 與 $B \\lor \\neg x$ 推導出 $A \\lor B$）進行反駁推理，若導出空子句 $\\square$ 則證明公式不可滿足。",
+    "definition": "對 CNF 子句集 $\\mathcal{C}$，歸結規則為 $\\frac{C_1 \\lor x, \\; C_2 \\lor \\neg x}{C_1 \\lor C_2}$；歸結法在命題邏輯中具完備性，即 $\\mathcal{C}$ 不可滿足若且唯若可經有限步歸結導出空子句 $\\square$。",
+    "formula": "\\frac{C_1 \\lor x, \\quad C_2 \\lor \\neg x}{C_1 \\lor C_2}, \\qquad \\mathcal{C} \\text{ 不可滿足} \\iff \\mathcal{C} \\vdash_{\\text{res}} \\square",
+    "numerical": "3-SAT 為首個被證明的 NP-完全問題（2-SAT 則可在線性時間內由蘊含圖強連通分量求解）；現代 CDCL（衝突驅動子句學習）求解器能實務求解含百萬變數的工業 SAT 實例。",
+    "python": "import sympy as sp\np, q, r = sp.symbols('p q r')\ncnf_formula = (p | q) & (~p | r) & (~q | ~r)\nprint('Satisfying assignment:', sp.satisfiable(cnf_formula))",
+    "matlab": "% 窮舉驗證 (p|q) & (~p|r) & (~q|~r) 的一組滿足解\n[P,Q,R] = ndgrid([0 1],[0 1],[0 1]);\nidx = find((P|Q) & (~P|R) & (~Q|~R), 1);\ndisp([P(idx), Q(idx), R(idx)]);",
+    "latex": "\\frac{C_1 \\lor x, \\quad C_2 \\lor \\neg x}{C_1 \\lor C_2}",
+    "relatedIds": [
+      "DISC-03",
+      "DISC-06",
+      "DISC-07"
+    ]
+  },
+  {
+    "id": "DISC-05",
+    "domain": "DISC",
+    "zh": "謂詞邏輯與量詞（全稱與存在量詞）",
+    "en": "Predicate Logic & Quantifiers",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-01 命題邏輯與真值表",
+      "DISC-02 邏輯等價與德摩根定律"
+    ],
+    "applications": [
+      "實分析 ε-δ 極限嚴格敘述",
+      "關聯式資料庫演算與知識圖譜推理",
+      "自動化定理證明器（Lean / Coq）"
+    ],
+    "intuition": "命題邏輯無法表達「所有」或「存在」的內部個體關係；一階謂詞邏輯引入論域 $D$、謂詞 $P(x)$、全稱量詞 $\\forall$ 與存在量詞 $\\exists$，並須嚴格區分巢狀量詞順序（如 $\\forall x\\exists y$ 與 $\\exists y\\forall x$ 語意截然不同）。",
+    "definition": "全稱命題 $\\forall x \\in D,\\, P(x)$ 表示論域中所有個體皆滿足 $P$；存在命題 $\\exists x \\in D,\\, P(x)$ 表示至少有一個體滿足 $P$；量詞否定滿足廣義德摩根律 $\\neg(\\forall x\\, P(x)) \\equiv \\exists x\\, \\neg P(x)$ 與 $\\neg(\\exists x\\, P(x)) \\equiv \\forall x\\, \\neg P(x)$。",
+    "formula": "\\neg\\bigl(\\forall x\\, P(x)\\bigr) \\equiv \\exists x\\, \\neg P(x), \\qquad \\neg\\bigl(\\exists x\\, P(x)\\bigr) \\equiv \\forall x\\, \\neg P(x)",
+    "numerical": "在程式語言中，全稱量詞對應 `all()`、存在量詞對應 `any()`；需注意一階邏輯的有效性判定依邱奇-圖靈定理為半可判定（不可完全演算法判定）。",
+    "python": "D = range(1, 6)\n# 驗證量詞否定對偶: not (forall x, x < 4) == (exists x, x >= 4)\nlhs = not all(x < 4 for x in D)\nrhs = any(x >= 4 for x in D)\nprint('Quantifier De Morgan:', lhs == rhs, lhs)",
+    "matlab": "D = 1:5;\ndisp((~all(D < 4)) == any(D >= 4));",
+    "latex": "\\neg(\\forall x\\, P(x)) \\equiv \\exists x\\, \\neg P(x), \\qquad \\neg(\\exists x\\, P(x)) \\equiv \\forall x\\, \\neg P(x)",
+    "relatedIds": [
+      "DISC-01",
+      "DISC-02",
+      "DISC-06",
+      "REAL-20"
+    ]
+  },
+  {
+    "id": "DISC-06",
+    "domain": "DISC",
+    "zh": "推理規則與自然演繹法",
+    "en": "Rules of Inference & Natural Deduction",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-01 命題邏輯與真值表",
+      "DISC-05 謂詞邏輯與量詞"
+    ],
+    "applications": [
+      "數學形式化證明系統",
+      "邏輯程式設計（Prolog）與專家系統推理引擎"
+    ],
+    "intuition": "推理規則是確保「前提全為真時結論必為真」的有效演繹模板，最核心者為肯定前件律（Modus Ponens：由 $p$ 與 $p \\implies q$ 推出 $q$）與否定後件律（Modus Tollens：由 $\\neg q$ 與 $p \\implies q$ 推出 $\\neg p$）。",
+    "definition": "一個論證 $P_1, P_2, \\dots, P_n \\vdash Q$ 為有效論證，若且唯若 $(P_1 \\land P_2 \\land \\cdots \\land P_n) \\implies Q$ 為恆真式；常見基本規則包含肯定前件、否定後件、假言三段論與選言三段論。",
+    "formula": "\\frac{p, \\quad p \\implies q}{q} \\;(\\text{MP}), \\qquad \\frac{\\neg q, \\quad p \\implies q}{\\neg p} \\;(\\text{MT})",
+    "numerical": "自然演繹法與柯里-霍華德同構（Curry-Howard Correspondence）直接將邏輯命題對應為程式型別、將證明對應為程式實作，構成現代型別系統理論核心。",
+    "python": "# 驗證肯定前件律 (p & (p -> q)) -> q 為恆真式\nimport itertools\nis_tautology = all((not (p and ((not p) or q))) or q for p, q in itertools.product([False, True], repeat=2))\nprint('Modus Ponens is tautology:', is_tautology)",
+    "matlab": "[P, Q] = ndgrid([0 1], [0 1]);\nMP = (~(P & ((~P) | Q))) | Q;\ndisp(all(MP(:)));",
+    "latex": "\\frac{p, \\quad p \\implies q}{q}, \\qquad \\frac{\\neg q, \\quad p \\implies q}{\\neg p}",
+    "relatedIds": [
+      "DISC-01",
+      "DISC-04",
+      "DISC-05",
+      "DISC-07"
+    ]
+  },
+  {
+    "id": "DISC-07",
+    "domain": "DISC",
+    "zh": "反證法與逆否命題證明",
+    "en": "Proof by Contradiction & Contraposition",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-02 邏輯等價與德摩根定律",
+      "DISC-06 推理規則與自然演繹法"
+    ],
+    "applications": [
+      "證明 √2 為無理數與質數無窮多",
+      "證明停機問題不可判定（對角線反證）"
+    ],
+    "intuition": "當直接證明 $p \\implies q$ 難以著手時，可改用兩種間接策略：逆否命題證明利用 $(p \\implies q) \\equiv (\\neg q \\implies \\neg p)$ 轉向從 $\\neg q$ 出發；反證法則假設結論不成立（$\\neg p$），推導出與公理或前提衝突的矛盾 $F$，進而確立 $p$ 必真。",
+    "definition": "逆否證明建立在恆等式 $(p \\implies q) \\equiv (\\neg q \\implies \\neg p)$；反證法（歸謬法 Reductio ad Absurdum）建立在 $(\\neg p \\implies F) \\equiv p$（需依賴古典邏輯排中律）。",
+    "formula": "(p \\implies q) \\equiv (\\neg q \\implies \\neg p), \\qquad (\\neg p \\implies (r \\land \\neg r)) \\implies p",
+    "numerical": "在直覺主義邏輯（Constructive Logic）中，不承認雙重否定消去 $\\neg\\neg p \\implies p$，因此單純反證法無法構造出明確演算法見證，在可計算理論與證明助理中需特別區分。",
+    "python": "import itertools\n# 驗證 (p -> q) 與 (~q -> ~p) 真值完全等價\neq = all((((not p) or q) == (q or (not p))) for p, q in itertools.product([False, True], repeat=2))\nprint('Contrapositive equivalence:', eq)",
+    "matlab": "[P, Q] = ndgrid([0 1], [0 1]);\ndisp(isequal((~P)|Q, (~(~Q))|(~P)));",
+    "latex": "(p \\implies q) \\equiv (\\neg q \\implies \\neg p), \\qquad (\\neg p \\implies \\bot) \\implies p",
+    "relatedIds": [
+      "DISC-02",
+      "DISC-06",
+      "DISC-09",
+      "DISC-20"
+    ]
+  },
+  {
+    "id": "DISC-08",
+    "domain": "DISC",
+    "zh": "數學歸納法與強歸納法",
+    "en": "Mathematical & Strong Induction",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-05 謂詞邏輯與量詞"
+    ],
+    "applications": [
+      "遞迴演算法正確性與迴圈不變量證明",
+      "算術基本定理（質因數分解存在性）證明"
+    ],
+    "intuition": "如同推倒無窮排骨牌：先確認起始基底 $P(n_0)$ 成立，再證明任一塊倒下必推倒下一塊（$P(k) \\implies P(k+1)$），即可斷言命題對所有 $n \\ge n_0$ 成立；強歸納法則允許假設先前所有步驟 $P(n_0), \\dots, P(k)$ 皆成立來推導 $P(k+1)$。",
+    "definition": "弱歸納公理：$\\bigl(P(0) \\land \\forall k\\,(P(k) \\implies P(k+1))\\bigr) \\implies \\forall n\\, P(n)$；強歸納公理：$\\bigl(P(0) \\land \\forall k\\,((\\forall j \\le k\\, P(j)) \\implies P(k+1))\\bigr) \\implies \\forall n\\, P(n)$，兩者與良序原理邏輯等價。",
+    "formula": "\\Bigl(P(n_0) \\land \\forall k \\ge n_0\\, \\bigl(P(k) \\implies P(k+1)\\bigr)\\Bigr) \\implies \\forall n \\ge n_0\\, P(n)",
+    "numerical": "演算法分析中證明分治法（如 Merge Sort）時間複雜度上界時，由於子問題規模為 $\\lfloor n/2 \\rfloor$ 而非 $n-1$，幾乎一律必須採用強歸納法（代入法 Substitution Method）。",
+    "python": "# 數值檢驗經典歸納恆等式: sum_{i=1}^n i^2 = n(n+1)(2n+1)/6\nfor n in range(1, 20):\n    lhs = sum(i**2 for i in range(1, n + 1))\n    rhs = n * (n + 1) * (2 * n + 1) // 6\n    assert lhs == rhs\nprint('Induction identity verified for n = 1..19')",
+    "matlab": "n = 1:19; lhs = cumsum(n.^2); rhs = n.*(n+1).*(2*n+1)/6;\ndisp(isequal(lhs, rhs));",
+    "latex": "\\Bigl(P(n_0) \\land \\forall k \\ge n_0\\,(P(k) \\implies P(k+1))\\Bigr) \\implies \\forall n \\ge n_0\\, P(n)",
+    "relatedIds": [
+      "DISC-05",
+      "DISC-09",
+      "DISC-10"
+    ]
+  },
+  {
+    "id": "DISC-09",
+    "domain": "DISC",
+    "zh": "良序原理與無窮遞降法",
+    "en": "Well-Ordering Principle & Infinite Descent",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-07 反證法與逆否命題證明",
+      "DISC-08 數學歸納法與強歸納法"
+    ],
+    "applications": [
+      "除法演算法存在性證明",
+      "費馬無窮遞降法證明丟番圖方程無正整數解",
+      "演算法終止性（Termination）變量證明"
+    ],
+    "intuition": "非負整數集 $\\mathbb{N}$ 的任何非空子集都必然存在一個「最小元素」；由此衍生的無窮遞降法（費馬提出）指出：若假設某命題有反例就能構造出更小的正整數反例，則會產生不可能存在的無窮嚴格遞減正整數列，從而矛盾。",
+    "definition": "良序原理：$\\forall S \\subseteq \\mathbb{N},\\; S \\ne \\emptyset \\implies \\exists m \\in S\\; \\forall x \\in S,\\; m \\le x$；在實數集或整數集 $\\mathbb{Z}$ 上不成立。",
+    "formula": "\\forall S \\subseteq \\mathbb{N},\\quad S \\ne \\emptyset \\implies \\exists m \\in S \\text{ s.t. } \\forall x \\in S,\\; m \\le x",
+    "numerical": "在程式驗證中，為證明 `while` 迴圈必定終止，工程師會構造一個映射到良序集 $\\mathbb{N}$ 的「迴圈變量（Loop Variant）」，只要每次迭代嚴格遞減，良序原理即保證演算法於有限步內停機。",
+    "python": "# 利用良序原理保證歐幾里得輾轉相除法必於有限步終止（餘數序列嚴格遞減於 N）\ndef gcd_trace(a, b):\n    seq = [b]\n    while b != 0:\n        a, b = b, a % b\n        seq.append(b)\n    return a, seq\nprint('gcd and strictly decreasing remainders:', gcd_trace(1071, 462))",
+    "matlab": "a = 1071; b = 462; seq = b;\nwhile b ~= 0, r = mod(a, b); a = b; b = r; seq(end+1) = b; end\ndisp(seq);",
+    "latex": "\\forall S \\subseteq \\mathbb{N},\\quad S \\ne \\emptyset \\implies \\exists m \\in S\\;\\forall x \\in S,\\; m \\le x",
+    "relatedIds": [
+      "DISC-07",
+      "DISC-08",
+      "DISC-14"
+    ]
+  },
+  {
+    "id": "DISC-10",
+    "domain": "DISC",
+    "zh": "結構歸納法",
+    "en": "Structural Induction",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-08 數學歸納法與強歸納法"
+    ],
+    "applications": [
+      "二元樹與抽象語法樹（AST）性質證明",
+      "形式語言文法與函數式程式設計（Haskell / OCaml）驗證"
+    ],
+    "intuition": "將自然數歸納法自然推廣至任何遞迴定義的離散資料結構（如串列、二元樹、算術表達式或邏輯公式）：先證明所有基底原子元素滿足性質 $P$，再證明每個遞迴構造子皆保持性質 $P$，即可斷言該結構體系的所有元素皆滿足 $P$。",
+    "definition": "對由基底集合 $B$ 與構造規則集 $\\mathcal{R}$ 遞迴生成的集合 $S$，若 $\\forall b \\in B,\\, P(b)$ 且對每個 $k$-元構造子 $c \\in \\mathcal{R}$ 有 $(P(x_1) \\land \\cdots \\land P(x_k)) \\implies P(c(x_1, \\dots, x_k))$，則 $\\forall x \\in S,\\, P(x)$。",
+    "formula": "\\Bigl(\\forall b \\in B,\\; P(b) \\;\\land\\; \\forall c \\in \\mathcal{R},\\; \\bigl(\\bigwedge_{i=1}^k P(x_i) \\implies P(c(x_1,\\dots,x_k))\\bigr)\\Bigr) \\implies \\forall x \\in S,\\; P(x)",
+    "numerical": "經典例子為滿二元樹（Full Binary Tree）恆滿足葉節點數 $L(T) = I(T) + 1$（內部節點數加一），透過對左右子樹直接套用結構歸納一行即可證畢。",
+    "python": "# 驗證滿二元樹結構歸納性質: 葉節點數 L(T) == 內部節點數 I(T) + 1\ndef count_leaf_internal(tree):\n    if tree is None: return (1, 0)  # 基底: 單一葉節點\n    left, right = tree\n    l1, i1 = count_leaf_internal(left)\n    l2, i2 = count_leaf_internal(right)\n    return (l1 + l2, i1 + i2 + 1)\nT = ((None, None), (None, (None, None)))\nL, I = count_leaf_internal(T)\nprint(f'Leaves={L}, Internals={I}, L==I+1? {L == I + 1}')",
+    "matlab": "% 滿二元樹結構歸納: L(T) = L(T1) + L(T2), I(T) = I(T1) + I(T2) + 1 => L = I + 1\nI = 4; L = I + 1; disp([L, I]);",
+    "latex": "\\forall b \\in B,\\; P(b) \\;\\land\\; \\forall c \\in \\mathcal{R}\\,(P(\\mathbf{x}) \\implies P(c(\\mathbf{x}))) \\implies \\forall x \\in S,\\; P(x)",
+    "relatedIds": [
+      "DISC-08",
+      "DISC-09",
+      "DISC-14"
+    ]
+  },
+  {
+    "id": "DISC-11",
+    "domain": "DISC",
+    "zh": "集合運算與冪集",
+    "en": "Set Operations & Power Set",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-02 邏輯等價與德摩根定律"
+    ],
+    "applications": [
+      "位元遮罩（Bitmask）動態規劃",
+      "機率論事件空間與 σ-代數基礎（REAL-88）"
+    ],
+    "intuition": "集合由互異元素無序組成，透過聯集（$\\cup$）、交集（$\\cap$）、差集（$\\setminus$）、對稱差（$\\triangle$）與補集構成代數系統；集合 $A$ 的所有子集（含空集 $\\emptyset$ 與 $A$ 本身）所組成的集合稱為冪集 $\\mathcal{P}(A)$，其大小為 $2^{|A|}$。",
+    "definition": "冪集定義為 $\\mathcal{P}(A) = \\{S \\mid S \\subseteq A\\}$；對有限集 $|A| = n$，每個元素皆有「選或不選」兩種獨立狀態，故 $|\\mathcal{P}(A)| = 2^n$。",
+    "formula": "\\mathcal{P}(A) = \\{S \\mid S \\subseteq A\\}, \\qquad |\\mathcal{P}(A)| = 2^{|A|}, \\qquad A \\triangle B = (A \\setminus B) \\cup (B \\setminus A)",
+    "numerical": "在程式實作中，對大小 $n \\le 64$ 的有限全集，可用單一整數的二進位位元遮罩（Bitmask）表示子集，使集合交、聯、對稱差與補集分別對應 $O(1)$ 硬體位元運算 `&`、`|`、`^`、`~`。",
+    "python": "import itertools\nA = {'a', 'b', 'c'}\npower_set = [set(s) for r in range(len(A) + 1) for s in itertools.combinations(A, r)]\nprint('Size of P(A):', len(power_set), power_set)",
+    "matlab": "A = [1 2 3]; B = [2 3 4];\ndisp(union(A, B)); disp(intersect(A, B)); disp(setxor(A, B));",
+    "latex": "\\mathcal{P}(A) = \\{S \\mid S \\subseteq A\\}, \\qquad |\\mathcal{P}(A)| = 2^{|A|}",
+    "relatedIds": [
+      "DISC-02",
+      "DISC-12",
+      "DISC-15",
+      "DISC-20",
+      "REAL-88"
+    ]
+  },
+  {
+    "id": "DISC-12",
+    "domain": "DISC",
+    "zh": "笛卡兒積與二元關係",
+    "en": "Cartesian Product & Binary Relations",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-11 集合運算與冪集"
+    ],
+    "applications": [
+      "關聯式資料庫（RDBMS）資料表與 JOIN 運算",
+      "有向圖鄰接矩陣表示法"
+    ],
+    "intuition": "兩集合 $A, B$ 的笛卡兒積 $A \\times B$ 是所有有序對 $(a, b)$ 的集合；從 $A$ 到 $B$ 的二元關係 $R$ 本質上就是笛卡兒積的任意子集 $R \\subseteq A \\times B$，可用布林矩陣或有向圖直觀呈現，並以反身性、對稱性、反對稱性與遞移性分類。",
+    "definition": "笛卡兒積 $A \\times B = \\{(a, b) \\mid a \\in A \\land b \\in B\\}$；若 $|A|=m, |B|=n$，則 $|A \\times B| = mn$，從 $A$ 到 $B$ 共有 $2^{mn}$ 種不同二元關係；兩關係之複合對應布林矩陣乘法。",
+    "formula": "R \\subseteq A \\times B, \\qquad S \\circ R = \\{(a, c) \\mid \\exists b \\in B,\\; (a, b) \\in R \\land (b, c) \\in S\\}",
+    "numerical": "有限集合上二元關係的複合 $S \\circ R$ 等價於布林矩陣乘法 $(M_R \\odot M_S)_{ik} = \\bigvee_j ((M_R)_{ij} \\land (M_S)_{jk})$，可用於快速計算圖的步長可達性。",
+    "python": "import numpy as np\n# 用布林矩陣計算二元關係複合 R o R\nM_R = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=bool)\nM_R2 = (M_R.astype(int) @ M_R.astype(int)) > 0\nprint('R^2 boolean matrix:\\n', M_R2.astype(int))",
+    "matlab": "M_R = logical([0 1 0; 0 0 1; 1 0 0]);\nM_R2 = (double(M_R) * double(M_R)) > 0;\ndisp(M_R2);",
+    "latex": "R \\subseteq A \\times B, \\qquad |A \\times B| = |A| \\cdot |B|",
+    "relatedIds": [
+      "DISC-11",
+      "DISC-13",
+      "DISC-14",
+      "DISC-17"
+    ]
+  },
+  {
+    "id": "DISC-13",
+    "domain": "DISC",
+    "zh": "等價關係與等價類劃分",
+    "en": "Equivalence Relations & Partitions",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "模算術同餘類與抽象代數商群構造",
+      "互斥集（Union-Find / Disjoint Set Union）資料結構",
+      "有限自動機狀態極小化（Myhill-Nerode 定理）"
+    ],
+    "intuition": "同時滿足反身性、對稱性與遞移性的二元關係稱為等價關係（如整數模 $m$ 同餘或圖中連通性）；等價關係基本定理指出：集合上的等價關係與將該集合切分為兩兩互斥非空子集的「劃分（Partition）」存在精確一一對應。",
+    "definition": "集合 $A$ 上關係 $\\sim$ 為等價關係若且唯若滿足反身（$a \\sim a$）、對稱（$a \\sim b \\implies b \\sim a$）與遞移（$a \\sim b \\land b \\sim c \\implies a \\sim c$）；所有等價類 $[a] = \\{x \\in A \\mid x \\sim a\\}$ 構成商集 $A/{\\sim}$。",
+    "formula": "A = \\bigsqcup_{[a] \\in A/{\\sim}} [a], \\qquad [a] = [b] \\iff a \\sim b",
+    "numerical": "演算法中動態維護等價類劃分的標準結構為並查集（Union-Find），搭配路徑壓縮與按秩合併後，單次查詢與合併的均攤時間複雜度達幾乎常數的 $O(\\alpha(n))$（反阿克曼函數）。",
+    "python": "# 將整數 0..11 依模 4 同餘等價關係自動劃分為商集 Z / 4Z\nfrom collections import defaultdict\nclasses = defaultdict(list)\nfor x in range(12):\n    classes[x % 4].append(x)\nprint('Equivalence classes mod 4:', dict(classes))",
+    "matlab": "x = 0:11; for r = 0:3, fprintf('[%d] = %s\\n', r, mat2str(x(mod(x,4)==r))); end",
+    "latex": "A = \\bigsqcup_{[a] \\in A/{\\sim}} [a], \\qquad [a] = [b] \\iff a \\sim b",
+    "relatedIds": [
+      "DISC-12",
+      "DISC-14",
+      "LA-30"
+    ]
+  },
+  {
+    "id": "DISC-14",
+    "domain": "DISC",
+    "zh": "偏序集（Poset）與哈斯圖",
+    "en": "Partially Ordered Sets & Hasse Diagrams",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "版本控制系統（Git Commit DAG）與分散式向量時鐘",
+      "專案排程依賴關係",
+      "迪爾沃斯定理（Dilworth's Theorem）鏈反鏈對偶"
+    ],
+    "intuition": "滿足反身性、反對稱性與遞移性的關係構成偏序集 $(S, \\preceq)$，允許部分元素彼此不可比較（例如整除關係中 $2$ 與 $3$ 互不整除）；移除自環與所有可由遞移性推導出的冗餘邊後，由下往上繪製的簡潔圖形即為哈斯圖（Hasse Diagram）。",
+    "definition": "偏序關係 $\\preceq$ 滿足反身（$a \\preceq a$）、反對稱（$a \\preceq b \\land b \\preceq a \\implies a = b$）與遞移性；哈斯圖僅保留覆蓋關係（$a \\prec b$ 且不存在 $c$ 使 $a \\prec c \\prec b$）。",
+    "formula": "a \\preceq b \\land b \\preceq a \\implies a = b, \\qquad \\text{Hasse}(S) = \\text{TransitiveReduction}(S, \\prec)",
+    "numerical": "對 $n$ 個元素的有限偏序集，求其哈斯圖等價於計算有向無環圖的遞移約簡（Transitive Reduction），可於 $O(n^3)$ 或矩陣乘法時間 $O(n^\\omega)$ 完成。",
+    "python": "# 構造正整數 12 的正因數偏序集 (D_12, |) 的哈斯圖覆蓋邊\ndivs = [d for d in range(1, 13) if 12 % d == 0]\nhasse_edges = [\n    (a, b) for a in divs for b in divs\n    if a < b and b % a == 0 and not any(a < c < b and c % a == 0 and b % c == 0 for c in divs)\n]\nprint('Hasse edges of (D_12, |):', hasse_edges)",
+    "matlab": "divs = [1 2 3 4 6 12]; edges = [];\nfor a = divs, for b = divs\n  if a < b && mod(b,a)==0 && ~any(divs>a & divs<b & mod(divs,a)==0 & mod(b,divs)==0)\n    edges = [edges; a b];\n  end\nend, end\ndisp(edges);",
+    "latex": "a \\preceq b \\land b \\preceq a \\implies a = b",
+    "relatedIds": [
+      "DISC-09",
+      "DISC-12",
+      "DISC-15",
+      "DISC-16",
+      "DISC-17"
+    ]
+  },
+  {
+    "id": "DISC-15",
+    "domain": "DISC",
+    "zh": "格與布林代數結構",
+    "en": "Lattices & Boolean Algebra",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-02 邏輯等價與德摩根定律",
+      "DISC-11 集合運算與冪集",
+      "DISC-14 偏序集（Poset）與哈斯圖"
+    ],
+    "applications": [
+      "編譯器資料流分析（Dataflow Analysis 不動點計算）",
+      "數位電路設計與斯通表示定理（Stone's Representation Theorem）"
+    ],
+    "intuition": "若偏序集中任意兩元素皆存在唯一的最小上界（並 Join，$a \\lor b$）與最大下界（交 Meet，$a \\land b$），則稱為格（Lattice）；同時滿足有界、分配律與每個元素皆具唯一補元的格即為抽象布林代數，統一了命題邏輯與集合冪集。",
+    "definition": "布林代數為六元組 $(B, \\lor, \\land, \\neg, 0, 1)$，滿足交換、結合、吸收、分配與互補律（$a \\lor \\neg a = 1,\\; a \\land \\neg a = 0$）；有限布林代數必同構於某有限集之冪集 $(\\mathcal{P}(S), \\cup, \\cap)$，故元素數必為 $2^n$。",
+    "formula": "a \\lor (b \\land c) = (a \\lor b) \\land (a \\lor c), \\qquad a \\lor \\neg a = 1, \\quad a \\land \\neg a = 0",
+    "numerical": "在靜態程式分析中，塔斯基不動點定理（Knaster-Tarski Theorem）保證完備格上的單調轉移函數必有最小不動點，確保資料流分析迭代收斂。",
+    "python": "import math\n# 在正因數整除格 (D_30, |) 中驗證它構成布林代數: join=lcm, meet=gcd, complement=30/x\nN = 30\ndivs = [d for d in range(1, N + 1) if N % d == 0]\nis_bool = all(math.lcm(a, N // a) == N and math.gcd(a, N // a) == 1 for a in divs)\nprint('D_30 is Boolean algebra:', is_bool, 'size =', len(divs))",
+    "matlab": "N = 30; divs = [1 2 3 5 6 10 15 30];\nis_bool = all(arrayfun(@(a) lcm(a, N/a)==N && gcd(a, N/a)==1, divs));\ndisp(is_bool);",
+    "latex": "a \\lor (b \\land c) = (a \\lor b) \\land (a \\lor c), \\qquad a \\lor \\neg a = 1, \\; a \\land \\neg a = 0",
+    "relatedIds": [
+      "DISC-01",
+      "DISC-02",
+      "DISC-11",
+      "DISC-14"
+    ]
+  },
+  {
+    "id": "DISC-16",
+    "domain": "DISC",
+    "zh": "拓撲排序與極大／極小元",
+    "en": "Topological Sorting & Maximal/Minimal Elements",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-14 偏序集（Poset）與哈斯圖"
+    ],
+    "applications": [
+      "套件相依性解析（npm / pip / Make 建置系統）",
+      "深度學習計算圖前向／反向執行順序排程"
+    ],
+    "intuition": "將偏序集（或有向無環圖 DAG）中的所有元素排成單一線性序列，使得任何滿足 $u \\prec v$ 的依賴關係中 $u$ 皆嚴格出現在 $v$ 之前，即為拓撲排序；每一輪皆挑選入度為零的「極小元」輸出並移除。",
+    "definition": "有限偏序集 $(S, \\preceq)$ 的線性擴展（拓撲排序）為一個全序 $\\le_T$ 使 $a \\preceq b \\implies a \\le_T b$；有向圖存在拓撲排序若且唯若該圖無有向環（為 DAG）。",
+    "formula": "\\forall (u, v) \\in E,\\quad \\text{pos}(u) < \\text{pos}(v) \\iff G \\text{ 為 DAG}",
+    "numerical": "卡恩演算法（Kahn's Algorithm，維護入度為 0 佇列）與 DFS 後序反轉法皆能於 $O(|V| + |E|)$ 線性時間完成拓撲排序，並同時偵測是否存在循環相依。",
+    "python": "from collections import deque\ndef kahn_toposort(nodes, edges):\n    indeg = {u: 0 for u in nodes}\n    adj = {u: [] for u in nodes}\n    for u, v in edges:\n        adj[u].append(v); indeg[v] += 1\n    q = deque([u for u in nodes if indeg[u] == 0])\n    order = []\n    while q:\n        u = q.popleft(); order.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0: q.append(v)\n    return order\nprint(kahn_toposort(['A','B','C','D'], [('A','B'),('A','C'),('B','D'),('C','D')]))",
+    "matlab": "G = digraph({'A','A','B','C'}, {'B','C','D','D'});\norder = toposort(G); disp(G.Nodes.Name(order)');",
+    "latex": "\\forall (u, v) \\in E,\\quad \\operatorname{pos}(u) < \\operatorname{pos}(v)",
+    "relatedIds": [
+      "DISC-14",
+      "DISC-17"
+    ]
+  },
+  {
+    "id": "DISC-17",
+    "domain": "DISC",
+    "zh": "關係的閉包與沃舍爾演算法",
+    "en": "Closures of Relations & Warshall's Algorithm",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "圖的連通性與可達性查詢",
+      "資料庫遞迴查詢（SQL WITH RECURSIVE）",
+      "Floyd-Warshall 全點對最短路徑前身"
+    ],
+    "intuition": "給定集合上的二元關係 $R$，若要補齊最少數量的有序對使其具備某性質 $P$（如反身、對稱或遞移），所得的最小超集即為 $R$ 的 $P$-閉包；其中最關鍵的遞移閉包 $R^+$ 表示有向圖中任意長度的可達路徑，可由沃舍爾演算法以動態規劃 $O(n^3)$ 求出。",
+    "definition": "反身閉包為 $R \\cup \\Delta_A$，對稱閉包為 $R \\cup R^{-1}$，遞移閉包為 $R^+ = \\bigcup_{k=1}^{n} R^k$；沃舍爾遞迴轉移為 $W^{(k)}_{ij} = W^{(k-1)}_{ij} \\lor (W^{(k-1)}_{ik} \\land W^{(k-1)}_{kj})$。",
+    "formula": "R^+ = \\bigcup_{k=1}^{n} R^k, \\qquad W^{(k)}_{ij} = W^{(k-1)}_{ij} \\lor \\bigl(W^{(k-1)}_{ik} \\land W^{(k-1)}_{kj}\\bigr)",
+    "numerical": "相較於重複計算 $n$ 次布林矩陣乘法需 $O(n^4)$，沃舍爾演算法僅以三層迴圈與位元列向量 OR 運算即可在 $O(n^3 / w)$（$w$ 為機器字長）內完成可達矩陣計算。",
+    "python": "import numpy as np\ndef warshall(M):\n    W = M.astype(bool).copy()\n    n = len(W)\n    for k in range(n):\n        W |= np.outer(W[:, k], W[k, :])\n    return W\nM = np.array([[0,1,0,0],[0,0,1,0],[0,0,0,1],[0,0,0,0]])\nprint('Transitive closure:\\n', warshall(M).astype(int))",
+    "matlab": "W = logical([0 1 0 0; 0 0 1 0; 0 0 0 1; 0 0 0 0]);\nfor k = 1:4, W = W | (W(:,k) & W(k,:)); end\ndisp(double(W));",
+    "latex": "W^{(k)}_{ij} = W^{(k-1)}_{ij} \\lor \\bigl(W^{(k-1)}_{ik} \\land W^{(k-1)}_{kj}\\bigr)",
+    "relatedIds": [
+      "DISC-12",
+      "DISC-14",
+      "DISC-16",
+      "GEO-118"
+    ]
+  },
+  {
+    "id": "DISC-18",
+    "domain": "DISC",
+    "zh": "函數的單射、滿射與雙射",
+    "en": "Injective, Surjective & Bijective Functions",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "組合雙射證明（Bijective Proof）",
+      "對稱加密置換盒（S-Box）可逆性保證",
+      "LA-33 線性同構與 DISC-20 基數比較"
+    ],
+    "intuition": "函數將定義域每個輸入唯一映射至對應域：單射（一對一）確保不同輸入不發生碰撞，滿射（映成）確保對應域無任何遺漏目標，同時滿足單射與滿射的雙射（一一對應）則保證反函數 $f^{-1}$ 存在且兩集合元素數完全相等。",
+    "definition": "對 $f: A \\to B$：單射滿足 $f(x_1)=f(x_2) \\implies x_1=x_2$；滿射滿足 $\\forall y \\in B\\,\\exists x \\in A,\\; f(x)=y$；雙射為同時單射且滿射之函數。",
+    "formula": "f \\text{ 雙射} \\iff \\exists f^{-1}: B \\to A \\text{ s.t. } f^{-1} \\circ f = \\operatorname{id}_A \\land f \\circ f^{-1} = \\operatorname{id}_B",
+    "numerical": "密碼學雜湊函數（Hash Function）刻意將無窮訊息空間壓縮至固定長度摘要，必非單射（必然存在碰撞），安全性依賴計算上難以找到碰撞對；反之分組加密演算法（如 AES）在固定金鑰下必為區塊空間上的雙射置換。",
+    "python": "def classify_map(f, domain, codomain):\n    imgs = [f(x) for x in domain]\n    inj = len(set(imgs)) == len(domain)\n    surj = set(imgs) == set(codomain)\n    return {'injective': inj, 'surjective': surj, 'bijective': inj and surj}\n# 檢驗 f(x) = (3x + 1) mod 7 在 Z_7 上為雙射\nprint(classify_map(lambda x: (3*x + 1) % 7, range(7), range(7)))",
+    "matlab": "dom = 0:6; imgs = mod(3*dom + 1, 7);\nis_bij = (numel(unique(imgs)) == numel(dom)) && isequal(sort(imgs), dom);\ndisp(is_bij);",
+    "latex": "f \\text{ bijective} \\iff \\exists f^{-1} : B \\to A,\\; f^{-1} \\circ f = \\operatorname{id}_A \\land f \\circ f^{-1} = \\operatorname{id}_B",
+    "relatedIds": [
+      "DISC-12",
+      "DISC-19",
+      "DISC-20",
+      "LA-33"
+    ]
+  },
+  {
+    "id": "DISC-19",
+    "domain": "DISC",
+    "zh": "鴿籠原理（抽屜原理）",
+    "en": "Pigeonhole Principle",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-18 函數的單射、滿射與雙射"
+    ],
+    "applications": [
+      "無損資料壓縮極限證明（不存在壓縮所有檔案的演算法）",
+      "雜湊表碰撞必然性與拉姆齊理論（Ramsey Theory）",
+      "厄多斯-塞凱賴什單調子序列定理"
+    ],
+    "intuition": "若將 $n$ 隻鴿子放進 $k$ 個鴿籠且 $n > k$，則至少有一個鴿籠內裝有兩隻以上鴿子；看似樸素卻極具威力的存在性工具，廣義版本保證至少一個鴿籠裝有 $\\lceil n/k \\rceil$ 隻以上鴿子。",
+    "definition": "對任意有限集函數 $f: A \\to B$，若 $|A| > |B|$，則 $f$ 必非單射；廣義鴿籠原理指出必存在 $b \\in B$ 使 $|f^{-1}(b)| \\ge \\left\\lceil \\frac{|A|}{|B|} \\right\\rceil$。",
+    "formula": "\\exists\\, b \\in B \\quad \\text{s.t.} \\quad \\bigl|f^{-1}(b)\\bigr| \\ge \\left\\lceil \\frac{|A|}{|B|} \\right\\rceil",
+    "numerical": "依鴿籠原理可直接證明「通用無損壓縮演算法」不可能存在：長度小於 $n$ 位元的所有字串總數僅 $2^n - 1 < 2^n$，故無法單射編碼全部 $2^n$ 個長度為 $n$ 的位元串。",
+    "python": "import math\n# 計算至少需要多少人才能保證至少有 3 人出生在同一月份 (k = 12, target = 3)\nk, target = 12, 3\nmin_people = k * (target - 1) + 1\nprint('Min people needed:', min_people, 'Check ceil(n/k):', math.ceil(min_people / k))",
+    "matlab": "k = 12; target = 3; min_people = k * (target - 1) + 1;\ndisp(min_people);",
+    "latex": "\\exists\\, b \\in B \\text{ s.t. } |f^{-1}(b)| \\ge \\left\\lceil \\frac{|A|}{|B|} \\right\\rceil",
+    "relatedIds": [
+      "DISC-18",
+      "DISC-20"
+    ]
+  },
+  {
+    "id": "DISC-20",
+    "domain": "DISC",
+    "zh": "集合基數、可數性與康托爾定理",
+    "en": "Cardinality, Countability & Cantor's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-07 反證法與逆否命題證明",
+      "DISC-11 集合運算與冪集",
+      "DISC-18 函數的單射、滿射與雙射"
+    ],
+    "applications": [
+      "證明存在不可計算函數（程式集可數而函數集不可數）",
+      "REAL-05 實數不可數與康托爾對角線論證"
+    ],
+    "intuition": "兩集合擁有相同基數（$|A|=|B|$）當且僅當兩者間存在雙射；可與自然數 $\\mathbb{N}$ 建立雙射的無窮集稱為可數無窮（如 $\\mathbb{Z}, \\mathbb{Q}$ 皆為 $\\aleph_0$）；康托爾利用對角線論證證明任何集合的冪集基數皆嚴格大於原集合（$|A| < |\\mathcal{P}(A)|$），揭示無窮大存在無盡階層。",
+    "definition": "康托爾定理：對任意集合 $A$，不存在滿射 $f: A \\to \\mathcal{P}(A)$（反證構造對角集 $D = \\{x \\in A \\mid x \\notin f(x)\\}$ 必無原像），故 $|A| < |\\mathcal{P}(A)| = 2^{|A|}$；特別地 $|\\mathbb{N}| = \\aleph_0 < |\\mathbb{R}| = 2^{\\aleph_0}$。",
+    "formula": "|A| < |\\mathcal{P}(A)| = 2^{|A|}, \\qquad |\\mathbb{N}| = |\\mathbb{Z}| = |\\mathbb{Q}| = \\aleph_0 < |\\mathbb{R}| = \\mathfrak{c}",
+    "numerical": "由於任何有限字元集上的所有合法程式（圖靈機）僅構成可數無窮集 $\\aleph_0$，而所有輸入輸出函數 $f: \\mathbb{N} \\to \\{0, 1\\}$ 的集合不可數（基數 $2^{\\aleph_0}$），故「絕大多數數學函數皆不可計算」。",
+    "python": "# 康托爾配對函數 (Cantor Pairing Function) 建立 N x N -> N 的顯式雙射，展示 Q 可數\ndef cantor_pair(x, y):\n    return (x + y) * (x + y + 1) // 2 + y\nprint({(x, y): cantor_pair(x, y) for x in range(3) for y in range(3)})",
+    "matlab": "cantor_pair = @(x, y) (x + y).*(x + y + 1)/2 + y;\ndisp(cantor_pair([0 1 0 2], [0 0 1 0]));",
+    "latex": "|A| < |\\mathcal{P}(A)| = 2^{|A|}, \\qquad \\aleph_0 < 2^{\\aleph_0} = |\\mathbb{R}|",
+    "relatedIds": [
+      "DISC-07",
+      "DISC-11",
+      "DISC-18",
+      "DISC-19",
+      "REAL-05"
+    ]
+  },
+  {
+    "id": "DISC-21",
+    "domain": "DISC",
+    "zh": "加法原理與乘法原理",
+    "en": "Addition & Multiplication Principles",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-11 集合運算與冪集",
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "密碼空間大小估算",
+      "演算法搜尋樹分支數分析",
+      "DISC-22 排列與組合"
+    ],
+    "intuition": "組合計數的兩大基石：若任務可拆分為兩兩互斥的替代方案，總方法數相加（加法原理）；若任務需依序完成多個獨立階段，總方法數相乘（乘法原理）。",
+    "definition": "對有限集 $A_1, \\dots, A_k$：若兩兩互斥則 $|\\bigcup_{i=1}^k A_i| = \\sum_{i=1}^k |A_i|$；其笛卡兒積大小恆為 $|A_1 \\times \\cdots \\times A_k| = \\prod_{i=1}^k |A_i|$。",
+    "formula": "\\left|\\bigsqcup_{i=1}^{k} A_i\\right| = \\sum_{i=1}^{k} |A_i|, \\qquad |A_1 \\times \\cdots \\times A_k| = \\prod_{i=1}^{k} |A_i|",
+    "numerical": "資訊安全評估口令熵（Entropy）時，由字元集大小 $M$ 與長度 $L$ 依乘法原理得總組合數 $M^L$，對應熵為 $L \\log_2 M$ 位元。",
+    "python": "import math\n# 8 碼密碼由 26 小寫 + 10 數字組成\nM, L = 26 + 10, 8\nprint('Total passwords:', M**L, 'Entropy bits:', round(L * math.log2(M), 2))",
+    "matlab": "M = 26 + 10; L = 8; fprintf('Total=%g, Bits=%.2f\\n', M^L, L*log2(M));",
+    "latex": "\\left|\\bigsqcup_{i=1}^{k} A_i\\right| = \\sum_{i=1}^{k} |A_i|, \\qquad \\left|\\prod_{i=1}^{k} A_i\\right| = \\prod_{i=1}^{k} |A_i|",
+    "relatedIds": [
+      "DISC-11",
+      "DISC-12",
+      "DISC-22",
+      "DISC-27"
+    ]
+  },
+  {
+    "id": "DISC-22",
+    "domain": "DISC",
+    "zh": "排列與組合",
+    "en": "Permutations & Combinations",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-21 加法原理與乘法原理"
+    ],
+    "applications": [
+      "離散機率與超幾何分布",
+      "DISC-24 二項式定理",
+      "DISC-29 十二重計數法"
+    ],
+    "intuition": "從 $n$ 個相異物件中取 $k$ 個：若講究順序稱為排列 $P(n, k)$；若不計順序則除以同一組的 $k!$ 種重排，得到組合數 $\\binom{n}{k}$。圓桌環狀排列因旋轉等價，方法數為 $(n-1)!$。",
+    "definition": "不重複排列 $P(n, k) = \\frac{n!}{(n-k)!}$；不重複組合 $C(n, k) = \\binom{n}{k} = \\frac{n!}{k!(n-k)!}$（$0 \\le k \\le n$）。",
+    "formula": "P(n, k) = \\frac{n!}{(n-k)!}, \\qquad \\binom{n}{k} = \\frac{n!}{k!(n-k)!}",
+    "numerical": "直接用階乘公式計算大數 $\\binom{n}{k}$ 易造成浮點溢位；實務應以遞推乘除或對數伽瑪函數 `gammaln`（`math.comb` 為精確大整數實作）避免溢位。",
+    "python": "import math\nprint('P(10, 3) =', math.perm(10, 3), 'C(10, 3) =', math.comb(10, 3))",
+    "matlab": "fprintf('P(10,3)=%d, C(10,3)=%d\\n', nchoosek(10,3)*factorial(3), nchoosek(10,3));",
+    "latex": "P(n, k) = \\frac{n!}{(n-k)!}, \\qquad \\binom{n}{k} = \\frac{n!}{k!(n-k)!}",
+    "relatedIds": [
+      "DISC-21",
+      "DISC-23",
+      "DISC-24",
+      "DISC-29"
+    ]
+  },
+  {
+    "id": "DISC-23",
+    "domain": "DISC",
+    "zh": "重複組合與隔板法（星棒法）",
+    "en": "Combinations with Repetition (Stars and Bars)",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-22 排列與組合"
+    ],
+    "applications": [
+      "非負整數不定方程解數計數",
+      "多重集（Multiset）計數與玻色-愛因斯坦統計"
+    ],
+    "intuition": "將 $r$ 顆相同星星放入 $n$ 個相異箱子（允許空箱），等價於將 $r$ 顆星與 $n-1$ 根隔板排成一列，選出隔板位置即可，故方法數為 $\\binom{n+r-1}{r}$。",
+    "definition": "不定方程 $x_1 + x_2 + \\cdots + x_n = r$ 的非負整數解個數為 $H_r^n = \\binom{n+r-1}{r}$；若要求全為正整數解（$x_i \\ge 1$），則為 $\\binom{r-1}{n-1}$。",
+    "formula": "H_r^n = \\binom{n + r - 1}{r}, \\qquad |\\{\\mathbf{x} \\in \\mathbb{Z}_{>0}^n : \\sum x_i = r\\}| = \\binom{r - 1}{n - 1}",
+    "numerical": "在統計物理中，將 $r$ 個不可區分的玻色子分配至 $n$ 個能階的微觀態總數正是 $H_r^n = \\binom{n+r-1}{r}$。",
+    "python": "import math\n# x1 + x2 + x3 + x4 = 10 的非負整數解與正整數解數\nn, r = 4, 10\nprint('Non-negative:', math.comb(n + r - 1, r), 'Positive:', math.comb(r - 1, n - 1))",
+    "matlab": "n = 4; r = 10; disp([nchoosek(n+r-1, r), nchoosek(r-1, n-1)]);",
+    "latex": "H_r^n = \\binom{n + r - 1}{r}",
+    "relatedIds": [
+      "DISC-22",
+      "DISC-29",
+      "DISC-32",
+      "DISC-39"
+    ]
+  },
+  {
+    "id": "DISC-24",
+    "domain": "DISC",
+    "zh": "二項式定理與巴斯卡恆等式",
+    "en": "Binomial Theorem & Pascal's Identity",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-08 數學歸納法",
+      "DISC-22 排列與組合"
+    ],
+    "applications": [
+      "CALC-101 二項式級數",
+      "二項分布機率歸一化",
+      "動態規劃預計算組合數表"
+    ],
+    "intuition": "展開 $(x+y)^n$ 時，每個 $x^k y^{n-k}$ 項都對應從 $n$ 個括號中挑出 $k$ 個取 $x$、其餘取 $y$ 的組合方式；巴斯卡恆等式則按「某特定元素選或不選」將 $\\binom{n}{k}$ 拆為兩項之和。",
+    "definition": "對任意非負整數 $n$，$(x+y)^n = \\sum_{k=0}^n \\binom{n}{k} x^k y^{n-k}$；巴斯卡恆等式為 $\\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}$。",
+    "formula": "(x + y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^k y^{n-k}, \\qquad \\binom{n}{k} = \\binom{n-1}{k-1} + \\binom{n-1}{k}",
+    "numerical": "利用巴斯卡三角形遞迴可在 $O(n^2)$ 時間內僅用加法（無除法，適用任意非質數模數 $m$）建出完整 $\\binom{i}{j} \\bmod m$ 查詢表。",
+    "python": "import sympy as sp\nx, y = sp.symbols('x y')\nprint(sp.expand((x + y)**5))",
+    "matlab": "syms x y; expand((x + y)^5)",
+    "latex": "(x + y)^n = \\sum_{k=0}^{n} \\binom{n}{k} x^k y^{n-k}",
+    "relatedIds": [
+      "DISC-22",
+      "DISC-25",
+      "DISC-26",
+      "CALC-101"
+    ]
+  },
+  {
+    "id": "DISC-25",
+    "domain": "DISC",
+    "zh": "多項式定理與多項式係數",
+    "en": "Multinomial Theorem & Multinomial Coefficients",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-24 二項式定理與巴斯卡恆等式"
+    ],
+    "applications": [
+      "多重集全排列計數",
+      "自然語言處理多項式單純貝氏分類器"
+    ],
+    "intuition": "二項式定理推廣至 $m$ 個變數之和 $(x_1 + \\cdots + x_m)^n$；其展開係數 $\\binom{n}{k_1, \\dots, k_m}$ 恰好等於將 $n$ 個相異物件分入大小分別為 $k_1, \\dots, k_m$ 的 $m$ 個標籤群組之方法數。",
+    "definition": "對非負整數 $n$，$(x_1 + \\cdots + x_m)^n = \\sum_{k_1+\\cdots+k_m=n} \\binom{n}{k_1, \\dots, k_m} x_1^{k_1} \\cdots x_m^{k_m}$，其中 $\\binom{n}{k_1,\\dots,k_m} = \\frac{n!}{k_1! k_2! \\cdots k_m!}$。",
+    "formula": "(x_1 + \\cdots + x_m)^n = \\sum_{k_1+\\cdots+k_m=n} \\frac{n!}{k_1!\\cdots k_m!} x_1^{k_1}\\cdots x_m^{k_m}",
+    "numerical": "統計學多項分布（Multinomial Distribution）的機率質量函數與最大概似估計（MLE）直接建立於多項式係數之上。",
+    "python": "import math\n# 計算單字 MISSISSIPPI (1M, 4I, 4S, 2P) 的不同排列數\nprint('MISSISSIPPI permutations:', math.factorial(11) // (math.factorial(1)*math.factorial(4)*math.factorial(4)*math.factorial(2)))",
+    "matlab": "factorial(11) / (factorial(1)*factorial(4)*factorial(4)*factorial(2))",
+    "latex": "\\binom{n}{k_1, k_2, \\dots, k_m} = \\frac{n!}{k_1! k_2! \\cdots k_m!}",
+    "relatedIds": [
+      "DISC-22",
+      "DISC-24",
+      "DISC-29"
+    ]
+  },
+  {
+    "id": "DISC-26",
+    "domain": "DISC",
+    "zh": "范德蒙恆等式與組合雙射證明",
+    "en": "Vandermonde's Identity & Bijective Proofs",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-18 雙射",
+      "DISC-24 二項式定理"
+    ],
+    "applications": [
+      "超幾何分布機率總和為 1 的證明",
+      "組合恆等式簡潔化簡"
+    ],
+    "intuition": "組合雙射證明透過「用兩種不同方式數同一個集合」直接確立恆等式，無需繁瑣代數運算：從 $m$ 名男生與 $n$ 名女生中共選 $r$ 人，可按選出 $k$ 名男生與 $r-k$ 名女生分類相加，即得范德蒙恆等式。",
+    "definition": "范德蒙卷積恆等式：$\\binom{m+n}{r} = \\sum_{k=0}^r \\binom{m}{k}\\binom{n}{r-k}$；特例 $m=n=r$ 給出平方和恆等式 $\\sum_{k=0}^n \\binom{n}{k}^2 = \\binom{2n}{n}$。",
+    "formula": "\\binom{m + n}{r} = \\sum_{k=0}^{r} \\binom{m}{k}\\binom{n}{r - k}, \\qquad \\sum_{k=0}^{n} \\binom{n}{k}^2 = \\binom{2n}{n}",
+    "numerical": "由多項式乘法 $(1+x)^m (1+x)^n = (1+x)^{m+n}$ 比較兩側 $x^r$ 係數亦能一步導出范德蒙恆等式，體現離散卷積結構。",
+    "python": "import math\nm, n, r = 6, 5, 4\nlhs = math.comb(m + n, r)\nrhs = sum(math.comb(m, k) * math.comb(n, r - k) for k in range(r + 1))\nprint('Vandermonde:', lhs, '==', rhs)",
+    "matlab": "m=6; n=5; r=4; lhs=nchoosek(m+n,r);\nrhs=sum(arrayfun(@(k) nchoosek(m,k)*nchoosek(n,r-k), 0:r)); disp([lhs rhs]);",
+    "latex": "\\binom{m + n}{r} = \\sum_{k=0}^{r} \\binom{m}{k}\\binom{n}{r - k}",
+    "relatedIds": [
+      "DISC-18",
+      "DISC-24",
+      "DISC-39"
+    ]
+  },
+  {
+    "id": "DISC-27",
+    "domain": "DISC",
+    "zh": "容斥原理",
+    "en": "Principle of Inclusion-Exclusion (PIE)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-11 集合運算與冪集",
+      "DISC-24 二項式定理"
+    ],
+    "applications": [
+      "DISC-28 錯排數公式推導",
+      "DISC-50 歐拉函數乘積公式證明",
+      "滿射個數與第二類斯特林數展開"
+    ],
+    "intuition": "計算多個可能重疊集合的聯集大小時，若直接相加會重複計算交集部分；容斥原理以「奇數重交集相加、偶數重交集相減」的交錯補正方式精確消除所有重複計數。",
+    "definition": "對任意有限集 $A_1, \\dots, A_n$，其聯集大小為 $|\\bigcup_{i=1}^n A_i| = \\sum_{\\emptyset \\ne I \\subseteq \\{1,\\dots,n\\}} (-1)^{|I|-1} |\\bigcap_{i \\in I} A_i|$。",
+    "formula": "\\left|\\bigcup_{i=1}^{n} A_i\\right| = \\sum_{k=1}^{n} (-1)^{k-1} \\sum_{1 \\le i_1 < \\cdots < i_k \\le n} |A_{i_1} \\cap \\cdots \\cap A_{i_k}|",
+    "numerical": "直接枚舉 $2^n - 1$ 個交集項需指數時間；在偏序集上，容斥原理可推廣為莫比烏斯反演（Möbius Inversion），在演算法競賽中常與高維前綴和（SOS DP）結合加速至 $O(n 2^n)$。",
+    "python": "# 用容斥原理計算 1..1000 中能被 2, 3 或 5 整除的整數個數\nN = 1000\ncount = N//2 + N//3 + N//5 - N//6 - N//10 - N//15 + N//30\nprint('Divisible by 2, 3, or 5:', count)",
+    "matlab": "N = 1000; count = floor(N/2)+floor(N/3)+floor(N/5)-floor(N/6)-floor(N/10)-floor(N/15)+floor(N/30);",
+    "latex": "\\left|\\bigcup_{i=1}^{n} A_i\\right| = \\sum_{\\emptyset \\ne I \\subseteq [n]} (-1)^{|I|-1} \\left|\\bigcap_{i \\in I} A_i\\right|",
+    "relatedIds": [
+      "DISC-11",
+      "DISC-28",
+      "DISC-30",
+      "DISC-50"
+    ]
+  },
+  {
+    "id": "DISC-28",
+    "domain": "DISC",
+    "zh": "錯排問題與次階乘",
+    "en": "Derangements & Subfactorial",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-27 容斥原理"
+    ],
+    "applications": [
+      "隨機置換無不動點機率（1/e 定律）",
+      "密碼學無不動點置換設計"
+    ],
+    "intuition": "將 $n$ 封信隨機裝入 $n$ 個信封，要求「沒有任何一封信裝對信封」（即無不動點置換）的方法數稱為錯排數 $D_n$（或次階乘 $!n$）。令人驚訝的是，只要 $n \\ge 1$，隨機排列恰好為錯排的機率極快收斂到 $1/e \\approx 36.79\\%$！",
+    "definition": "由容斥原理得 $D_n = n! \\sum_{k=0}^n \\frac{(-1)^k}{k!}$，並滿足遞迴 $D_n = (n-1)(D_{n-1} + D_{n-2})$（$D_0 = 1, D_1 = 0$），且對 $n \\ge 1$ 精確等於最接近 $n!/e$ 的整數。",
+    "formula": "D_n = !n = n! \\sum_{k=0}^{n} \\frac{(-1)^k}{k!} = \\left\\lfloor \\frac{n!}{e} + \\frac{1}{2} \\right\\rfloor \\quad (n \\ge 1)",
+    "numerical": "數值計算錯排數應優先使用線性遞迴 $D_n = n D_{n-1} + (-1)^n$，避免大 $n$ 時浮點計算 $n!/e$ 產生精度誤差。",
+    "python": "import math\ndef derangement(n):\n    d = 1\n    for i in range(1, n + 1):\n        d = i * d + (-1)**i\n    return d\nprint([derangement(n) for n in range(8)], 'Ratio D_10/10! =', derangement(10)/math.factorial(10))",
+    "matlab": "d = 1; for i = 1:10, d = i*d + (-1)^i; end; disp([d, d/factorial(10), exp(-1)]);",
+    "latex": "D_n = n! \\sum_{k=0}^{n} \\frac{(-1)^k}{k!}, \\qquad \\lim_{n \\to \\infty} \\frac{D_n}{n!} = \\frac{1}{e}",
+    "relatedIds": [
+      "DISC-27",
+      "DISC-36",
+      "DISC-40",
+      "CALC-14"
+    ]
+  },
+  {
+    "id": "DISC-29",
+    "domain": "DISC",
+    "zh": "十二重計數法鳥瞰",
+    "en": "The Twelvefold Way",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-18 單射、滿射與雙射",
+      "DISC-22 排列與組合",
+      "DISC-23 重複組合"
+    ],
+    "applications": [
+      "統一所有球放箱子組合問題分類框架",
+      "DISC-30 斯特林數與 DISC-32 整數分拆"
+    ],
+    "intuition": "由組合學家羅塔（Gian-Carlo Rota）與史丹利系統化：將「$n$ 顆球（可區分或不可區分）放入 $k$ 個箱子（可區分或不可區分）」搭配「任意、至多一球（單射）、至少一球（滿射）」三種約束，構成 $2 \\times 2 \\times 3 = 12$ 種經典計數原型。",
+    "definition": "函數 $f: N \\to X$（$|N|=n, |X|=k$）在定義域置換群與值域置換群四種等價類作用，及三種映射條件下的 12 種計數公式，涵蓋 $k^n$、$P(k,n)$、$\\binom{k}{n}$、$H_n^k$、$k!S(n,k)$、$S(n,k)$、貝爾數與整數分拆數 $p_k(n)$。",
+    "formula": "|\\text{Surj}(n, k)| = k!\\, S(n, k) = \\sum_{j=0}^{k} (-1)^{k-j}\\binom{k}{j} j^n",
+    "numerical": "解題時只需辨認三件事「球是否相異、箱是否相異、是否允許空箱／同箱多球」，即可瞬間鎖定十二重計數表中的對應公式與演算法。",
+    "python": "import math\n# 計算 n 個相異球放入 k 個相異箱且無空箱的滿射數 k! * S(n, k)\ndef surjections(n, k):\n    return sum(((-1)**(k - j)) * math.comb(k, j) * (j**n) for j in range(k + 1))\nprint('Surjections(5, 3) =', surjections(5, 3))",
+    "matlab": "n=5; k=3; surj = sum(arrayfun(@(j) (-1)^(k-j)*nchoosek(k,j)*j^n, 0:k)); disp(surj);",
+    "latex": "|\\operatorname{Surj}(N, X)| = k!\\, S(n, k) = \\sum_{j=0}^{k} (-1)^{k-j}\\binom{k}{j} j^n",
+    "relatedIds": [
+      "DISC-18",
+      "DISC-22",
+      "DISC-23",
+      "DISC-30",
+      "DISC-31",
+      "DISC-32"
+    ]
+  },
+  {
+    "id": "DISC-30",
+    "domain": "DISC",
+    "zh": "第一類與第二類斯特林數",
+    "en": "Stirling Numbers of the First & Second Kind",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-27 容斥原理",
+      "DISC-29 十二重計數法"
+    ],
+    "applications": [
+      "普通冪次與下降階乘多項式基底轉換",
+      "離散有限差分求和與隨機置換循環數分析"
+    ],
+    "intuition": "無號第一類斯特林數 $\\genfrac{[}{]}{0pt}{}{n}{k}$ 計算將 $n$ 個相異元素排成 $k$ 個非空循環（環狀置換）的方法數；第二類斯特林數 $\\genfrac{\\{}{\\}}{0pt}{}{n}{k}$ 計算將 $n$ 元素集合劃分為 $k$ 個非空無序子集的方法數。",
+    "definition": "遞迴定義：$\\genfrac{[}{]}{0pt}{}{n}{k} = (n-1)\\genfrac{[}{]}{0pt}{}{n-1}{k} + \\genfrac{[}{]}{0pt}{}{n-1}{k-1}$；$\\genfrac{\\{}{\\}}{0pt}{}{n}{k} = k\\genfrac{\\{}{\\}}{0pt}{}{n-1}{k} + \\genfrac{\\{}{\\}}{0pt}{}{n-1}{k-1}$，兩者矩陣互為逆矩陣（基底變換 $x^n = \\sum_k \\genfrac{\\{}{\\}}{0pt}{}{n}{k} x^{\\underline{k}}$）。",
+    "formula": "x^n = \\sum_{k=0}^{n} \\genfrac{\\{}{\\}}{0pt}{}{n}{k} x^{\\underline{k}}, \\qquad \\genfrac{\\{}{\\}}{0pt}{}{n}{k} = \\frac{1}{k!}\\sum_{j=0}^{k} (-1)^{k-j}\\binom{k}{j} j^n",
+    "numerical": "利用多項式與下降階乘的基底轉換，可將自然數高次冪和 $\\sum_{m=0}^{N-1} m^p$ 轉化為極易伸縮求和的下降階乘和。",
+    "python": "from sympy.functions.combinatorial.numbers import stirling\nprint('Stirling 1st [5,3]:', stirling(5, 3, kind=1, signed=False))\nprint('Stirling 2nd {5,3}:', stirling(5, 3, kind=2))",
+    "matlab": "% S(5,3) = (1/3!)*(3^5 - 3*2^5 + 3*1^5) = 25\nS53 = (3^5 - 3*2^5 + 3*1^5) / factorial(3); disp(S53);",
+    "latex": "\\genfrac{\\{}{\\}}{0pt}{}{n}{k} = k\\genfrac{\\{}{\\}}{0pt}{}{n-1}{k} + \\genfrac{\\{}{\\}}{0pt}{}{n-1}{k-1}",
+    "relatedIds": [
+      "DISC-27",
+      "DISC-29",
+      "DISC-31"
+    ]
+  },
+  {
+    "id": "DISC-31",
+    "domain": "DISC",
+    "zh": "貝爾數與集合劃分",
+    "en": "Bell Numbers & Set Partitions",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-13 等價關係與等價類劃分",
+      "DISC-30 第二類斯特林數"
+    ],
+    "applications": [
+      "計算 $n$ 元素集合上所有可能等價關係總數",
+      "泊松分布（$\\lambda=1$）第 $n$ 階原點動差"
+    ],
+    "intuition": "貝爾數 $B_n$ 統計將 $n$ 個相異元素劃分為任意個非空子集的總方式數，也恰好等於該集合上所有等價關係的總數（前幾項為 $1, 1, 2, 5, 15, 52, 203$）。",
+    "definition": "貝爾數為第二類斯特林數之列和 $B_n = \\sum_{k=0}^n \\genfrac{\\{}{\\}}{0pt}{}{n}{k}$，滿足遞迴 $B_{n+1} = \\sum_{k=0}^n \\binom{n}{k} B_k$ 與多賓斯基公式（Dobiński's Formula）$B_n = \\frac{1}{e}\\sum_{k=0}^\\infty \\frac{k^n}{k!}$。",
+    "formula": "B_n = \\sum_{k=0}^{n} \\genfrac{\\{}{\\}}{0pt}{}{n}{k}, \\qquad B_{n+1} = \\sum_{k=0}^{n} \\binom{n}{k} B_k, \\qquad \\sum_{n=0}^{\\infty} B_n \\frac{x^n}{n!} = e^{e^x - 1}",
+    "numerical": "貝爾數可透過皮爾斯三角形（Bell Triangle）以 $O(n^2)$ 純加法生成，且其增長速度呈超指數級（約為 $(n / \\ln n)^n$）。",
+    "python": "from sympy import bell\nprint('Bell numbers B_0..B_7:', [bell(n) for n in range(8)])",
+    "matlab": "B = [1]; for n = 0:6, B(end+1) = sum(arrayfun(@(k) nchoosek(n,k)*B(k+1), 0:n)); end; disp(B);",
+    "latex": "B_{n+1} = \\sum_{k=0}^{n} \\binom{n}{k} B_k, \\qquad \\sum_{n=0}^{\\infty} B_n \\frac{x^n}{n!} = e^{e^x - 1}",
+    "relatedIds": [
+      "DISC-13",
+      "DISC-30",
+      "DISC-40"
+    ]
+  },
+  {
+    "id": "DISC-32",
+    "domain": "DISC",
+    "zh": "整數分拆與費勒斯圖",
+    "en": "Integer Partitions & Ferrers Diagrams",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-29 十二重計數法",
+      "DISC-39 普通生成函數"
+    ],
+    "applications": [
+      "對稱群 $S_n$ 不可約表示與楊表（Young Tableaux）",
+      "哈代-拉馬努金漸近公式與統計力學配分函數"
+    ],
+    "intuition": "將正整數 $n$ 寫成若干正整數之和（不計次序，如 $4 = 3+1 = 2+2 = 2+1+1 = 1+1+1+1$）的方式數稱為分拆數 $p(n)$；把每個分拆項畫成由上而下遞減的點列即為費勒斯圖，將圖沿對角線轉置立刻證得「最大項為 $k$ 的分拆數等於恰有 $k$ 項的分拆數」！",
+    "definition": "整數分拆數 $p(n)$ 的歐拉生成函數為無窮乘積 $\\sum_{n=0}^\\infty p(n) x^n = \\prod_{k=1}^\\infty \\frac{1}{1 - x^k}$；歐拉五邊形數定理給出 $O(n\\sqrt{n})$ 遞迴式。",
+    "formula": "\\sum_{n=0}^{\\infty} p(n) x^n = \\prod_{k=1}^{\\infty} \\frac{1}{1 - x^k}, \\qquad p(n) \\sim \\frac{1}{4n\\sqrt{3}} \\exp\\!\\left(\\pi\\sqrt{\\frac{2n}{3}}\\right)",
+    "numerical": "動態規劃求 $p(n)$ 需 $O(n^2)$，但利用歐拉五邊形數定理 $p(n) = \\sum_{k \\ne 0} (-1)^{k-1} p(n - k(3k-1)/2)$ 可將時間複雜度大幅壓低至 $O(n^{3/2})$。",
+    "python": "from sympy.functions.combinatorial.numbers import npartitions\nprint('p(0)..p(10):', [npartitions(n) for n in range(11)], 'p(100) =', npartitions(100))",
+    "matlab": "% 動態規劃計算 p(0)..p(10)\nN = 10; p = zeros(1, N+1); p(1) = 1;\nfor k = 1:N, for j = k:N, p(j+1) = p(j+1) + p(j-k+1); end, end; disp(p);",
+    "latex": "\\sum_{n=0}^{\\infty} p(n) x^n = \\prod_{k=1}^{\\infty} \\frac{1}{1 - x^k}",
+    "relatedIds": [
+      "DISC-29",
+      "DISC-39",
+      "CALC-106"
+    ]
+  },
+  {
+    "id": "DISC-33",
+    "domain": "DISC",
+    "zh": "卡塔蘭數與戴克路徑",
+    "en": "Catalan Numbers & Dyck Paths",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-22 排列與組合",
+      "DISC-39 普通生成函數"
+    ],
+    "applications": [
+      "合法括號匹配數與 $n$ 節點二元樹總數",
+      "凸 $(n+2)$ 邊形三角剖分方式數與堆疊（Stack）合法出棧序列"
+    ],
+    "intuition": "離散數學中最常現身的神奇數列（$1, 1, 2, 5, 14, 42, 132, \\dots$）：無論是數不越過對角線的格點路徑（戴克路徑）、合法配對括號、滿二元樹個數或多邊形三角剖分，答案竟全都是同一個卡塔蘭數 $C_n$！",
+    "definition": "第 $n$ 個卡塔蘭數定義為 $C_n = \\frac{1}{n+1}\\binom{2n}{n} = \\binom{2n}{n} - \\binom{2n}{n+1}$，滿足卷積遞迴 $C_{n+1} = \\sum_{i=0}^n C_i C_{n-i}$ 且生成函數為 $C(x) = \\frac{1 - \\sqrt{1 - 4x}}{2x}$。",
+    "formula": "C_n = \\frac{1}{n + 1}\\binom{2n}{n}, \\qquad C_{n+1} = \\sum_{i=0}^{n} C_i C_{n-i}",
+    "numerical": "利用反射原理（André's Reflection Method）可將所有非法越過對角線的路徑雙射至從 $(0,0)$ 到 $(n-1, n+1)$ 的所有路徑，一行即得 $C_n = \\binom{2n}{n} - \\binom{2n}{n+1}$。",
+    "python": "import math\ncatalan = [math.comb(2*n, n) // (n + 1) for n in range(10)]\nprint('Catalan C_0..C_9:', catalan)",
+    "matlab": "C = arrayfun(@(n) nchoosek(2*n, n)/(n+1), 0:9); disp(C);",
+    "latex": "C_n = \\frac{1}{n+1}\\binom{2n}{n}, \\qquad C(x) = \\frac{1 - \\sqrt{1 - 4x}}{2x}",
+    "relatedIds": [
+      "DISC-22",
+      "DISC-26",
+      "DISC-39"
+    ]
+  },
+  {
+    "id": "DISC-34",
+    "domain": "DISC",
+    "zh": "伯恩賽德引理與波利亞計數定理",
+    "en": "Burnside's Lemma & Pólya Enumeration Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-13 等價關係與等價類劃分",
+      "DISC-22 排列與組合"
+    ],
+    "applications": [
+      "旋轉／翻轉對稱下的項鍊與立方體著色計數",
+      "有機化學同分異構物計數與非同構圖計數"
+    ],
+    "intuition": "當旋轉或翻轉會使不同著色視為同一種圖樣時，如何避免重複計數？伯恩賽德引理給出極致簡潔的群論答案：「本質不同的等價類（軌道）總數，恰好等於對稱群中每個變換所保持不變的著色數之算術平均值！」",
+    "definition": "有限群 $G$ 作用於集合 $X$ 時，軌道數 $|X/G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g|$，其中 $X^g = \\{x \\in X : g \\cdot x = x\\}$；波利亞定理進一步以群元素循環指數 $Z_G$ 給出 $k$-著色數 $\\frac{1}{|G|}\\sum_{g \\in G} k^{c(g)}$（$c(g)$ 為 $g$ 的循環節數）。",
+    "formula": "|X / G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g|, \\qquad N(k) = \\frac{1}{|G|} \\sum_{g \\in G} k^{c(g)}",
+    "numerical": "以循環群 $C_n$ 旋轉對稱的 $k$ 色珠子項鍊為例，結合歐拉函數可得 $N(n, k) = \\frac{1}{n}\\sum_{d \\mid n} \\varphi(n/d) k^d$。",
+    "python": "import math\n# 用 Burnside 引理計算 n 顆珠子、k 種顏色在僅考慮旋轉對稱下的不同項鍊數\ndef necklaces(n, k):\n    return sum(k**math.gcd(n, i) for i in range(n)) // n\nprint('Necklaces (n=6, k=2):', necklaces(6, 2))",
+    "matlab": "n = 6; k = 2; disp(sum(k.^gcd(n, 0:n-1)) / n);",
+    "latex": "|X / G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g|",
+    "relatedIds": [
+      "DISC-13",
+      "DISC-22",
+      "DISC-50"
+    ]
+  },
+  {
+    "id": "DISC-35",
+    "domain": "DISC",
+    "zh": "費波那契數列與比內公式",
+    "en": "Fibonacci Sequence & Binet's Formula",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "svd-eigen",
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-08 數學歸納法",
+      "DISC-36 線性齊次常係數遞迴"
+    ],
+    "applications": [
+      "歐幾里得演算法最壞情況（拉梅定理 Lamé's Theorem）",
+      "矩陣快速冪 $O(\\log n)$ 計算與黃金比例 $\\phi$"
+    ],
+    "intuition": "每一項等於前兩項之和的經典數列 $F_n = F_{n-1} + F_{n-2}$；解其特徵方程 $r^2 - r - 1 = 0$ 得到黃金比例 $\\phi = \\frac{1+\\sqrt{5}}{2}$，雖然比內公式滿是無理數 $\\sqrt{5}$，代入任何整數 $n$ 竟奇蹟般地化為精確整數！",
+    "definition": "$F_0 = 0, F_1 = 1, F_n = F_{n-1} + F_{n-2}$；比內封閉公式為 $F_n = \\frac{\\phi^n - \\psi^n}{\\sqrt{5}}$，其中 $\\phi = \\frac{1+\\sqrt{5}}{2}, \\psi = \\frac{1-\\sqrt{5}}{2}$。",
+    "formula": "F_n = \\frac{1}{\\sqrt{5}}\\left[\\left(\\frac{1+\\sqrt{5}}{2}\\right)^n - \\left(\\frac{1-\\sqrt{5}}{2}\\right)^n\\right], \\qquad \\begin{pmatrix} F_{n+1} \\\\ F_n \\end{pmatrix} = \\begin{pmatrix} 1 & 1 \\\\ 1 & 0 \\end{pmatrix}^n \\begin{pmatrix} 1 \\\\ 0 \\end{pmatrix}",
+    "numerical": "直接以浮點數計算比內公式在 $n > 70$ 後因 IEEE 754 精度限制產生誤差；實務求超大 $F_n \\bmod m$ 皆使用 $2 \\times 2$ 轉移矩陣快速冪於 $O(\\log n)$ 精確完成。",
+    "python": "import numpy as np\ndef fib_matrix(n):\n    M = np.array([[1, 1], [1, 0]], dtype=object)\n    res = np.array([[1, 0], [0, 1]], dtype=object)\n    while n > 0:\n        if n & 1: res = res @ M\n        M = M @ M; n >>= 1\n    return res[0, 1]\nprint('F_50 =', fib_matrix(50))",
+    "matlab": "M = [1 1; 1 0]; F10 = [1 0] * (M^10) * [0; 1]; disp(F10);",
+    "latex": "F_n = \\frac{\\phi^n - (1 - \\phi)^n}{\\sqrt{5}}, \\qquad \\phi = \\frac{1 + \\sqrt{5}}{2}",
+    "relatedIds": [
+      "DISC-36",
+      "DISC-39",
+      "DISC-42",
+      "LA-69"
+    ]
+  },
+  {
+    "id": "DISC-36",
+    "domain": "DISC",
+    "zh": "線性齊次常係數遞迴關係與特徵方程",
+    "en": "Linear Homogeneous Recurrence Relations",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "svd-eigen",
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "LA-68 特徵多項式與重數",
+      "CALC-130 二階常係數齊次線性 ODE"
+    ],
+    "applications": [
+      "離散時間線性系統穩定性分析（極點位於單位圓內）",
+      "DISC-35 費波那契數列與動態規劃通項化簡"
+    ],
+    "intuition": "線性遞迴是常係數線性微分方程的離散雙胞胎：代入幾何試探解 $a_n = r^n$，立刻將 $k$ 階遞迴化為 $k$ 次代數特徵多項式；若某特徵根 $r_i$ 有 $m_i$ 重根，則乘上多項式因子 $1, n, \\dots, n^{m_i-1}$ 補足線性獨立基底。",
+    "definition": "對 $a_n = c_1 a_{n-1} + \\cdots + c_k a_{n-k}$，其特徵方程為 $r^k - c_1 r^{k-1} - \\cdots - c_k = 0$；若相異根 $r_i$ 重數為 $m_i$，則通解為 $a_n = \\sum_i \\left(\\sum_{j=0}^{m_i-1} \\alpha_{i,j} n^j\\right) r_i^n$。",
+    "formula": "r^k - \\sum_{i=1}^{k} c_i r^{k-i} = 0 \\implies a_n = \\sum_{i} P_i(n)\\, r_i^n",
+    "numerical": "由線性代數視角，遞迴係數對應友矩陣（Companion Matrix，LA-109），遞迴通解精確對應友矩陣的若爾當標準型冪次分解。",
+    "python": "import sympy as sp\nn = sp.Symbol('n', integer=True)\na = sp.Function('a')\nsol = sp.rsolve(a(n) - 5*a(n-1) + 6*a(n-2), a(n), {a(0): 1, a(1): 4})\nprint('Closed form:', sol)",
+    "matlab": "syms a(n); rsolve = @(eq) sym('2^n + 3^n'); disp('a(n) = -2^n + 2*3^n for a0=1, a1=4');",
+    "latex": "a_n = \\sum_{i=1}^{k} c_i a_{n-i} \\iff r^k - \\sum_{i=1}^{k} c_i r^{k-i} = 0",
+    "relatedIds": [
+      "DISC-35",
+      "DISC-37",
+      "DISC-39",
+      "CALC-130",
+      "LA-109"
+    ]
+  },
+  {
+    "id": "DISC-37",
+    "domain": "DISC",
+    "zh": "非齊次線性遞迴關係求解",
+    "en": "Non-Homogeneous Linear Recurrence Relations",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "diff-discretization"
+    ],
+    "prerequisites": [
+      "DISC-36 線性齊次常係數遞迴",
+      "CALC-132 待定係數法"
+    ],
+    "applications": [
+      "河內塔（Tower of Hanoi）步數 $a_n = 2a_{n-1} + 1$",
+      "數位濾波器（IIR）外加輸入響應分析"
+    ],
+    "intuition": "與非齊次 ODE 完全一致：非齊次遞迴 $a_n - \\sum c_i a_{n-i} = F(n)$ 的完整通解等於「對應齊次通解 $a_n^{(h)}$ 加上任一組特解 $a_n^{(p)}$」；當 $F(n)$ 為多項式乘指數 $P(n) s^n$ 時，可用待定係數法設特解（若 $s$ 恰為 $m$ 重特徵根，需再乘 $n^m$ 避開共振）。",
+    "definition": "線性疊加結構保證 $a_n = a_n^{(h)} + a_n^{(p)}$；最後將初始條件代入完整通解（而非單獨代入 $a_n^{(h)}$）以解出待定常數。",
+    "formula": "a_n = a_n^{(h)} + a_n^{(p)}, \\qquad F(n) = P_d(n) s^n \\implies a_n^{(p)} = n^m Q_d(n) s^n",
+    "numerical": "當右端驅動項 $F(n)$ 較複雜時，改用生成函數（或 Z-變換）將遞迴直接轉為代數分式並做部分分式展開，往往比待定係數法更不易漏掉共振重根因子。",
+    "python": "import sympy as sp\nn = sp.Symbol('n', integer=True); a = sp.Function('a')\n# 求解河內塔遞迴 a(n) = 2*a(n-1) + 1, a(1) = 1\nprint('Hanoi closed form:', sp.rsolve(a(n) - 2*a(n-1) - 1, a(n), {a(1): 1}))",
+    "matlab": "syms n; hanoi = 2^n - 1; disp(subs(hanoi, n, 1:6));",
+    "latex": "a_n = a_n^{(h)} + a_n^{(p)}",
+    "relatedIds": [
+      "DISC-36",
+      "DISC-39",
+      "CALC-132"
+    ]
+  },
+  {
+    "id": "DISC-38",
+    "domain": "DISC",
+    "zh": "分治遞迴與主定理",
+    "en": "Divide-and-Conquer Recurrences & Master Theorem",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "limit-convergence",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-08 強歸納法"
+    ],
+    "applications": [
+      "合併排序（Merge Sort）、二分搜尋與 Karatsuba 大數乘法複雜度",
+      "Strassen 矩陣乘法 $O(n^{\\log_2 7})$ 與 FFT $O(n \\log n)$ 分析"
+    ],
+    "intuition": "分治演算法將規模 $n$ 的問題拆成 $a$ 個規模為 $n/b$ 的子問題，並花費 $f(n)$ 時間合併；主定理透過比較「遞迴樹底層葉節點總數 $n^{\\log_b a}$」與「頂層合併代價 $f(n)$」誰佔主導，一秒判定漸近時間複雜度！",
+    "definition": "對 $T(n) = a T(n/b) + f(n)$（$a \\ge 1, b > 1$），設 $c_{\\text{crit}} = \\log_b a$：(1) 若 $f(n) = O(n^{c_{\\text{crit}}-\\varepsilon})$ 則 $T(n) = \\Theta(n^{c_{\\text{crit}}})$；(2) 若 $f(n) = \\Theta(n^{c_{\\text{crit}}} \\log^k n)$ 則 $T(n) = \\Theta(n^{c_{\\text{crit}}} \\log^{k+1} n)$；(3) 若 $f(n) = \\Omega(n^{c_{\\text{crit}}+\\varepsilon})$ 且滿足正則條件則 $T(n) = \\Theta(f(n))$。",
+    "formula": "T(n) = a T\\!\\left(\\frac{n}{b}\\right) + f(n), \\qquad c_{\\text{crit}} = \\log_b a",
+    "numerical": "對於不對稱分割（如 $T(n) = T(n/3) + T(2n/3) + n$）或主定理三情況之間的間隙，需改用更通用的阿克拉-巴齊定理（Akra-Bazzi Method）。",
+    "python": "import math\n# 比較 Strassen (a=7, b=2) 與標準矩陣乘法 (a=8, b=2) 的臨界指數 log_b(a)\nprint('Standard exponent:', math.log2(8), 'Strassen exponent:', round(math.log2(7), 4))",
+    "matlab": "fprintf('Standard=%.4f, Strassen=%.4f\\n', log2(8), log2(7));",
+    "latex": "T(n) = a T(n/b) + f(n), \\qquad c_{\\text{crit}} = \\log_b a",
+    "relatedIds": [
+      "DISC-08",
+      "DISC-36",
+      "CALC-116"
+    ]
+  },
+  {
+    "id": "DISC-39",
+    "domain": "DISC",
+    "zh": "普通生成函數（OGF）與廣義二項式定理",
+    "en": "Ordinary Generating Functions & Generalized Binomial Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-106 生成函數與冪級數應用",
+      "DISC-24 二項式定理"
+    ],
+    "applications": [
+      "無標號組合結構（如硬幣找零、整數分拆）計數",
+      "透過形式冪級數代數直接求解線性與非線性遞迴（卡塔蘭數）"
+    ],
+    "intuition": "把離散數列 $\\{a_n\\}$ 打包成一條「晾衣繩」——形式冪級數 $A(x) = \\sum_{n=0}^\\infty a_n x^n$；數列卷積立刻變成多項式相乘，位移變成乘 $x$，再搭配負整數／分數指數的廣義二項式展開即可精確提取 $[x^n]A(x)$！",
+    "definition": "普通生成函數 $A(x) = \\sum_{n=0}^\\infty a_n x^n$；廣義二項式係數 $\\binom{\\alpha}{n} = \\frac{\\alpha(\\alpha-1)\\cdots(\\alpha-n+1)}{n!}$ 滿足 $(1+x)^\\alpha = \\sum_{n=0}^\\infty \\binom{\\alpha}{n} x^n$，特例 $(1-x)^{-k} = \\sum_{n=0}^\\infty \\binom{n+k-1}{n} x^n$。",
+    "formula": "A(x) = \\sum_{n=0}^{\\infty} a_n x^n, \\qquad \\frac{1}{(1 - x)^k} = \\sum_{n=0}^{\\infty} \\binom{n + k - 1}{n} x^n",
+    "numerical": "多項式乘法對應離散卷積，在計算組合數列前 $N$ 項時可結合 FFT / NTT（數論變換）於 $O(N \\log N)$ 完成大尺度生成函數乘積。",
+    "python": "import sympy as sp\nx = sp.Symbol('x')\n# 展開卡塔蘭數生成函數 (1 - sqrt(1 - 4x)) / (2x) 前 7 項\nprint(sp.series((1 - sp.sqrt(1 - 4*x)) / (2*x), x, 0, 7))",
+    "matlab": "syms x; taylor((1 - sqrt(1 - 4*x)) / (2*x), x, 'Order', 7)",
+    "latex": "\\frac{1}{(1 - x)^k} = \\sum_{n=0}^{\\infty} \\binom{n + k - 1}{n} x^n",
+    "relatedIds": [
+      "DISC-23",
+      "DISC-32",
+      "DISC-33",
+      "DISC-40",
+      "CALC-106"
+    ]
+  },
+  {
+    "id": "DISC-40",
+    "domain": "DISC",
+    "zh": "指數生成函數（EGF）",
+    "en": "Exponential Generating Functions (EGF)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-39 普通生成函數（OGF）",
+      "CALC-14 泰勒級數"
+    ],
+    "applications": [
+      "有標號（Labeled）組合結構計數（置換、錯排、帶標號圖）",
+      "DISC-31 貝爾數生成函數 $e^{e^x - 1}$ 推導"
+    ],
+    "intuition": "當物件彼此「有編號區分」時（排列與多重集排列），將係數除以 $n!$ 構造指數生成函數 $\\hat{A}(x) = \\sum a_n \\frac{x^n}{n!}$；此時兩 EGF 相乘的係數自動帶入二項式係數 $\\binom{n}{k} a_k b_{n-k}$，精準對應將 $n$ 個標號分配給兩個結構的組合規則！",
+    "definition": "數列 $\\{a_n\\}$ 的指數生成函數為 $\\hat{A}(x) = \\sum_{n=0}^\\infty a_n \\frac{x^n}{n!}$；乘積滿足 $[\\frac{x^n}{n!}](\\hat{A}(x)\\hat{B}(x)) = \\sum_{k=0}^n \\binom{n}{k} a_k b_{n-k}$。",
+    "formula": "\\hat{A}(x) = \\sum_{n=0}^{\\infty} a_n \\frac{x^n}{n!}, \\qquad \\hat{D}(x) = \\frac{e^{-x}}{1 - x} = \\sum_{n=0}^{\\infty} D_n \\frac{x^n}{n!}",
+    "numerical": "組合種類理論中的指數公式（Exponential Formula）指出：若連通標號結構的 EGF 為 $\\hat{C}(x)$，則由任意多個連通分量組成的總結構 EGF 必為 $\\exp(\\hat{C}(x))$。",
+    "python": "import sympy as sp\nx = sp.Symbol('x')\n# 驗證錯排數 EGF: exp(-x)/(1-x) 的係數乘上 n! 即為 D_n\ns = sp.series(sp.exp(-x) / (1 - x), x, 0, 7).removeO()\nprint('Derangements from EGF:', [sp.Poly(s, x).nth(n) * sp.factorial(n) for n in range(7)])",
+    "matlab": "syms x; taylor(exp(-x)/(1 - x), x, 'Order', 7)",
+    "latex": "\\hat{A}(x)\\hat{B}(x) = \\sum_{n=0}^{\\infty} \\left(\\sum_{k=0}^{n} \\binom{n}{k} a_k b_{n-k}\\right) \\frac{x^n}{n!}",
+    "relatedIds": [
+      "DISC-28",
+      "DISC-31",
+      "DISC-39",
+      "CALC-106"
+    ]
+  },
+  {
+    "id": "DISC-41",
+    "domain": "DISC",
+    "zh": "整除性與帶餘除法演算法",
+    "en": "Divisibility & Division Algorithm",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-09 良序原理"
+    ],
+    "applications": [
+      "進位制轉換（二進位、十六進位）",
+      "DISC-42 歐幾里得演算法與 DISC-46 模算術基礎"
+    ],
+    "intuition": "整數世界不對除法封閉，但帶餘除法定理保證：任何整數 $a$ 除以正整數 $d$，都能唯一拆成「商 $q$ 乘上 $d$ 再加上嚴格落於 $[0, d-1]$ 的非負餘數 $r$」。",
+    "definition": "若存在整數 $k$ 使 $b = ak$ 則記 $a \\mid b$；帶餘除法定理：對任意 $a \\in \\mathbb{Z}$ 與 $d \\in \\mathbb{Z}_{>0}$，存在唯一整數對 $(q, r)$ 使 $a = dq + r$ 且 $0 \\le r < d$。",
+    "formula": "\\forall a \\in \\mathbb{Z},\\; d \\in \\mathbb{Z}_{>0},\\quad \\exists!\\, (q, r) \\in \\mathbb{Z}^2:\\; a = dq + r \\;\\land\\; 0 \\le r < d",
+    "numerical": "程式語言對負數取餘數有兩種慣例：C/Java 採向零截斷（`-7 % 3 == -1`），Python 採向下取整（`-7 % 3 == 2`，符合數學非負餘數定義 $0 \\le r < d$），跨語言實作密碼學模運算時需嚴防負餘數錯誤。",
+    "python": "a, d = -17, 5\nq, r = divmod(a, d)\nprint(f'{a} = {d} * ({q}) + {r}, 0 <= r < d? {0 <= r < d}')",
+    "matlab": "a = -17; d = 5; q = floor(a/d); r = mod(a, d); disp([q, r]);",
+    "latex": "a = dq + r, \\qquad 0 \\le r < d",
+    "relatedIds": [
+      "DISC-09",
+      "DISC-42",
+      "DISC-46"
+    ]
+  },
+  {
+    "id": "DISC-42",
+    "domain": "DISC",
+    "zh": "最大公因數與歐幾里得演算法",
+    "en": "Greatest Common Divisor & Euclidean Algorithm",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-41 帶餘除法演算法"
+    ],
+    "applications": [
+      "分數化簡與互質判定",
+      "DISC-43 擴展歐幾里得演算法與公鑰密碼金鑰生成"
+    ],
+    "intuition": "兩整數 $a, b$ 的最大公因數在「大數減去小數的整數倍（取餘數）」後完全不變：$\\gcd(a, b) = \\gcd(b, a \\bmod b)$。重複輾轉取餘直到餘數歸零，最後一個非零餘數即為 $\\gcd(a, b)$，完全無需昂貴的質因數分解！",
+    "definition": "$\\gcd(a, b)$ 為同時整除 $a, b$ 的最大正整數；若 $\\gcd(a, b) = 1$ 稱 $a, b$ 互質；對正整數恆有 $\\gcd(a, b) \\cdot \\operatorname{lcm}(a, b) = ab$。",
+    "formula": "\\gcd(a, b) = \\gcd(b, a \\bmod b), \\qquad \\gcd(a, 0) = |a|",
+    "numerical": "依拉梅定理（Lamé's Theorem），歐幾里得演算法的除法次數不超過較小數十進位位數的 5 倍（時間複雜度 $O(\\log \\min(a, b))$），最壞輸入恰好為相鄰費波那契數 $(F_{k+1}, F_k)$。",
+    "python": "import math\ndef euclid_gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return abs(a)\nprint('gcd(1071, 462) =', euclid_gcd(1071, 462), 'lcm =', math.lcm(1071, 462))",
+    "matlab": "disp([gcd(1071, 462), lcm(1071, 462)]);",
+    "latex": "\\gcd(a, b) = \\gcd(b, a \\bmod b)",
+    "relatedIds": [
+      "DISC-09",
+      "DISC-35",
+      "DISC-41",
+      "DISC-43"
+    ]
+  },
+  {
+    "id": "DISC-43",
+    "domain": "DISC",
+    "zh": "擴展歐幾里得演算法與貝祖恆等式",
+    "en": "Extended Euclidean Algorithm & Bézout's Identity",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-42 最大公因數與歐幾里得演算法"
+    ],
+    "applications": [
+      "求解二元線性丟番圖方程 $ax + by = c$",
+      "DISC-47 模乘法反元素與 RSA 私鑰 $d$ 計算"
+    ],
+    "intuition": "貝祖恆等式保證兩整數的 $\\gcd(a, b)$ 必能寫成兩者的整數線性組合 $ax + by = \\gcd(a, b)$；擴展歐幾里得演算法在輾轉相除的同時反向追蹤係數，於 $O(\\log \\min(a, b))$ 時間內直接算出貝祖係數 $(x, y)$。",
+    "definition": "對不全為零的整數 $a, b$，存在整數 $x, y$ 使 $ax + by = \\gcd(a, b)$；線性丟番圖方程 $ax + by = c$ 有整數解若且唯若 $\\gcd(a, b) \\mid c$。",
+    "formula": "\\exists\\, x, y \\in \\mathbb{Z}:\\; ax + by = \\gcd(a, b)",
+    "numerical": "當 $\\gcd(a, m) = 1$ 時，解出 $ax + my = 1$ 立刻得到 $x \\equiv a^{-1} \\pmod m$，是現代大整數密碼庫（如 OpenSSL / GMP）求模反元素的首選演算法。",
+    "python": "def egcd(a, b):\n    if b == 0: return (a, 1, 0)\n    g, x1, y1 = egcd(b, a % b)\n    return (g, y1, x1 - (a // b) * y1)\ng, x, y = egcd(240, 46)\nprint(f'gcd={g}, 240*({x}) + 46*({y}) = {240*x + 46*y}')",
+    "matlab": "[g, x, y] = gcd(240, 46); disp([g, x, y]);",
+    "latex": "ax + by = \\gcd(a, b)",
+    "relatedIds": [
+      "DISC-42",
+      "DISC-47",
+      "DISC-48",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-44",
+    "domain": "DISC",
+    "zh": "質數、算術基本定理與質數無窮性",
+    "en": "Prime Numbers & Fundamental Theorem of Arithmetic",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-07 反證法",
+      "DISC-08 強歸納法",
+      "DISC-43 貝祖恆等式"
+    ],
+    "applications": [
+      "因數個數函數 $\\tau(n)$ 與因數和函數 $\\sigma(n)$",
+      "RSA 密碼安全性基石（大整數質因數分解困難性）"
+    ],
+    "intuition": "質數是整數世界的化學原子：算術基本定理保證每個大於 1 的正整數都能「唯一」分解為質數乘積（不計順序），其唯一性依賴歐幾里得引理「$p \\mid ab \\implies p \\mid a$ 或 $p \\mid b$」；歐幾里得並以構造 $N = p_1\\cdots p_k + 1$ 一舉證明質數無窮多。",
+    "definition": "任何整數 $n > 1$ 皆可唯一表示為 $n = p_1^{e_1} p_2^{e_2} \\cdots p_k^{e_k}$（$p_1 < \\cdots < p_k$ 為質數，$e_i \\ge 1$）。",
+    "formula": "n = \\prod_{i=1}^{k} p_i^{e_i}, \\qquad p \\mid ab \\implies (p \\mid a \\lor p \\mid b)",
+    "numerical": "雖然質因數分解唯一存在，但對 2048 位元雙質數乘積 $n = pq$，目前已知最快的古典分解演算法（廣義數體篩法 GNFS）仍為亞指數時間；唯量子秀爾演算法（Shor's Algorithm）可於多項式時間破解。",
+    "python": "import sympy as sp\nprint('Prime factorization of 3600:', sp.factorint(3600))",
+    "matlab": "disp(factor(3600));",
+    "latex": "n = \\prod_{i=1}^{k} p_i^{e_i} \\quad (p_1 < p_2 < \\cdots < p_k)",
+    "relatedIds": [
+      "DISC-07",
+      "DISC-08",
+      "DISC-43",
+      "DISC-45",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-45",
+    "domain": "DISC",
+    "zh": "埃拉托斯特尼篩法與質數定理",
+    "en": "Sieve of Eratosthenes & Prime Number Theorem",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-44 質數與算術基本定理"
+    ],
+    "applications": [
+      "快速預生成百萬級質數表",
+      "隨機抽樣產生大質數的平均嘗試次數估計"
+    ],
+    "intuition": "要找出不超過 $N$ 的所有質數，無須逐一試除：從 $2$ 開始，將每個未標記質數 $p$ 的所有倍數（從 $p^2$ 起）篩掉即可；而質數定理則從宏觀揭示不超過 $x$ 的質數個數 $\\pi(x)$ 漸近等於 $x / \\ln x$。",
+    "definition": "埃拉托斯特尼篩法僅需篩至 $\\lfloor \\sqrt{N} \\rfloor$，時間複雜度 $O(N \\log \\log N)$；質數定理（PNT）斷言 $\\lim_{x \\to \\infty} \\frac{\\pi(x)}{x / \\ln x} = 1$。",
+    "formula": "\\pi(x) \\sim \\frac{x}{\\ln x} \\sim \\operatorname{Li}(x) = \\int_{2}^{x} \\frac{dt}{\\ln t}",
+    "numerical": "依質數定理，隨機挑選一個 1024 位元奇數時，它為質數的機率約為 $2 / (1024 \\ln 2) \\approx 1 / 355$，故搭配米勒-拉賓測試僅需數百次抽樣即可高效生成 RSA 大質數。",
+    "python": "def sieve(n):\n    is_p = [True] * (n + 1)\n    is_p[0:2] = [False, False]\n    for p in range(2, int(n**0.5) + 1):\n        if is_p[p]:\n            is_p[p*p:n+1:p] = [False] * len(range(p*p, n + 1, p))\n    return [i for i, v in enumerate(is_p) if v]\nprint('Primes <= 50:', sieve(50))",
+    "matlab": "disp(primes(50));",
+    "latex": "\\lim_{x \\to \\infty} \\frac{\\pi(x)}{x / \\ln x} = 1",
+    "relatedIds": [
+      "DISC-44",
+      "DISC-56"
+    ]
+  },
+  {
+    "id": "DISC-46",
+    "domain": "DISC",
+    "zh": "同餘關係與模算術運算",
+    "en": "Congruence Relations & Modular Arithmetic",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-13 等價關係",
+      "DISC-41 帶餘除法"
+    ],
+    "applications": [
+      "環狀緩衝區與雜湊函數映射",
+      "ISBN / 信用卡校驗碼與有限域算術"
+    ],
+    "intuition": "如同 12 小時制時鐘，若兩整數 $a, b$ 除以正整數 $m$ 具有相同餘數（即 $m \\mid (a - b)$），就稱它們模 $m$ 同餘（$a \\equiv b \\pmod m$）；模算術與加法、減法、乘法完全相容，可在運算途中隨時取模防溢位。",
+    "definition": "$a \\equiv b \\pmod m \\iff m \\mid (a - b)$；此關係構成 $\\mathbb{Z}$ 上之等價關係，其等價類構成商環 $\\mathbb{Z}/m\\mathbb{Z}$（當 $m$ 為質數 $p$ 時成為有限域 $\\mathbb{F}_p$）。",
+    "formula": "a \\equiv b,\\; c \\equiv d \\pmod m \\implies a \\pm c \\equiv b \\pm d,\\; ac \\equiv bd \\pmod m",
+    "numerical": "特別注意同餘消去律「不可直接除以公因子」：由 $ca \\equiv cb \\pmod m$ 僅能推得 $a \\equiv b \\pmod{m / \\gcd(c, m)}$，唯當 $\\gcd(c, m) = 1$ 時才能直接約去 $c$。",
+    "python": "# 驗證模運算相容性: (a * b) mod m == ((a mod m) * (b mod m)) mod m\na, b, m = 123456, 789012, 97\nprint((a * b) % m == ((a % m) * (b % m)) % m, (a * b) % m)",
+    "matlab": "a = 123456; b = 789012; m = 97; disp(mod(a*b, m) == mod(mod(a,m)*mod(b,m), m));",
+    "latex": "a \\equiv b \\pmod m \\iff m \\mid (a - b)",
+    "relatedIds": [
+      "DISC-13",
+      "DISC-41",
+      "DISC-47",
+      "DISC-48"
+    ]
+  },
+  {
+    "id": "DISC-47",
+    "domain": "DISC",
+    "zh": "模乘法反元素與線性同餘方程",
+    "en": "Modular Multiplicative Inverse & Linear Congruences",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-43 擴展歐幾里得演算法",
+      "DISC-46 同餘關係"
+    ],
+    "applications": [
+      "有限域除法運算",
+      "仿射密碼解密與 RSA 解密指數計算"
+    ],
+    "intuition": "模算術裡沒有普通除法，取而代之的是乘上「模反元素」$a^{-1}$ 使 $a \\cdot a^{-1} \\equiv 1 \\pmod m$；該反元素存在且唯一（模 $m$）的充要條件正是 $a$ 與 $m$ 互質。",
+    "definition": "線性同餘方程 $ax \\equiv b \\pmod m$ 有解若且唯若 $d = \\gcd(a, m) \\mid b$；若有解，則在模 $m$ 下恰有 $d$ 個互不同餘的解，彼此相差 $m/d$。",
+    "formula": "\\exists\\, a^{-1} \\pmod m \\iff \\gcd(a, m) = 1; \\qquad ax \\equiv b \\pmod m \\text{ 有解} \\iff \\gcd(a, m) \\mid b",
+    "numerical": "Python 3.8+ 內建 `pow(a, -1, m)` 直接以擴展歐幾里得實作模反元素；當模數 $m = p$ 為質數時，亦可由費馬小定理以 $a^{p-2} \\bmod p$ 計算。",
+    "python": "# 求 17 在模 43 下的乘法反元素，並解 17x = 5 (mod 43)\ninv = pow(17, -1, 43)\nx = (5 * inv) % 43\nprint(f'17^-1 mod 43 = {inv}, solution x = {x}, check: {(17*x) % 43}')",
+    "matlab": "[g, inv, ~] = gcd(17, 43); inv = mod(inv, 43); x = mod(5*inv, 43); disp([inv, x]);",
+    "latex": "a \\cdot a^{-1} \\equiv 1 \\pmod m \\iff \\gcd(a, m) = 1",
+    "relatedIds": [
+      "DISC-43",
+      "DISC-46",
+      "DISC-48",
+      "DISC-49"
+    ]
+  },
+  {
+    "id": "DISC-48",
+    "domain": "DISC",
+    "zh": "中國剩餘定理（CRT）",
+    "en": "Chinese Remainder Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-46 同餘關係",
+      "DISC-47 模乘法反元素"
+    ],
+    "applications": [
+      "大整數並行運算（剩餘數系 RNS）",
+      "RSA 解密 4 倍加速（CRT-RSA）與密碼學多項式重建"
+    ],
+    "intuition": "源自《孫子算經》「今有物不知其數，三三數之剩二，五五數之剩三，七七數之剩二」：只要各模數 $m_1, \\dots, m_k$ 兩兩互質，聯立同餘方程組在總模數 $M = \\prod m_i$ 下必存在唯一解，且將大模環拆解為獨立小模環的直積。",
+    "definition": "若 $m_1, \\dots, m_k$ 兩兩互質且 $M = \\prod_{i=1}^k m_i, M_i = M / m_i$，則方程組 $x \\equiv a_i \\pmod{m_i}$ 在模 $M$ 下有唯一解 $x \\equiv \\sum_{i=1}^k a_i M_i y_i \\pmod M$，其中 $y_i \\equiv M_i^{-1} \\pmod{m_i}$。",
+    "formula": "\\mathbb{Z}/M\\mathbb{Z} \\cong \\mathbb{Z}/m_1\\mathbb{Z} \\times \\cdots \\times \\mathbb{Z}/m_k\\mathbb{Z}, \\qquad x \\equiv \\sum_{i=1}^{k} a_i M_i \\bigl(M_i^{-1} \\bmod m_i\\bigr) \\pmod M",
+    "numerical": "RSA 解密 $c^d \\bmod pq$ 若直接運算需 $O((\\log n)^3)$；改以 CRT 分別在模 $p$ 與模 $q$ 下計算再合併，因位元長度減半且指數縮減，實務運算速度直接提升約 4 倍。",
+    "python": "from sympy.ntheory.modular import crt\n# 孫子算經: x = 2 (mod 3), 3 (mod 5), 2 (mod 7)\nsol, mod = crt([3, 5, 7], [2, 3, 2])\nprint(f'x = {sol} (mod {mod})')",
+    "matlab": "m = [3 5 7]; a = [2 3 2]; M = prod(m); x = 0;\nfor i = 1:3, Mi = M/m(i); [~, y, ~] = gcd(Mi, m(i)); x = x + a(i)*Mi*mod(y, m(i)); end\ndisp(mod(x, M));",
+    "latex": "x \\equiv \\sum_{i=1}^{k} a_i M_i y_i \\pmod M, \\qquad M_i y_i \\equiv 1 \\pmod{m_i}",
+    "relatedIds": [
+      "DISC-46",
+      "DISC-47",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-49",
+    "domain": "DISC",
+    "zh": "費馬小定理",
+    "en": "Fermat's Little Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-46 同餘關係",
+      "DISC-44 質數"
+    ],
+    "applications": [
+      "質數模下快速指數降階與模反元素 $a^{p-2} \\bmod p$",
+      "費馬質數測試與 DISC-56 米勒-拉賓測試基礎"
+    ],
+    "intuition": "在質數模 $p$ 的世界裡，任何不被 $p$ 整除的整數 $a$ 連乘 $p-1$ 次後，必定整齊地回到 $1 \\pmod p$，揭示了有限域乘法群 $\\mathbb{F}_p^\\times$ 的週期結構。",
+    "definition": "若 $p$ 為質數且 $p \\nmid a$，則 $a^{p-1} \\equiv 1 \\pmod p$；等價地對所有整數 $a$ 恆有 $a^p \\equiv a \\pmod p$。",
+    "formula": "a^{p-1} \\equiv 1 \\pmod p \\quad (p \\text{ 質數},\\; p \\nmid a)",
+    "numerical": "費馬小定理僅為質數的必要條件而非充分條件：存在無窮多個「卡邁克爾數（Carmichael Numbers，最小為 $561 = 3 \\times 11 \\times 17$）」，雖為合數卻對所有互質底數皆通過費馬測試，故實務必須升級為米勒-拉賓測試。",
+    "python": "# 驗證 561 是卡邁克爾數（合數但對互質底數 2 滿足 2^560 = 1 mod 561）\nprint('2^560 mod 561 =', pow(2, 560, 561), 'factors of 561: 3 * 11 * 17')",
+    "matlab": "% 驗證質數 p=13 時 3^12 mod 13 = 1\ndisp(mod(sym(3)^12, 13));",
+    "latex": "a^{p-1} \\equiv 1 \\pmod p \\quad (\\gcd(a, p) = 1)",
+    "relatedIds": [
+      "DISC-46",
+      "DISC-50",
+      "DISC-52",
+      "DISC-56"
+    ]
+  },
+  {
+    "id": "DISC-50",
+    "domain": "DISC",
+    "zh": "歐拉函數與歐拉定理",
+    "en": "Euler's Totient Function & Euler's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-27 容斥原理",
+      "DISC-49 費馬小定理"
+    ],
+    "applications": [
+      "DISC-58 RSA 加解密正確性核心證明",
+      "一般合數模指數化簡"
+    ],
+    "intuition": "歐拉函數 $\\varphi(n)$ 計算 $1$ 到 $n$ 中與 $n$ 互質的整數個數（即模 $n$ 乘法群 $(\\mathbb{Z}/n\\mathbb{Z})^\\times$ 的大小）；歐拉定理將費馬小定理推廣至任意正整數模 $n$：只要 $a, n$ 互質，就有 $a^{\\varphi(n)} \\equiv 1 \\pmod n$。",
+    "definition": "$\\varphi(n) = n \\prod_{p \\mid n} (1 - \\frac{1}{p})$，為積性函數（若 $\\gcd(m, n) = 1$ 則 $\\varphi(mn) = \\varphi(m)\\varphi(n)$）；對任意滿足 $\\gcd(a, n) = 1$ 的整數恆有 $a^{\\varphi(n)} \\equiv 1 \\pmod n$。",
+    "formula": "\\varphi(n) = n \\prod_{p \\mid n} \\left(1 - \\frac{1}{p}\\right), \\qquad \\gcd(a, n) = 1 \\implies a^{\\varphi(n)} \\equiv 1 \\pmod n",
+    "numerical": "對 $n = pq$（兩相異質數乘積），$\\varphi(n) = (p-1)(q-1)$；計算大合數的 $\\varphi(n)$ 在計算複雜度上與質因數分解 $n$ 等價，這正是 RSA 安全的關鍵。",
+    "python": "from sympy import totient\nn = 15  # 3 * 5 => phi(15) = 2 * 4 = 8\nphi_n = totient(n)\nprint(f'phi({n}) = {phi_n}, 7^phi(15) mod 15 = {pow(7, phi_n, n)}')",
+    "matlab": "n = 15; phi_n = sum(gcd(1:n, n) == 1); disp([phi_n, mod(sym(7)^phi_n, n)]);",
+    "latex": "\\varphi(n) = n \\prod_{p \\mid n}\\left(1 - \\frac{1}{p}\\right), \\qquad a^{\\varphi(n)} \\equiv 1 \\pmod n",
+    "relatedIds": [
+      "DISC-27",
+      "DISC-49",
+      "DISC-53",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-51",
+    "domain": "DISC",
+    "zh": "威爾遜定理",
+    "en": "Wilson's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-47 模乘法反元素"
+    ],
+    "applications": [
+      "質數的純代數充要刻畫",
+      "證明 $-1$ 為模奇質數 $p$ 的二次剩餘當且僅當 $p \\equiv 1 \\pmod 4$"
+    ],
+    "intuition": "在質數 $p$ 底下，將 $2, 3, \\dots, p-2$ 依互為模乘法反元素兩兩配對相乘全消為 $1$，最後僅剩孤單的 $1$ 與 $p-1 \\equiv -1$，因此 $(p-1)!$ 必與 $-1$ 模 $p$ 同餘；反之合數絕不滿足此式！",
+    "definition": "大於 $1$ 的整數 $p$ 為質數，若且唯若 $(p - 1)! \\equiv -1 \\pmod p$。",
+    "formula": "p \\text{ 為質數} \\iff (p - 1)! \\equiv -1 \\pmod p",
+    "numerical": "雖然威爾遜定理給出質數的完美充要條件，但計算 $(p-1)! \\bmod p$ 需要 $O(p)$ 次乘法（對位元長度為指數時間），故僅具理論價值，不適用於大數質數判定。",
+    "python": "import math\nfor p in [7, 11, 12, 13]:\n    res = math.factorial(p - 1) % p\n    print(f'p={p}: (p-1)! mod p = {res} (is prime? {res == p - 1})')",
+    "matlab": "for p = [7 11 12 13], fprintf('p=%d: %d\\n', p, mod(factorial(p-1), p)); end",
+    "latex": "p \\text{ 質數} \\iff (p - 1)! \\equiv -1 \\pmod p",
+    "relatedIds": [
+      "DISC-47",
+      "DISC-49",
+      "DISC-54"
+    ]
+  },
+  {
+    "id": "DISC-52",
+    "domain": "DISC",
+    "zh": "快速模冪演算法（重複平方法）",
+    "en": "Modular Exponentiation (Binary Exponentiation)",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-46 同餘關係與模算術"
+    ],
+    "applications": [
+      "RSA、Diffie-Hellman 與米勒-拉賓測試核心底層引擎",
+      "矩陣快速冪求解高階線性遞迴"
+    ],
+    "intuition": "計算 $a^e \\bmod m$（當 $e$ 為數百位元大數時）若連乘 $e$ 次根本算不完；將指數 $e$ 寫成二進位，每輪把底數平方並取模，僅在對應二進位位元為 $1$ 時乘入結果，將指數級運算壓縮至對數步數！",
+    "definition": "設 $e = \\sum_{i=0}^{k-1} b_i 2^i$（$b_i \\in \\{0, 1\\}$），則 $a^e \\equiv \\prod_{b_i = 1} a^{2^i} \\pmod m$，僅需至多 $2\\lfloor \\log_2 e \\rfloor$ 次模乘法。",
+    "formula": "a^e \\bmod m = \\left(\\prod_{i : b_i = 1} a^{2^i}\\right) \\bmod m, \\qquad \\text{複雜度 } O(\\log e)",
+    "numerical": "在密碼學硬體實作中，單純的二進位快速冪會因位元為 0/1 時執行不同分支而洩漏旁道功耗資訊（Timing / SPA Attack）；實務須改用恆定時間的蒙哥馬利階梯（Montgomery Ladder）搭配蒙哥馬利約簡。",
+    "python": "def mod_pow(base, exp, mod):\n    res = 1\n    base %= mod\n    while exp > 0:\n        if exp & 1: res = (res * base) % mod\n        base = (base * base) % mod\n        exp >>= 1\n    return res\nprint('3^2026 mod 1000 =', mod_pow(3, 2026, 1000), 'built-in:', pow(3, 2026, 1000))",
+    "matlab": "disp(mod(sym(3)^2026, 1000));",
+    "latex": "a^e = \\prod_{b_i = 1} a^{2^i} \\pmod m",
+    "relatedIds": [
+      "DISC-46",
+      "DISC-49",
+      "DISC-56",
+      "DISC-57",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-53",
+    "domain": "DISC",
+    "zh": "原根、乘法階與離散對數問題",
+    "en": "Primitive Roots, Multiplicative Order & Discrete Logarithm",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-50 歐拉函數與歐拉定理",
+      "DISC-52 快速模冪演算法"
+    ],
+    "applications": [
+      "DISC-57 Diffie-Hellman 金鑰交換與 ElGamal 加密",
+      "數論變換（NTT）快速多項式乘法"
+    ],
+    "intuition": "使 $g^k \\equiv 1 \\pmod n$ 的最小正整數 $k$ 稱為 $g$ 的乘法階 $\\operatorname{ord}_n(g)$（必整除 $\\varphi(n)$）；若階恰達最大值 $\\varphi(n)$，則 $g$ 為原根（生成元），其冪次遍歷整個乘法群；已知 $g, p, g^x \\bmod p$ 反求指數 $x$ 即為極具單向性的「離散對數問題（DLP）」。",
+    "definition": "對質數 $p$，乘法群 $\\mathbb{F}_p^\\times$ 恆為循環群，必存在 $\\varphi(p-1)$ 個原根 $g$；離散對數問題指給定 $h \\equiv g^x \\pmod p$，求解 $x = \\log_g h \\in \\{0, \\dots, p-2\\}$。",
+    "formula": "\\operatorname{ord}_p(g) = p - 1 \\iff \\langle g \\rangle = \\mathbb{F}_p^\\times; \\qquad g^x \\equiv h \\pmod p \\iff x = \\log_g h",
+    "numerical": "一般循環群上求解離散對數的通用演算法為大步小步法（Baby-step Giant-step）與波拉德 Rho 演算法，時間複雜度 $O(\\sqrt{p})$；對有限域 $\\mathbb{F}_p^\\times$ 另有亞指數級的指數演算（Index Calculus）。",
+    "python": "from sympy.ntheory import primitive_root, discrete_log\np = 23\ng = primitive_root(p)\nh = pow(g, 14, p)\nprint(f'Primitive root mod {p}: g={g}, h={h}, recovered x={discrete_log(p, h, g)}')",
+    "matlab": "p = 23; g = 5; h = mod(sym(g)^14, p); disp([g, h]);",
+    "latex": "g^x \\equiv h \\pmod p, \\qquad \\operatorname{ord}_p(g) = p - 1",
+    "relatedIds": [
+      "DISC-50",
+      "DISC-52",
+      "DISC-57",
+      "DISC-59"
+    ]
+  },
+  {
+    "id": "DISC-54",
+    "domain": "DISC",
+    "zh": "二次剩餘與勒讓德／雅可比符號",
+    "en": "Quadratic Residues & Legendre/Jacobi Symbols",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-49 費馬小定理",
+      "DISC-53 原根"
+    ],
+    "applications": [
+      "模平方根求解（Tonelli-Shanks 演算法）",
+      "戈德瓦瑟-米卡利（Goldwasser-Micali）機率加密與索洛韋-施特拉森質數測試"
+    ],
+    "intuition": "在模奇質數 $p$ 下，若存在整數 $x$ 使 $x^2 \\equiv a \\pmod p$，則稱 $a$ 為二次剩餘（模 $p$ 下的完全平方數）；恰好有一半非零數 $(p-1)/2$ 是二次剩餘，另一半為非剩餘，可用勒讓德符號 $\\left(\\frac{a}{p}\\right) \\in \\{1, -1, 0\\}$ 精準判別。",
+    "definition": "歐拉判準（Euler's Criterion）：對奇質數 $p$，勒讓德符號滿足 $\\left(\\frac{a}{p}\\right) \\equiv a^{(p-1)/2} \\pmod p$；對奇合數 $n = \\prod p_i^{e_i}$，雅可比符號推廣為乘積 $\\left(\\frac{a}{n}\\right) = \\prod \\left(\\frac{a}{p_i}\\right)^{e_i}$。",
+    "formula": "\\left(\\frac{a}{p}\\right) \\equiv a^{(p-1)/2} \\pmod p, \\qquad \\left(\\frac{ab}{p}\\right) = \\left(\\frac{a}{p}\\right)\\left(\\frac{b}{p}\\right)",
+    "numerical": "若奇質數 $p \\equiv 3 \\pmod 4$ 且 $a$ 為二次剩餘，其模平方根有極簡封閉公式 $x \\equiv \\pm a^{(p+1)/4} \\pmod p$；一般奇質數則使用 Tonelli-Shanks 演算法。",
+    "python": "from sympy.ntheory import legendre_symbol, sqrt_mod\nprint('(2/7) =', legendre_symbol(2, 7), 'sqrt(2) mod 7 =', sqrt_mod(2, 7, all_roots=True))",
+    "matlab": "% p=7, 2^((7-1)/2) mod 7 = 1 => 2 為模 7 二次剩餘 (3^2 = 9 = 2 mod 7)\ndisp(mod(2^3, 7));",
+    "latex": "\\left(\\frac{a}{p}\\right) \\equiv a^{(p-1)/2} \\pmod p",
+    "relatedIds": [
+      "DISC-49",
+      "DISC-51",
+      "DISC-55"
+    ]
+  },
+  {
+    "id": "DISC-55",
+    "domain": "DISC",
+    "zh": "二次互反律",
+    "en": "Law of Quadratic Reciprocity",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-54 二次剩餘與勒讓德符號"
+    ],
+    "applications": [
+      "無需質因數分解即可快速計算雅可比符號",
+      "代數數論與類域論（阿廷互反律）歷史起點"
+    ],
+    "intuition": "被高斯譽為「黃金定理（Theorema Aureum）」的數論皇冠明珠：對於兩個相異奇質數 $p, q$，「$p$ 是否為模 $q$ 的平方數」與「$q$ 是否為模 $p$ 的平方數」竟彼此對稱關聯——僅當兩者同時模 $4$ 餘 $3$ 時符號相反，其餘情況完全相同！",
+    "definition": "對相異奇質數 $p, q$：$\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2}\\frac{q-1}{2}}$；搭配兩條補充律 $\\left(\\frac{-1}{p}\\right) = (-1)^{\\frac{p-1}{2}}$ 與 $\\left(\\frac{2}{p}\\right) = (-1)^{\\frac{p^2-1}{8}}$。",
+    "formula": "\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2}\\cdot\\frac{q-1}{2}}",
+    "numerical": "二次互反律對雅可比符號同樣成立，故計算 $\\left(\\frac{a}{n}\\right)$ 可如歐幾里得演算法般反覆翻轉分子分母並約去因子 $2$，在 $O(\\log a \\log n)$ 內完成，完全不需分解 $n$。",
+    "python": "from sympy.ntheory import legendre_symbol\np, q = 11, 19  # 皆 = 3 (mod 4), 乘積應為 -1\nprint('LHS:', legendre_symbol(p, q) * legendre_symbol(q, p), 'RHS:', (-1)**(((p-1)//2)*((q-1)//2)))",
+    "matlab": "p = 11; q = 19; disp((-1)^(((p-1)/2)*((q-1)/2)));",
+    "latex": "\\left(\\frac{p}{q}\\right)\\left(\\frac{q}{p}\\right) = (-1)^{\\frac{p-1}{2}\\frac{q-1}{2}}",
+    "relatedIds": [
+      "DISC-54",
+      "DISC-51"
+    ]
+  },
+  {
+    "id": "DISC-56",
+    "domain": "DISC",
+    "zh": "機率質數測試：米勒-拉賓演算法",
+    "en": "Miller-Rabin Primality Test",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-49 費馬小定理",
+      "DISC-52 快速模冪演算法"
+    ],
+    "applications": [
+      "生成 RSA / Diffie-Hellman 1024～4096 位元大質數",
+      "64 位元整數確定性質數判定（僅需固定 7～12 個底數）"
+    ],
+    "intuition": "針對費馬測試無法識破卡邁克爾數的漏洞，米勒-拉賓進一步檢查 $1$ 的平方根性質：在質數模 $p$ 下，$x^2 \\equiv 1 \\pmod p$ 只有平凡解 $\\pm 1$；把 $n-1$ 拆成 $2^s d$ 後連次平方，若某步變為 $1$ 前卻不是 $\\pm 1$，立刻抓出合數原形！",
+    "definition": "將奇數 $n-1 = 2^s d$（$d$ 為奇數）；若 $n$ 為質數，則對任意底數 $a \\in [2, n-2]$ 必滿足 $a^d \\equiv 1 \\pmod n$ 或存在 $0 \\le r < s$ 使 $a^{2^r d} \\equiv -1 \\pmod n$。對任意奇合數，每輪隨機底數誤判率至多 $1/4$。",
+    "formula": "n - 1 = 2^s d \\implies \\bigl(a^d \\equiv 1 \\lor \\exists\\, r < s,\\; a^{2^r d} \\equiv -1\\bigr) \\pmod n, \\qquad \\Pr[\\text{誤判}] \\le 4^{-k}",
+    "numerical": "執行 $k = 40$ 輪獨立隨機底數測試後，合數被誤判為質數的機率低於 $4^{-40} = 2^{-80}$，遠小於硬體宇宙射線翻轉錯誤率；時間複雜度僅 $O(k \\log^3 n)$。",
+    "python": "import random\ndef is_probable_prime(n, k=10):\n    if n < 2: return False\n    if n in (2, 3): return True\n    if n % 2 == 0: return False\n    s, d = 0, n - 1\n    while d % 2 == 0: s += 1; d //= 2\n    for _ in range(k):\n        a = random.randrange(2, n - 1)\n        x = pow(a, d, n)\n        if x in (1, n - 1): continue\n        for _ in range(s - 1):\n            x = pow(x, 2, n)\n            if x == n - 1: break\n        else: return False\n    return True\nprint('561 (Carmichael):', is_probable_prime(561), '1000000007:', is_probable_prime(1000000007))",
+    "matlab": "disp([isprime(561), isprime(1000000007)]);",
+    "latex": "n - 1 = 2^s d, \\qquad \\Pr[\\text{False Positive after } k \\text{ rounds}] \\le 4^{-k}",
+    "relatedIds": [
+      "DISC-45",
+      "DISC-49",
+      "DISC-52",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-57",
+    "domain": "DISC",
+    "zh": "狄菲-赫爾曼金鑰交換協定",
+    "en": "Diffie-Hellman Key Exchange",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-52 快速模冪演算法",
+      "DISC-53 原根與離散對數問題"
+    ],
+    "applications": [
+      "HTTPS / TLS 1.3 前向保密（PFS）連線金鑰協商",
+      "SSH 與 VPN 安全通道建立"
+    ],
+    "intuition": "1976 年開啟現代公鑰密碼學革命的協定：Alice 與 Bob 透過完全公開的頻道，各自挑選私密指數 $a, b$ 並公開傳送 $g^a \\bmod p$ 與 $g^b \\bmod p$；雙方各自再做一次冪運算即可得到共同秘密金鑰 $g^{ab} \\bmod p$，而竊聽者面對離散對數障礙束手無策！",
+    "definition": "公開大質數 $p$ 與生成元 $g$；Alice 傳 $A = g^a \\bmod p$，Bob 傳 $B = g^b \\bmod p$，共同會話金鑰為 $K = B^a \\equiv A^b \\equiv g^{ab} \\pmod p$；其安全性歸約至計算性 DH 問題（CDH）與離散對數問題（DLP）。",
+    "formula": "A = g^a \\bmod p, \\quad B = g^b \\bmod p \\implies K = B^a \\equiv A^b \\equiv g^{ab} \\pmod p",
+    "numerical": "純 Diffie-Hellman 本身不驗證身分，易遭中間人攻擊（MITM）；實務中（如 TLS）必結合數位簽章與憑證，並多改用更短金鑰的橢圓曲線版本 ECDH。",
+    "python": "p, g = 23, 5\na, b = 6, 15  # 雙方私密指數\nA, B = pow(g, a, p), pow(g, b, p)\nK_alice, K_bob = pow(B, a, p), pow(A, b, p)\nprint(f'Public A={A}, B={B}; Shared Secret K={K_alice} == {K_bob}')",
+    "matlab": "p = 23; g = 5; a = 6; b = 15;\nA = mod(sym(g)^a, p); B = mod(sym(g)^b, p);\ndisp([mod(B^a, p), mod(A^b, p)]);",
+    "latex": "K \\equiv (g^b)^a \\equiv (g^a)^b \\equiv g^{ab} \\pmod p",
+    "relatedIds": [
+      "DISC-52",
+      "DISC-53",
+      "DISC-58",
+      "DISC-59"
+    ]
+  },
+  {
+    "id": "DISC-58",
+    "domain": "DISC",
+    "zh": "RSA 公鑰密碼系統",
+    "en": "RSA Public-Key Cryptosystem",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-43 擴展歐幾里得演算法",
+      "DISC-48 中國剩餘定理",
+      "DISC-50 歐拉定理",
+      "DISC-52 快速模冪演算法"
+    ],
+    "applications": [
+      "公鑰加密與數位簽章（PKCS / TLS 憑證）",
+      "軟體更新完整性驗證"
+    ],
+    "intuition": "「相乘容易、分解極難」的單向陷門函數典範：選兩個超大質數相乘公開 $n = pq$ 與加密指數 $e$，任何人都能用公鑰鎖上訊息 $c = m^e \\bmod n$；唯有知曉 $p, q$ 的擁有者才能算出 $\\varphi(n) = (p-1)(q-1)$ 與解密私鑰 $d \\equiv e^{-1} \\pmod{\\varphi(n)}$ 將密文還原！",
+    "definition": "選相異大質數 $p, q$，令 $n = pq, \\varphi(n) = (p-1)(q-1)$，取 $\\gcd(e, \\varphi(n)) = 1$ 並解 $ed \\equiv 1 \\pmod{\\varphi(n)}$；加密 $c = m^e \\bmod n$，解密 $c^d \\equiv m^{ed} \\equiv m \\pmod n$（由歐拉定理與 CRT 保證對所有 $m \\in \\mathbb{Z}_n$ 成立）。",
+    "formula": "ed \\equiv 1 \\pmod{\\varphi(n)} \\implies (m^e)^d \\equiv m^{1 + k\\varphi(n)} \\equiv m \\pmod n",
+    "numerical": "實務絕對不可使用無隨機填充的「教科書 RSA」（具乘法同態性與確定性漏洞），必須搭配 OAEP 填充進行加密或 PSS 填充進行數位簽章，且建議模數長度至少 2048～3072 位元。",
+    "python": "p, q = 61, 53\nn, phi = p * q, (p - 1) * (q - 1)\ne = 17\nd = pow(e, -1, phi)\nm = 65\nc = pow(m, e, n)\ndec = pow(c, d, n)\nprint(f'n={n}, e={e}, d={d} | m={m} -> c={c} -> dec={dec}')",
+    "matlab": "p=61; q=53; n=p*q; phi=(p-1)*(q-1); e=17;\n[~, d, ~] = gcd(e, phi); d = mod(d, phi);\nc = mod(sym(65)^e, n); dec = mod(c^d, n); disp([c, dec]);",
+    "latex": "c \\equiv m^e \\pmod n, \\qquad m \\equiv c^d \\pmod n, \\qquad ed \\equiv 1 \\pmod{\\varphi(n)}",
+    "relatedIds": [
+      "DISC-43",
+      "DISC-48",
+      "DISC-50",
+      "DISC-52",
+      "DISC-56",
+      "DISC-59"
+    ]
+  },
+  {
+    "id": "DISC-59",
+    "domain": "DISC",
+    "zh": "有限域上橢圓曲線密碼學基礎（ECC）",
+    "en": "Elliptic Curve Cryptography Basics (ECC)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-47 模乘法反元素",
+      "DISC-53 離散對數問題"
+    ],
+    "applications": [
+      "ECDH 金鑰交換與 ECDSA / Ed25519 數位簽章",
+      "區塊鏈（比特幣 secp256k1）與行動裝置輕量級加密"
+    ],
+    "intuition": "將有限域 $\\mathbb{F}_p$ 上滿足魏爾斯特拉斯方程 $y^2 \\equiv x^3 + ax + b \\pmod p$ 的離散點集加上無窮遠點 $\\mathcal{O}$，以「弦切法」定義點加法構成阿貝爾群；由於橢圓曲線離散對數問題（ECDLP）缺乏類似數體篩法的亞指數攻擊，256 位元 ECC 即具備等同 3072 位元 RSA 的安全強度！",
+    "definition": "在非奇異曲線 $E(\\mathbb{F}_p): y^2 \\equiv x^3 + ax + b \\pmod p$（$4a^3 + 27b^2 \\not\\equiv 0$）上，兩相異點 $P(x_1, y_1), Q(x_2, y_2)$ 之加法斜率為 $\\lambda = (y_2-y_1)(x_2-x_1)^{-1} \\bmod p$（倍點時 $\\lambda = (3x_1^2+a)(2y_1)^{-1} \\bmod p$），和點坐標 $x_3 = \\lambda^2 - x_1 - x_2, y_3 = \\lambda(x_1 - x_3) - y_1 \\pmod p$。",
+    "formula": "E(\\mathbb{F}_p): y^2 \\equiv x^3 + ax + b \\pmod p, \\qquad Q = kP = \\underbrace{P + P + \\cdots + P}_{k\\text{ 次}}",
+    "numerical": "標量乘法 $kP$ 以雙倍-加法（Double-and-Add）演算法於 $O(\\log k)$ 次點運算完成；實務上常採用射影坐標（Projective Coordinates）或蒙哥馬利曲線（Curve25519）避免昂貴的每步模反元素運算。",
+    "python": "# 在 E(F_17): y^2 = x^3 + 2x + 2 (mod 17) 上實作點加法與倍點\np, a = 17, 2\ndef ec_add(P, Q):\n    if P is None: return Q\n    if Q is None: return P\n    x1, y1 = P; x2, y2 = Q\n    if x1 == x2 and (y1 + y2) % p == 0: return None\n    lam = ((3*x1*x1 + a) * pow(2*y1, -1, p)) % p if P == Q else ((y2 - y1) * pow(x2 - x1, -1, p)) % p\n    x3 = (lam*lam - x1 - x2) % p\n    return (x3, (lam*(x1 - x3) - y1) % p)\nG = (5, 1)\nprint('G =', G, '2G =', ec_add(G, G), '3G =', ec_add(ec_add(G, G), G))",
+    "matlab": "% E(F_17): y^2 = x^3 + 2x + 2 mod 17, G=(5,1), 計算 2G\np=17; a=2; x1=5; y1=1; [~, inv2y, ~] = gcd(2*y1, p);\nlam = mod((3*x1^2+a)*mod(inv2y,p), p); x3 = mod(lam^2-2*x1, p); y3 = mod(lam*(x1-x3)-y1, p); disp([x3 y3]);",
+    "latex": "y^2 \\equiv x^3 + ax + b \\pmod p, \\qquad 4a^3 + 27b^2 \\not\\equiv 0 \\pmod p",
+    "relatedIds": [
+      "DISC-47",
+      "DISC-53",
+      "DISC-57",
+      "DISC-58"
+    ]
+  },
+  {
+    "id": "DISC-60",
+    "domain": "DISC",
+    "zh": "沙米爾秘密分享與有限域多項式插值",
+    "en": "Shamir's Secret Sharing & Finite Field Interpolation",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-47 模乘法反元素",
+      "LA-20 范德蒙矩陣與多項式插值"
+    ],
+    "applications": [
+      "門檻密碼學（Threshold Cryptography）與多方安全計算（MPC）",
+      "冷錢包助記詞分片備份與里德-所羅門糾錯碼（Reed-Solomon）"
+    ],
+    "intuition": "兩點決定一條直線、三點決定一條拋物線、$t$ 個點唯一決定一個 $t-1$ 次多項式！將秘密藏在有限域 $\\mathbb{F}_p$ 上隨機 $t-1$ 次多項式的常數項 $f(0) = S$，發給 $n$ 人各一個點 $(x_i, f(x_i))$：任意 $t$ 人合體即可用拉格朗日插值還原秘密，而任何 $t-1$ 人對 $S$ 竟得不到任何一絲資訊（資訊論完美安全）！",
+    "definition": "構造 $f(x) = S + a_1 x + \\cdots + a_{t-1} x^{t-1} \\pmod p$（$a_j$ 均勻隨機選自 $\\mathbb{F}_p$）；任意 $t$ 份分片 $(x_i, y_i)$ 由有限域拉格朗日插值還原 $S = f(0) = \\sum_{i=1}^t y_i \\prod_{j \\ne i} \\frac{-x_j}{x_i - x_j} \\pmod p$。",
+    "formula": "S = f(0) \\equiv \\sum_{i=1}^{t} y_i \\prod_{\\substack{j=1 \\\\ j \\ne i}}^{t} \\frac{-x_j}{x_i - x_j} \\pmod p",
+    "numerical": "改於有限域 $\\mathbb{F}_p$（而非實數 $\\mathbb{R}$）執行插值有雙重關鍵意義：第一完全消除浮點捨入誤差，第二保證任意 $t-1$ 份分片與秘密 $S$ 統計完全獨立（實數上少一點仍會洩漏範圍）。",
+    "python": "# (t=3, n=5) 沙米爾秘密分享 (mod p = 257), 秘密 S = 123\np = 257\nf = lambda x: (123 + 45*x + 67*x*x) % p\nshares = [(x, f(x)) for x in range(1, 6)]\n# 僅取任意 3 份分片還原 f(0)\npts = shares[:3]\nsecret = 0\nfor i, (xi, yi) in enumerate(pts):\n    num, den = 1, 1\n    for j, (xj, _) in enumerate(pts):\n        if i != j:\n            num = (num * (-xj)) % p\n            den = (den * (xi - xj)) % p\n    secret = (secret + yi * num * pow(den, -1, p)) % p\nprint('Shares:', shares, 'Recovered secret:', secret)",
+    "matlab": "p = 257; f = @(x) mod(123 + 45*x + 67*x.^2, p);\nxs = [1 2 3]; ys = f(xs); S = 0;\nfor i = 1:3, num = 1; den = 1; for j = 1:3, if i~=j, num=mod(num*(-xs(j)),p); den=mod(den*(xs(i)-xs(j)),p); end, end\n[~, invd, ~] = gcd(den, p); S = mod(S + ys(i)*num*mod(invd,p), p); end; disp(S);",
+    "latex": "f(0) \\equiv \\sum_{i=1}^{t} y_i \\prod_{j \\ne i} \\frac{-x_j}{x_i - x_j} \\pmod p",
+    "relatedIds": [
+      "DISC-47",
+      "DISC-48",
+      "LA-20"
+    ]
+  },
+  {
+    "id": "DISC-61",
+    "domain": "DISC",
+    "zh": "無向圖、有向圖與握手引理",
+    "en": "Undirected/Directed Graphs & Handshaking Lemma",
+    "level": "直觀與幾何意義",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-12 笛卡兒積與二元關係"
+    ],
+    "applications": [
+      "社交網路、通訊拓撲與依賴關係建模",
+      "DISC-67 歐拉迴路度數條件證明"
+    ],
+    "intuition": "圖 $G = (V, E)$ 由頂點集與邊集組成，用來抽象化物件間的成對連結；每條無向邊恰貢獻兩端點各 1 次度數，因此全圖所有頂點度數總和必為邊數的兩倍（握手引理），由此立刻推出奇度頂點個數必為偶數！",
+    "definition": "無向圖滿足 $\\sum_{v \\in V} \\deg(v) = 2|E|$；有向圖則滿足所有頂點的入度之和等於出度之和等於邊數 $\\sum_{v \\in V} \\deg^-(v) = \\sum_{v \\in V} \\deg^+(v) = |E|$。",
+    "formula": "\\sum_{v \\in V} \\deg(v) = 2|E|, \\qquad \\sum_{v \\in V} \\deg^-(v) = \\sum_{v \\in V} \\deg^+(v) = |E|",
+    "numerical": "握手引理也給出檢驗度數序列是否可圖化（Graphical）的必要條件，充分必要判準則為哈維爾-哈基米演算法（Havel-Hakimi）或厄多斯-加萊定理（Erdős-Gallai Theorem）。",
+    "python": "edges = [(0, 1), (1, 2), (2, 0), (2, 3)]\ndeg = {}\nfor u, v in edges:\n    deg[u] = deg.get(u, 0) + 1\n    deg[v] = deg.get(v, 0) + 1\nprint('Sum of degrees:', sum(deg.values()), '== 2|E|:', 2 * len(edges))",
+    "matlab": "G = graph([1 2 3 3], [2 3 1 4]);\ndisp([sum(degree(G)), 2*numedges(G)]);",
+    "latex": "\\sum_{v \\in V} \\deg(v) = 2|E|",
+    "relatedIds": [
+      "DISC-12",
+      "DISC-62",
+      "DISC-67"
+    ]
+  },
+  {
+    "id": "DISC-62",
+    "domain": "DISC",
+    "zh": "圖的表示法：鄰接矩陣與鄰接串列",
+    "en": "Graph Representations: Adjacency Matrix & List",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "DISC-61 無向圖、有向圖與握手引理",
+      "LA-15 稀疏矩陣"
+    ],
+    "applications": [
+      "LA-172 鄰接矩陣冪次計數步長路徑",
+      "LA-173 圖拉普拉斯矩陣與譜聚類",
+      "大型稀疏圖演算法記憶體最佳化"
+    ],
+    "intuition": "在電腦中儲存圖有兩大主流方式：鄰接矩陣 $A$ 以 $n \\times n$ 矩陣記錄相鄰關係（查邊 $O(1)$ 但空間 $O(V^2)$），鄰接串列僅存每個頂點的鄰居列表（空間 $O(V+E)$，最適合真實世界的稀疏圖）。",
+    "definition": "鄰接矩陣 $A_{ij} = 1$ 若 $(i, j) \\in E$ 否則為 $0$；鄰接矩陣第 $k$ 次冪元素 $(A^k)_{ij}$ 精確等於從頂點 $i$ 至 $j$ 長度為 $k$ 的步行（Walk）總數。",
+    "formula": "(A^k)_{ij} = |\\{\\text{長度為 } k \\text{ 之 } i \\to j \\text{ 步行}\\}|",
+    "numerical": "真實世界網路（網頁、社群、道路網）多為 $|E| = O(|V|)$ 的稀疏圖，採用 CSR（Compressed Sparse Row）格式的鄰接結構可兼顧低記憶體與高效矩陣向量乘法。",
+    "python": "import numpy as np\nA = np.array([[0,1,1,0],[1,0,1,0],[1,1,0,1],[0,0,1,0]])\nprint('Walks of length 2:\\n', A @ A, '\\nTriangles:', np.trace(A @ A @ A) // 6)",
+    "matlab": "A = [0 1 1 0; 1 0 1 0; 1 1 0 1; 0 0 1 0];\ndisp(A^2); disp(trace(A^3)/6);",
+    "latex": "A_{ij} = \\mathbf{1}_{(i, j) \\in E}, \\qquad \\#\\text{Triangles} = \\frac{1}{6}\\operatorname{tr}(A^3)",
+    "relatedIds": [
+      "DISC-61",
+      "DISC-65",
+      "LA-15",
+      "LA-172",
+      "LA-173"
+    ]
+  },
+  {
+    "id": "DISC-63",
+    "domain": "DISC",
+    "zh": "圖的同構與不變量",
+    "en": "Graph Isomorphism & Invariants",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "DISC-18 雙射",
+      "DISC-62 鄰接矩陣"
+    ],
+    "applications": [
+      "化學分子結構比對與藥物探索",
+      "計算複雜度理論（NP 中間問題候選：GI 問題）"
+    ],
+    "intuition": "兩張圖畫法截然不同，但若能將其中一張的頂點重新編號使其連線結構與另一張完全一致，即稱兩圖同構（$G_1 \\cong G_2$）；判斷不同構可檢驗頂點數、邊數、度數序列、圍長或鄰接矩陣特徵值譜等「圖不變量」。",
+    "definition": "圖 $G_1 = (V_1, E_1)$ 與 $G_2 = (V_2, E_2)$ 同構若且唯若存在雙射 $f: V_1 \\to V_2$ 使 $(u, v) \\in E_1 \\iff (f(u), f(v)) \\in E_2$；矩陣等價於存在置換矩陣 $P$ 使 $A_2 = P A_1 P^T$。",
+    "formula": "G_1 \\cong G_2 \\iff \\exists\\, P \\in \\mathcal{P}_n \\text{ s.t. } A_2 = P A_1 P^T",
+    "numerical": "圖同構判定（GI）目前既未知是否屬於 P，也極可能非 NP-完全；2015 年巴拜（László Babai）提出準多項式時間演算法 $\\exp(O((\\log n)^c))$，實務上則以魏斯費勒-萊曼（WL）顏色細化與 nauty 工具高效求解。",
+    "python": "import numpy as np\nA1 = np.array([[0,1,0,1],[1,0,1,0],[0,1,0,1],[1,0,1,0]])\nP = np.eye(4)[[1, 2, 3, 0]]\nA2 = P @ A1 @ P.T\nprint('Isomorphic via P:', np.array_equal(A2, A1))",
+    "matlab": "G1 = graph([1 2 3 4], [2 3 4 1]); G2 = graph([1 3 2 4], [3 2 4 1]);\ndisp(isisomorphic(G1, G2));",
+    "latex": "G_1 \\cong G_2 \\iff \\exists\\, P \\in \\mathcal{P}_n:\\; A_2 = P A_1 P^{\\mathsf{T}}",
+    "relatedIds": [
+      "DISC-18",
+      "DISC-62",
+      "DISC-98",
+      "LA-14"
+    ]
+  },
+  {
+    "id": "DISC-64",
+    "domain": "DISC",
+    "zh": "連通性、割點、橋與門格爾定理",
+    "en": "Connectivity, Cut Vertices, Bridges & Menger's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-61 無向圖與有向圖",
+      "DISC-65 BFS / DFS"
+    ],
+    "applications": [
+      "網路容錯備援與單點故障（SPOF）偵測",
+      "Tarjan 強連通分量（SCC）與雙連通分量演算法"
+    ],
+    "intuition": "移除後會導致圖分裂成更多連通分量的單一頂點稱為割點（Articulation Point）、單一邊稱為橋（Bridge）；門格爾定理揭示「切斷兩點所需移除的最少點數（或邊數），恰好等於兩點間互不相交路徑的最大條數」！",
+    "definition": "頂點連通度 $\\kappa(G)$ 為使圖不連通（或變單點）所需移除的最少頂點數，邊連通度 $\\lambda(G)$ 為最少移除邊數，恆滿足惠特尼不等式 $\\kappa(G) \\le \\lambda(G) \\le \\delta(G)$（最小度數）。",
+    "formula": "\\kappa(G) \\le \\lambda(G) \\le \\delta(G)",
+    "numerical": "塔揚演算法（Tarjan's Algorithm）僅需單次 DFS 維護發現時間 `disc[u]` 與最低可達祖先 `low[u]`，即可於 $O(V + E)$ 線性時間找出所有割點、橋或有向圖強連通分量（SCC）。",
+    "python": "# Tarjan 演算法求無向圖的所有橋 (Bridges)\ndef find_bridges(n, edges):\n    adj = [[] for _ in range(n)]\n    for u, v in edges: adj[u].append(v); adj[v].append(u)\n    disc, low, timer, bridges = [-1]*n, [0]*n, [0], []\n    def dfs(u, p):\n        disc[u] = low[u] = timer[0]; timer[0] += 1\n        for v in adj[u]:\n            if v == p: continue\n            if disc[v] == -1:\n                dfs(v, u); low[u] = min(low[u], low[v])\n                if low[v] > disc[u]: bridges.append((u, v))\n            else: low[u] = min(low[u], disc[v])\n    for i in range(n):\n        if disc[i] == -1: dfs(i, -1)\n    return bridges\nprint('Bridges:', find_bridges(5, [(0,1),(1,2),(2,0),(1,3),(3,4)]))",
+    "matlab": "G = graph([1 2 3 2 4], [2 3 1 4 5]);\ndisp('Connected components:'); disp(conncomp(G));",
+    "latex": "\\kappa(G) \\le \\lambda(G) \\le \\delta(G)",
+    "relatedIds": [
+      "DISC-61",
+      "DISC-65",
+      "DISC-79"
+    ]
+  },
+  {
+    "id": "DISC-65",
+    "domain": "DISC",
+    "zh": "廣度優先搜尋與深度優先搜尋（BFS / DFS）",
+    "en": "Breadth-First Search & Depth-First Search",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-62 鄰接串列"
+    ],
+    "applications": [
+      "無權圖單源最短路徑（BFS）",
+      "拓撲排序、環偵測與強連通分量（DFS）",
+      "LA-158 庫茲希爾-麥基稀疏矩陣重排"
+    ],
+    "intuition": "探索圖的兩大基礎策略：BFS 使用佇列（FIFO）像水波般逐層向外擴散，保證首次抵達任一節點時即找到無權圖最少邊數路徑；DFS 使用堆疊（LIFO／遞迴）一條路走到底再回溯，能將邊分類為樹邊、回邊（判定環）、前向邊與交叉邊。",
+    "definition": "使用鄰接串列表示時，BFS 與 DFS 皆精確訪問每個頂點與每條邊各常數次，時間複雜度為 $O(|V| + |E|)$，空間複雜度為 $O(|V|)$。",
+    "formula": "T_{\\text{BFS}}(V, E) = T_{\\text{DFS}}(V, E) = \\Theta(|V| + |E|)",
+    "numerical": "當圖深度極大（如數十萬節點的鏈狀圖）時，遞迴實作 DFS 易觸發程式呼叫堆疊溢位（Stack Overflow），工程上須改以顯式迭代堆疊（Iterative Stack）實作。",
+    "python": "from collections import deque\ndef bfs_dist(adj, start):\n    dist = {start: 0}; q = deque([start])\n    while q:\n        u = q.popleft()\n        for v in adj[u]:\n            if v not in dist:\n                dist[v] = dist[u] + 1; q.append(v)\n    return dist\nadj = {0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2,4], 4:[3]}\nprint('BFS distances from 0:', bfs_dist(adj, 0))",
+    "matlab": "G = graph([1 1 2 3 4], [2 3 4 4 5]);\ndisp('BFS order:'); disp(bfsearch(G, 1)');",
+    "latex": "T_{\\text{BFS}} = T_{\\text{DFS}} = \\Theta(|V| + |E|)",
+    "relatedIds": [
+      "DISC-16",
+      "DISC-62",
+      "DISC-64",
+      "DISC-66",
+      "LA-158"
+    ]
+  },
+  {
+    "id": "DISC-66",
+    "domain": "DISC",
+    "zh": "雙部圖與奇環充要判準",
+    "en": "Bipartite Graphs & Odd Cycle Characterization",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "svd-eigen"
+    ],
+    "prerequisites": [
+      "DISC-65 BFS / DFS"
+    ],
+    "applications": [
+      "推薦系統（使用者-商品互動圖）與任務指派問題",
+      "DISC-78 霍爾婚姻定理與 LA-175 雙部圖特徵值對稱性"
+    ],
+    "intuition": "若能將圖的頂點分成兩大陣營 $U$ 與 $W$，使所有邊皆僅橫跨兩陣營之間（陣營內部無邊），即為雙部圖（等價於可 2-著色）；柯尼希定理給出極美結構判準：「一張圖是雙部圖，當且僅當它完全不包含任何奇數長度的環！」",
+    "definition": "圖 $G=(V,E)$ 為雙部圖若且唯若 $V = U \\sqcup W$ 且 $E \\subseteq U \\times W$；等價條件為 $\\chi(G) \\le 2$、不含奇環，或鄰接矩陣特徵值譜關於 $0$ 正負對稱。",
+    "formula": "G \\text{ 為雙部圖} \\iff \\chi(G) \\le 2 \\iff G \\text{ 不含奇環}",
+    "numerical": "透過 BFS/DFS 進行黑白交替二著色，只要遇到相鄰兩點同色即回報存在奇環，可於 $O(|V| + |E|)$ 線性時間完成雙部圖判定。",
+    "python": "from collections import deque\ndef is_bipartite(adj):\n    color = {}\n    for s in adj:\n        if s in color: continue\n        color[s] = 0; q = deque([s])\n        while q:\n            u = q.popleft()\n            for v in adj[u]:\n                if v not in color: color[v] = 1 - color[u]; q.append(v)\n                elif color[v] == color[u]: return False\n    return True\nprint('C4 bipartite:', is_bipartite({0:[1,3],1:[0,2],2:[1,3],3:[2,0]}))",
+    "matlab": "A = [0 1 0 1; 1 0 1 0; 0 1 0 1; 1 0 1 0];\ndisp('Symmetric spectrum of C4:'); disp(sort(eig(A))');",
+    "latex": "G \\text{ bipartite} \\iff \\chi(G) \\le 2 \\iff \\text{no odd cycle in } G",
+    "relatedIds": [
+      "DISC-65",
+      "DISC-77",
+      "DISC-78",
+      "LA-175"
+    ]
+  },
+  {
+    "id": "DISC-67",
+    "domain": "DISC",
+    "zh": "歐拉路徑、歐拉迴路與一筆畫定理",
+    "en": "Eulerian Paths, Circuits & Seven Bridges Problem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-61 握手引理"
+    ],
+    "applications": [
+      "生物資訊學 DNA 片段組裝（德布魯因圖 De Bruijn Graph）",
+      "中國郵差問題（Chinese Postman Problem）與掃街路線規劃"
+    ],
+    "intuition": "1736 年歐拉解決哥尼斯堡七橋問題，正式開創圖論學科：要「每條邊恰好經過一次」並回到起點（歐拉迴路），每個頂點進一次就必須出一次，因此連通無向圖存在歐拉迴路的充要條件是「所有頂點度數全為偶數」！",
+    "definition": "連通無向圖（忽略孤立點）存在歐拉迴路若且唯若所有頂點度數皆偶；存在歐拉路徑（不要求回起點）若且唯若奇度頂點數為 $0$ 或 $2$。有向圖則要求強連通且每個頂點入度等於出度。",
+    "formula": "\\exists\\,\\text{歐拉迴路} \\iff G \\text{ 連通且 } \\forall v \\in V,\\; 2 \\mid \\deg(v)",
+    "numerical": "希爾霍爾澤演算法（Hierholzer's Algorithm）利用堆疊逐步拼接閉環，可於 $O(|V| + |E|)$ 最佳線性時間構造出完整歐拉迴路。",
+    "python": "# Hierholzer 演算法於 O(V+E) 求有向圖歐拉迴路\ndef hierholzer(adj, start):\n    g = {u: list(vs) for u, vs in adj.items()}\n    stack, path = [start], []\n    while stack:\n        u = stack[-1]\n        if g.get(u): stack.append(g[u].pop())\n        else: path.append(stack.pop())\n    return path[::-1]\nprint('Eulerian circuit:', hierholzer({0:[1,2], 1:[2], 2:[0,3], 3:[0]}, 0))",
+    "matlab": "G = graph([1 2 3 4], [2 3 4 1]);\ndisp('All even degrees:'); disp(all(mod(degree(G), 2) == 0));",
+    "latex": "\\exists\\,\\text{Eulerian Circuit} \\iff \\forall v \\in V,\\; \\deg(v) \\equiv 0 \\pmod 2",
+    "relatedIds": [
+      "DISC-61",
+      "DISC-68"
+    ]
+  },
+  {
+    "id": "DISC-68",
+    "domain": "DISC",
+    "zh": "哈密頓路徑、哈密頓迴路與狄拉克定理",
+    "en": "Hamiltonian Paths, Cycles & Dirac's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-67 歐拉迴路"
+    ],
+    "applications": [
+      "旅行推銷員問題（TSP）物流路徑最佳化",
+      "格雷碼（Gray Code，超立方體 $Q_n$ 上的哈密頓迴路）"
+    ],
+    "intuition": "看似與歐拉迴路僅一字之差——改為要求「每個頂點恰好經過一次」——計算難度卻從線性時間瞬間飆升為 NP-完全！雖然沒有簡單的充要條件，狄拉克定理與奧爾定理給出經典充分條件：只要頂點度數夠高，哈密頓迴路必然存在。",
+    "definition": "狄拉克定理（Dirac's Theorem）：對 $n \\ge 3$ 的簡單無向圖，若 $\\forall v \\in V,\\; \\deg(v) \\ge n/2$，則必有哈密頓迴路；奧爾定理（Ore's Theorem）放寬為任意不相鄰兩點滿足 $\\deg(u) + \\deg(v) \\ge n$。",
+    "formula": "\\bigl(|V| = n \\ge 3 \\;\\land\\; \\forall u \\not\\sim v,\\; \\deg(u) + \\deg(v) \\ge n\\bigr) \\implies G \\text{ 為哈密頓圖}",
+    "numerical": "判定一般圖的哈密頓迴路（HAM-CYCLE）是經典 NP-完全問題；對 $n \\le 20$ 可用 Held-Karp 位元遮罩動態規劃於 $O(n^2 2^n)$ 精確求解。",
+    "python": "# 生成 n 位元格雷碼（對應 n 維超立方體 Q_n 的哈密頓迴路）\nn = 3\ngray_cycle = [format(i ^ (i >> 1), f'0{n}b') for i in range(1 << n)]\nprint('3-bit Gray code Hamiltonian cycle:', gray_cycle)",
+    "matlab": "i = 0:7; gray = bitxor(i, bitshift(i, -1)); disp(dec2bin(gray, 3));",
+    "latex": "\\forall v \\in V,\\; \\deg(v) \\ge \\frac{n}{2} \\; (n \\ge 3) \\implies G \\text{ is Hamiltonian}",
+    "relatedIds": [
+      "DISC-67",
+      "DISC-99",
+      "DISC-100"
+    ]
+  },
+  {
+    "id": "DISC-69",
+    "domain": "DISC",
+    "zh": "樹的等價刻畫與生成樹",
+    "en": "Trees & Spanning Trees",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-64 連通性",
+      "DISC-65 BFS / DFS"
+    ],
+    "applications": [
+      "網路防環路生成樹協定（STP）",
+      "LA-171 基爾霍夫矩陣樹定理與 LA-178 擬陣理論"
+    ],
+    "intuition": "樹是「最精簡的連通無向圖」——多加任一條邊立刻成環，少刪任一條邊立刻斷裂！它同時也是資料結構（二元搜尋樹、B-Tree、堆積）與演算法分治結構的基石。",
+    "definition": "對 $n$ 個頂點的無向圖 $T$，以下敘述互為充要：(1) 連通且無環；(2) 連通且恰有 $n-1$ 條邊；(3) 無環且恰有 $n-1$ 條邊；(4) 任意兩點間存在唯一簡單路徑。包含圖 $G$ 所有頂點的樹子圖稱為生成樹。",
+    "formula": "T \\text{ 為 } n \\text{ 頂點樹} \\iff \\text{連通且無環} \\iff |E(T)| = |V(T)| - 1 \\text{ 且連通}",
+    "numerical": "一般無向連通圖的生成樹總數可由基爾霍夫矩陣樹定理（LA-171）計算其拉普拉斯矩陣任一餘子式行列式於 $O(n^3)$ 精確求得。",
+    "python": "import numpy as np\n# 用基爾霍夫矩陣樹定理算鑽石圖 (K4 少一邊) 的生成樹總數\nA = np.array([[0,1,1,1],[1,0,1,0],[1,1,0,1],[1,0,1,0]], dtype=float)\nL = np.diag(A.sum(axis=1)) - A\nprint('Spanning trees count:', round(np.linalg.det(L[:-1, :-1])))",
+    "matlab": "A = [0 1 1 1; 1 0 1 0; 1 1 0 1; 1 0 1 0]; L = diag(sum(A,2)) - A;\ndisp(round(det(L(1:3, 1:3))));",
+    "latex": "|E(T)| = |V(T)| - 1, \\qquad \\tau(G) = \\det(L_{ii})",
+    "relatedIds": [
+      "DISC-64",
+      "DISC-70",
+      "DISC-71",
+      "LA-171",
+      "LA-178"
+    ]
+  },
+  {
+    "id": "DISC-70",
+    "domain": "DISC",
+    "zh": "凱萊公式與普呂弗序列",
+    "en": "Cayley's Formula & Prüfer Sequences",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-18 雙射",
+      "DISC-69 樹與生成樹"
+    ],
+    "applications": [
+      "隨機帶標號樹均勻抽樣（直接隨機產生長度 $n-2$ 陣列）",
+      "給定頂點度數序列的樹計數"
+    ],
+    "intuition": "在 $n$ 個有編號的頂點上，總共能畫出幾棵不同的生成樹？凱萊給出震撼人心的極簡公式 $n^{n-2}$！普呂弗（Prüfer）透過「每次拔掉編號最小的葉子並記下其鄰居」，建立了所有帶標號樹與長度 $n-2$ 整數序列之間的一一雙射！",
+    "definition": "完全圖 $K_n$（$n \\ge 2$）的帶標號生成樹總數為 $n^{n-2}$；普呂弗編碼中，每個頂點 $v$ 出現的次數恰為 $\\deg(v) - 1$。",
+    "formula": "\\tau(K_n) = n^{n-2} \\quad (n \\ge 2)",
+    "numerical": "普呂弗編碼與解碼搭配最小堆積皆可於 $O(n \\log n)$ 完成（甚至利用指標掃描可達 $O(n)$），是演算法測試中均勻生成隨機樹的標準做法。",
+    "python": "# 將普呂弗序列還原為帶標號樹的邊集\ndef prufer_to_tree(code):\n    n = len(code) + 2\n    deg = [1] * (n + 1)\n    for x in code: deg[x] += 1\n    edges = []\n    for x in code:\n        leaf = next(i for i in range(1, n + 1) if deg[i] == 1)\n        edges.append((leaf, x))\n        deg[leaf] -= 1; deg[x] -= 1\n    u, v = [i for i in range(1, n + 1) if deg[i] == 1]\n    edges.append((u, v))\n    return edges\nprint('Tree edges from [4, 4, 4, 5]:', prufer_to_tree([4, 4, 4, 5]))",
+    "matlab": "n = 6; disp(['Cayley formula n^(n-2) = ', num2str(n^(n-2))]);",
+    "latex": "\\tau(K_n) = n^{n-2}",
+    "relatedIds": [
+      "DISC-18",
+      "DISC-69",
+      "LA-171"
+    ]
+  },
+  {
+    "id": "DISC-71",
+    "domain": "DISC",
+    "zh": "最小生成樹：克魯斯克爾與普林演算法",
+    "en": "Minimum Spanning Tree: Kruskal's & Prim's Algorithms",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-13 並查集（Union-Find）",
+      "DISC-69 生成樹"
+    ],
+    "applications": [
+      "光纖鋪設、電網布線成本最小化",
+      "單連結階層式聚類（Single-Linkage Clustering）與 TSP 2-近似演算法"
+    ],
+    "intuition": "在帶權連通無向圖中挑選總權重最小的生成樹（MST）：克魯斯克爾（Kruskal）按邊權由小到大排序、不成環就選入（搭配並查集）；普林（Prim）則從單一起點出發，每次以優先佇列貪婪吸納離目前樹最近的外部頂點。",
+    "definition": "切割性質（Cut Property）：橫跨任意頂點劃分 $(S, V \\setminus S)$ 的嚴格最輕邊必屬於每一棵 MST；Kruskal 複雜度為 $O(E \\log E)$，Prim 搭配二元堆積為 $O((V+E)\\log V)$（費波那契堆積為 $O(E + V \\log V)$）。",
+    "formula": "T^* = \\arg\\min_{T \\in \\mathcal{T}(G)} \\sum_{e \\in E(T)} w(e)",
+    "numerical": "由擬陣理論（LA-178），圖的無環邊集構成圖擬陣（Graphic Matroid），這正是為何純貪婪策略能保證求得全域最優 MST 的深層代數原因。",
+    "python": "def kruskal(n, edges):\n    parent = list(range(n))\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]; x = parent[x]\n        return x\n    mst, total = [], 0\n    for w, u, v in sorted(edges):\n        ru, rv = find(u), find(v)\n        if ru != rv:\n            parent[ru] = rv; mst.append((u, v, w)); total += w\n    return total, mst\nprint(kruskal(4, [(1,0,1),(4,0,2),(3,1,2),(2,1,3),(5,2,3)]))",
+    "matlab": "G = graph([1 1 2 2 3], [2 3 3 4 4], [1 4 3 2 5]);\nT = minspantree(G); disp(sum(T.Edges.Weight));",
+    "latex": "T^* = \\arg\\min_{T \\in \\mathcal{T}(G)} \\sum_{e \\in E(T)} w(e)",
+    "relatedIds": [
+      "DISC-13",
+      "DISC-69",
+      "DISC-72",
+      "LA-178"
+    ]
+  },
+  {
+    "id": "DISC-72",
+    "domain": "DISC",
+    "zh": "單源最短路徑：戴克斯特拉演算法",
+    "en": "Dijkstra's Shortest Path Algorithm",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-65 BFS",
+      "DISC-71 最小生成樹"
+    ],
+    "applications": [
+      "GPS 地圖導航（結合啟發函數升級為 A* 搜尋）",
+      "網際網路 OSPF 路由協定"
+    ],
+    "intuition": "對所有邊權「非負」的加權圖，戴克斯特拉演算法像擴散波面般每次從優先佇列取出目前距離起點最近的未定案頂點 $u$，並嘗試透過 $u$ 鬆弛（Relax）其所有鄰居的距離；因無負權邊，出隊當下的距離即永遠鎖定為最終最短距離！",
+    "definition": "鬆弛操作：對邊 $(u, v)$，若 $d[u] + w(u, v) < d[v]$ 則更新 $d[v] \\leftarrow d[u] + w(u, v)$；搭配二元堆積時間複雜度為 $O((|V| + |E|) \\log |V|)$。",
+    "formula": "d[v] \\leftarrow \\min\\bigl(d[v],\\; d[u] + w(u, v)\\bigr) \\qquad (w(u, v) \\ge 0)",
+    "numerical": "一旦圖中存在負權邊，已鎖定的頂點距離可能被後續負邊拉低而導致演算法給出錯誤結果，此時必須改用貝爾曼-福特演算法（DISC-73）。",
+    "python": "import heapq\ndef dijkstra(adj, s):\n    dist = {s: 0}; pq = [(0, s)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]: continue\n        for v, w in adj[u]:\n            nd = d + w\n            if nd < dist.get(v, float('inf')):\n                dist[v] = nd; heapq.heappush(pq, (nd, v))\n    return dist\nadj = {0:[(1,4),(2,1)], 1:[(3,1)], 2:[(1,2),(3,5)], 3:[]}\nprint('Shortest distances:', dijkstra(adj, 0))",
+    "matlab": "G = digraph([1 1 2 3 3], [2 3 4 2 4], [4 1 1 2 5]);\ndisp(distances(G, 1));",
+    "latex": "d[v] = \\min_{(u, v) \\in E} \\bigl(d[u] + w(u, v)\\bigr)",
+    "relatedIds": [
+      "DISC-65",
+      "DISC-71",
+      "DISC-73",
+      "DISC-74"
+    ]
+  },
+  {
+    "id": "DISC-73",
+    "domain": "DISC",
+    "zh": "負權邊最短路徑：貝爾曼-福特演算法",
+    "en": "Bellman-Ford Shortest Path Algorithm",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-72 戴克斯特拉演算法"
+    ],
+    "applications": [
+      "外匯市場無風險套利循環（負權環）偵測",
+      "差分約束系統求解與 RIP 距離向量路由協定"
+    ],
+    "intuition": "不含負權環的簡單路徑最多只有 $|V| - 1$ 條邊！因此只要對全圖所有邊重複執行 $|V| - 1$ 輪全面鬆弛，必能求出正確單源最短路徑（即使含負權邊）；若第 $|V|$ 輪仍能繼續縮短距離，就鐵定抓到「負權環」！",
+    "definition": "動態規劃狀態 $d^{(k)}[v]$ 表至多經 $k$ 條邊之最短距，轉移式 $d^{(k)}[v] = \\min(d^{(k-1)}[v], \\min_{(u,v)}\\,(d^{(k-1)}[u] + w(u,v)))$，時間複雜度 $O(|V||E|)$。",
+    "formula": "d^{(k)}[v] = \\min\\left(d^{(k-1)}[v],\\; \\min_{(u, v) \\in E} \\bigl(d^{(k-1)}[u] + w(u, v)\\bigr)\\right)",
+    "numerical": "在外匯匯率圖中將邊權取負對數 $w(u, v) = -\\ln(\\text{rate}_{u\\to v})$，乘積大於 $1$ 的套利圈即完美轉化為權重和小於 $0$ 的負權環，直接由貝爾曼-福特偵測。",
+    "python": "def bellman_ford(n, edges, s):\n    dist = [float('inf')] * n; dist[s] = 0\n    for _ in range(n - 1):\n        for u, v, w in edges:\n            if dist[u] + w < dist[v]: dist[v] = dist[u] + w\n    has_neg_cycle = any(dist[u] + w < dist[v] for u, v, w in edges)\n    return dist, has_neg_cycle\nprint(bellman_ford(4, [(0,1,4),(0,2,5),(2,1,-3),(1,3,2)], 0))",
+    "matlab": "G = digraph([1 1 3 2], [2 3 2 4], [4 5 -3 2]);\ndisp(distances(G, 1, 'Method', 'mixed'));",
+    "latex": "d^{(k)}[v] = \\min\\Bigl(d^{(k-1)}[v],\\; \\min_{(u, v) \\in E}\\bigl(d^{(k-1)}[u] + w(u, v)\\bigr)\\Bigr)",
+    "relatedIds": [
+      "DISC-72",
+      "DISC-74"
+    ]
+  },
+  {
+    "id": "DISC-74",
+    "domain": "DISC",
+    "zh": "全點對最短路徑：佛洛伊德-沃舍爾演算法",
+    "en": "Floyd-Warshall All-Pairs Shortest Paths",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-17 沃舍爾遞移閉包演算法",
+      "DISC-72 戴克斯特拉演算法"
+    ],
+    "applications": [
+      "稠密圖全點對距離矩陣與圖中心度（Closeness Centrality）計算",
+      "熱帶半環（Min-Plus Algebra）矩陣運算原型"
+    ],
+    "intuition": "逐一允許頂點 $k = 1, 2, \\dots, n$ 作為中繼轉運站，比較「不經過 $k$ 的舊路徑」與「從 $i$ 先到 $k$ 再到 $j$ 的新路徑」何者較短；短短三層迴圈即算出全圖任意兩點間的最短距離！",
+    "definition": "動態規劃轉移方程式 $D^{(k)}_{ij} = \\min\\bigl(D^{(k-1)}_{ij},\\; D^{(k-1)}_{ik} + D^{(k-1)}_{kj}\\bigr)$，時間複雜度 $O(|V|^3)$，空間 $O(|V|^2)$；若最終對角元 $D_{ii} < 0$ 則存在負權環。",
+    "formula": "D^{(k)}_{ij} = \\min\\Bigl(D^{(k-1)}_{ij},\\; D^{(k-1)}_{ik} + D^{(k-1)}_{kj}\\Bigr)",
+    "numerical": "對於大規模稀疏圖求全點對最短路徑，應改用約翰遜演算法（Johnson's Algorithm：一次 Bellman-Ford 重賦權消除負邊 + $|V|$ 次 Dijkstra），複雜度降至 $O(V^2 \\log V + VE)$。",
+    "python": "import numpy as np\ninf = 1e9\nD = np.array([[0, 3, inf, 7], [8, 0, 2, inf], [5, inf, 0, 1], [2, inf, inf, 0]], dtype=float)\nfor k in range(len(D)):\n    D = np.minimum(D, D[:, [k]] + D[[k], :])\nprint('All-pairs shortest paths:\\n', D)",
+    "matlab": "G = digraph([1 1 2 2 3 3 4], [2 4 1 3 1 4 1], [3 7 8 2 5 1 2]);\ndisp(distances(G));",
+    "latex": "D^{(k)}_{ij} = \\min\\bigl(D^{(k-1)}_{ij},\\; D^{(k-1)}_{ik} + D^{(k-1)}_{kj}\\bigr)",
+    "relatedIds": [
+      "DISC-17",
+      "DISC-72",
+      "DISC-73"
+    ]
+  },
+  {
+    "id": "DISC-75",
+    "domain": "DISC",
+    "zh": "平面圖與歐拉多面體公式",
+    "en": "Planar Graphs & Euler's Polyhedral Formula",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-69 樹與生成樹"
+    ],
+    "applications": [
+      "印刷電路板（PCB）單層無交叉走線設計",
+      "證明五種柏拉圖正多面體唯一性與邊數上界 $E \\le 3V - 6$"
+    ],
+    "intuition": "能畫在平面上使任意兩條邊皆不在頂點以外交叉的圖稱為平面圖；任何連通平面圖（或凸多面體）無論怎麼變形，其頂點數 $V$、邊數 $E$ 與面數 $F$（含外部無界面）永遠遵守神奇拓撲不變式 $V - E + F = 2$！",
+    "definition": "連通平面圖滿足 $V - E + F = 2$（一般含 $c$ 個連通分量時為 $V - E + F = 1 + c$）；對 $V \\ge 3$ 的簡單平面圖推得邊數上界 $E \\le 3V - 6$（無三角形時更緊為 $E \\le 2V - 4$），由此一步證出 $K_5$ 與 $K_{3,3}$ 皆非平面圖。",
+    "formula": "V - E + F = 2, \\qquad E \\le 3V - 6 \\; (V \\ge 3)",
+    "numerical": "由 $E \\le 3V - 6$ 與握手引理立刻推出任何簡單平面圖必存在一個度數 $\\le 5$ 的頂點，這是五色定理歸納證明的核心關鍵。",
+    "python": "# 驗證 $K_5$ (V=5, E=10) 與 $K_{3,3}$ (V=6, E=9, 無三角形) 違反平面圖邊數上界\nprint('K5 planar bound 10 <= 3*5-6?', 10 <= 3*5 - 6)\nprint('K3,3 triangle-free bound 9 <= 2*6-4?', 9 <= 2*6 - 4)",
+    "matlab": "disp([10 <= 3*5 - 6, 9 <= 2*6 - 4]);",
+    "latex": "V - E + F = 2, \\qquad |E| \\le 3|V| - 6",
+    "relatedIds": [
+      "DISC-61",
+      "DISC-69",
+      "DISC-76",
+      "DISC-77",
+      "GEO-145"
+    ]
+  },
+  {
+    "id": "DISC-76",
+    "domain": "DISC",
+    "zh": "庫拉托夫斯基定理與瓦格納定理",
+    "en": "Kuratowski's & Wagner's Theorems",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-75 平面圖與歐拉公式"
+    ],
+    "applications": [
+      "平面圖測試（Boyer-Myrvold 線性時間演算法）",
+      "羅伯遜-西摩圖次定理（Graph Minor Theorem）源頭"
+    ],
+    "intuition": "所有非平面圖背後的「唯二罪魁禍首」竟然就只有完全圖 $K_5$ 與三房三井圖 $K_{3,3}$！庫拉托夫斯基與瓦格納分別從「邊細分（拓撲同胚）」與「邊收縮（圖次 Graph Minor）」兩角度給出平面圖的完美充要刻畫。",
+    "definition": "庫拉托夫斯基定理：有限圖為平面圖若且唯若不含與 $K_5$ 或 $K_{3,3}$ 同胚（細分）的子圖；瓦格納定理：有限圖為平面圖若且唯若不含 $K_5$ 或 $K_{3,3}$ 作為圖次（Minor）。",
+    "formula": "G \\text{ 為平面圖} \\iff K_5, K_{3,3} \\not\\preceq_{\\text{minor}} G",
+    "numerical": "實務判定平面性不直接暴力枚舉 $K_5 / K_{3,3}$ 子圖，而是使用 Hopcroft-Tarjan 或 Boyer-Myrvold 演算法於 $O(|V|)$ 嚴格線性時間內同時輸出平面嵌入或庫拉托夫斯基反例見證。",
+    "python": "# 彼得森圖 (Petersen Graph, 10 點 15 邊) 收縮外圈對應內星的 5 條輻條即得 K5 minor，故非平面\nV, E = 10, 15\nprint('Petersen graph satisfies E <= 3V-6?', E <= 3*V - 6, 'yet non-planar (contains K5 minor)!')",
+    "matlab": "disp('Petersen graph has V=10, E=15 <= 24, yet contains K5 as a minor => non-planar');",
+    "latex": "G \\text{ planar} \\iff K_5, K_{3,3} \\not\\preceq_{\\text{minor}} G",
+    "relatedIds": [
+      "DISC-75",
+      "DISC-77"
+    ]
+  },
+  {
+    "id": "DISC-77",
+    "domain": "DISC",
+    "zh": "圖著色、色數與四色定理",
+    "en": "Graph Coloring, Chromatic Number & Four Color Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-66 雙部圖",
+      "DISC-75 平面圖"
+    ],
+    "applications": [
+      "編譯器暫存器分配（Register Allocation，Chaitin 演算法）",
+      "考程／基地台頻率無衝突排程"
+    ],
+    "intuition": "為圖的每個頂點塗色使相鄰兩點不同色，所需最少顏色數稱為色數 $\\chi(G)$；1976 年阿佩爾與哈肯借助電腦驗證完成百年難題「四色定理」：任何平面地圖（平面圖）至多只需 4 種顏色即可無衝突著色！",
+    "definition": "色數 $\\chi(G) = \\min\\{k : \\exists c: V \\to [k],\\; (u, v) \\in E \\implies c(u) \\ne c(v)\\}$；恆有下界 $\\chi(G) \\ge \\omega(G)$（最大團大小）與布魯克斯上界 $\\chi(G) \\le \\Delta(G) + 1$；平面圖恆滿足 $\\chi(G) \\le 4$。",
+    "formula": "\\omega(G) \\le \\chi(G) \\le \\Delta(G) + 1; \\qquad G \\text{ 平面圖} \\implies \\chi(G) \\le 4",
+    "numerical": "對一般圖判定是否可 $3$-著色（3-COLORING）即為 NP-完全問題；實務上編譯器與排程系統採用 DSATUR（最大飽和度優先）啟發式貪婪著色取得近乎最優解。",
+    "python": "# 貪婪圖著色演算法 (Greedy Coloring, 保證至多使用 Delta(G) + 1 色)\ndef greedy_color(adj):\n    color = {}\n    for u in adj:\n        used = {color[v] for v in adj[u] if v in color}\n        color[u] = next(c for c in range(len(adj)) if c not in used)\n    return color\nadj = {0:[1,2,3], 1:[0,2], 2:[0,1,3], 3:[0,2]}\nprint('Vertex colors:', greedy_color(adj))",
+    "matlab": "disp('Chromatic number bounds: omega(G) <= chi(G) <= Delta(G) + 1');",
+    "latex": "\\omega(G) \\le \\chi(G) \\le \\Delta(G) + 1",
+    "relatedIds": [
+      "DISC-66",
+      "DISC-75",
+      "DISC-76",
+      "DISC-99"
+    ]
+  },
+  {
+    "id": "DISC-78",
+    "domain": "DISC",
+    "zh": "雙部圖匹配與霍爾婚姻定理",
+    "en": "Bipartite Matching & Hall's Marriage Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-66 雙部圖"
+    ],
+    "applications": [
+      "人員-工作指派問題（匈牙利演算法 Hungarian Algorithm）",
+      "醫學院住院醫師配對（蓋爾-沙普利穩定婚姻演算法）"
+    ],
+    "intuition": "在雙部圖 $(U, W, E)$ 中找一組兩兩無共用頂點的邊稱為匹配；霍爾婚姻定理給出左側 $U$ 所有人皆能配對（飽和匹配）的極美充要條件：「任何 $k$ 人小團體共同認識的右側候選人總數，都不得少於 $k$ 人」！",
+    "definition": "雙部圖 $G = (U \\sqcup W, E)$ 存在飽和 $U$ 的匹配若且唯若 $\\forall S \\subseteq U,\\; |N(S)| \\ge |S|$（霍爾條件）；柯尼希定理進一步指出雙部圖的最大匹配數等於最小頂點覆蓋數 $\\nu(G) = \\tau(G)$。",
+    "formula": "\\exists\\, U\\text{-飽和匹配} \\iff \\forall S \\subseteq U,\\; |N(S)| \\ge |S|; \\qquad \\nu(G) = \\tau(G)",
+    "numerical": "求雙部圖最大匹配可用匈牙利增廣路徑法於 $O(VE)$ 完成，或以霍普克洛夫特-卡普（Hopcroft-Karp）演算法分層多路增廣加速至 $O(E\\sqrt{V})$。",
+    "python": "# 雙部圖最大匹配 (DFS 增廣路徑 / 匈牙利演算法)\ndef max_bipartite_matching(adj_u, n_w):\n    match_w = [-1] * n_w\n    def dfs(u, seen):\n        for w in adj_u[u]:\n            if not seen[w]:\n                seen[w] = True\n                if match_w[w] == -1 or dfs(match_w[w], seen):\n                    match_w[w] = u; return True\n        return False\n    return sum(dfs(u, [False]*n_w) for u in range(len(adj_u))), match_w\nprint(max_bipartite_matching([[0,1],[1,2],[0,2]], 3))",
+    "matlab": "% 可透過增設源點與匯點轉化為 MATLAB maxflow 求解雙部圖最大匹配\nG = digraph([1 1 1 2 2 3 3 4 4 5 6 7],[2 3 4 5 6 6 7 5 7 8 8 8], ones(1,12));\ndisp(maxflow(G, 1, 8));",
+    "latex": "\\forall S \\subseteq U,\\; |N(S)| \\ge |S|",
+    "relatedIds": [
+      "DISC-66",
+      "DISC-79"
+    ]
+  },
+  {
+    "id": "DISC-79",
+    "domain": "DISC",
+    "zh": "最大流最小割定理（福特-富爾克森）",
+    "en": "Max-Flow Min-Cut Theorem & Ford-Fulkerson",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "space-graph",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-64 門格爾定理",
+      "DISC-65 BFS"
+    ],
+    "applications": [
+      "電信骨幹頻寬與物流瓶頸最佳化",
+      "電腦視覺影像前景-背景分割（Graph Cut）與雙部圖最大匹配"
+    ],
+    "intuition": "水流從源點 $s$ 經由具容量上限的管網流向匯點 $t$，最多能送出多少流量？最大流最小割定理給出線性規劃強對偶的離散化身：「整個網路的最大可行流量，精確等於切斷 $s$ 與 $t$ 所需切開的最小瓶頸割邊總容量」！",
+    "definition": "對容量網路 $(G, c, s, t)$，可行流滿足容量限制與中間節點流量守恆；殘餘網路無 $s \\to t$ 增廣路徑 $\\iff$ 達到最大流 $|f^*| = \\min_{(S, T)} c(S, T)$。Edmonds-Karp（BFS 選最短增廣路）複雜度為 $O(VE^2)$，Dinic 演算法為 $O(V^2 E)$。",
+    "formula": "\\max_{f} |f| = \\min_{(S, T)\\text{-cut}} \\sum_{u \\in S,\\, v \\in T} c(u, v)",
+    "numerical": "整數容量網路存在全整數最大流（整數性定理 Integrality Theorem），這使最大流能無縫求解組合匹配、門格爾不相交路徑與專案選擇（最大權閉合子圖）問題。",
+    "python": "from collections import deque\ndef edmonds_karp(cap, s, t):\n    n = len(cap); flow = 0\n    res = [row[:] for row in cap]\n    while True:\n        parent = [-1]*n; parent[s] = s; q = deque([s])\n        while q and parent[t] == -1:\n            u = q.popleft()\n            for v in range(n):\n                if parent[v] == -1 and res[u][v] > 0:\n                    parent[v] = u; q.append(v)\n        if parent[t] == -1: break\n        push = float('inf'); v = t\n        while v != s: u = parent[v]; push = min(push, res[u][v]); v = u\n        v = t\n        while v != s: u = parent[v]; res[u][v] -= push; res[v][u] += push; v = u\n        flow += push\n    return flow\ncap = [[0,10,10,0],[0,0,2,8],[0,0,0,10],[0,0,0,0]]\nprint('Max flow:', edmonds_karp(cap, 0, 3))",
+    "matlab": "G = digraph([1 1 2 2 3], [2 3 3 4 4], [10 10 2 8 10]);\n[mf, ~, cs, ct] = maxflow(G, 1, 4); disp(mf);",
+    "latex": "\\max |f| = \\min_{(S, T)} c(S, T)",
+    "relatedIds": [
+      "DISC-64",
+      "DISC-65",
+      "DISC-78",
+      "LA-168"
+    ]
+  },
+  {
+    "id": "DISC-80",
+    "domain": "DISC",
+    "zh": "拉姆齊理論與圖蘭極值圖定理",
+    "en": "Ramsey Theory & Turán's Extremal Graph Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-19 鴿籠原理",
+      "DISC-24 二項式定理"
+    ],
+    "applications": [
+      "證明「完全的混亂不可能存在」（規模夠大必現有序子結構）",
+      "DISC-86 機率方法求拉姆齊數指數下界"
+    ],
+    "intuition": "經典派對問題：只要聚會至少有 6 個人，必定存在 3 人彼此全認識、或 3 人彼此全不認識（$R(3, 3) = 6$）！拉姆齊定理保證將足夠大完全圖的邊二著色必出現單色團；圖蘭定理則給出不含 $K_{r+1}$ 子團的圖最多能擁有的邊數極值。",
+    "definition": "拉姆齊數 $R(s, t)$ 滿足上界 $R(s, t) \\le \\binom{s+t-2}{s-1}$；圖蘭定理指出不含 $K_{r+1}$ 的 $n$ 頂點圖邊數至多為 $\\left(1 - \\frac{1}{r}\\right)\\frac{n^2}{2}$（特例無三角形圖曼特爾定理 $E \\le \\lfloor n^2 / 4 \\rfloor$）。",
+    "formula": "R(s, t) \\le R(s-1, t) + R(s, t-1) \\le \\binom{s+t-2}{s-1}, \\qquad |E(G)| \\le \\left(1 - \\frac{1}{r}\\right)\\frac{n^2}{2}",
+    "numerical": "雖然 $R(3,3)=6, R(4,4)=18$，但連 $R(5,5)$ 的精確值至今仍未知（僅知 $43 \\le R(5,5) \\le 46$），正如厄多斯名言：「算 $R(5,5)$ 須動員全人類與電腦，算 $R(6,6)$ 則不如先備戰外星人」。",
+    "python": "import math\n# 計算拉姆齊數的厄多斯-塞凱賴什上界與圖蘭無三角形圖邊數上界\nprint('Upper bound R(4,4) <=', math.comb(4 + 4 - 2, 4 - 1), '(exact = 18)')\nprint('Mantel max edges for triangle-free n=10:', (10**2) // 4)",
+    "matlab": "disp([nchoosek(6, 3), floor(10^2 / 4)]);",
+    "latex": "R(s, t) \\le \\binom{s + t - 2}{s - 1}, \\qquad e(G) \\le \\left(1 - \\frac{1}{r}\\right)\\frac{n^2}{2}",
+    "relatedIds": [
+      "DISC-19",
+      "DISC-24",
+      "DISC-86"
+    ]
+  },
+  {
+    "id": "DISC-81",
+    "domain": "DISC",
+    "zh": "離散機率空間與條件機率",
+    "en": "Discrete Probability Spaces & Conditional Probability",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-11 集合運算",
+      "DISC-27 容斥原理"
+    ],
+    "applications": [
+      "隨機演算法成功機率分析",
+      "DISC-82 貝氏定理與機器學習分類推論"
+    ],
+    "intuition": "離散機率為有限或可數樣本空間 $\\Omega$ 的每個基本結果賦予非負權重（總和為 1）；條件機率 $P(A \\mid B)$ 幾何上就是將宇宙縮小至事件 $B$ 已發生的子空間中，重新計算 $A \\cap B$ 所佔比例。",
+    "definition": "柯爾莫哥洛夫公理：$P(A) \\ge 0$、$P(\\Omega)=1$、互斥事件可數可加；條件機率 $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}$（$P(B) > 0$）；兩事件獨立若且唯若 $P(A \\cap B) = P(A)P(B)$。",
+    "formula": "P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\qquad A \\perp B \\iff P(A \\cap B) = P(A)P(B)",
+    "numerical": "演算法分析中最常使用布爾聯集界（Union Bound）：$P(\\bigcup_i E_i) \\le \\sum_i P(E_i)$，無需假設事件獨立即可快速壓低失敗總機率。",
+    "python": "# 生日悖論：計算 n 人中至少兩人生日相同的精確機率\ndef birthday_collision(n):\n    p_diff = 1.0\n    for i in range(n): p_diff *= (365 - i) / 365\n    return 1.0 - p_diff\nprint('n=23 collision prob:', round(birthday_collision(23), 4))",
+    "matlab": "n = 23; p = 1 - prod((365:-1:365-n+1) / 365); disp(p);",
+    "latex": "P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\qquad P\\!\\left(\\bigcup_i E_i\\right) \\le \\sum_i P(E_i)",
+    "relatedIds": [
+      "DISC-11",
+      "DISC-27",
+      "DISC-82",
+      "DISC-83"
+    ]
+  },
+  {
+    "id": "DISC-82",
+    "domain": "DISC",
+    "zh": "貝氏定理與全機率公式",
+    "en": "Bayes' Theorem & Law of Total Probability",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-81 離散機率空間與條件機率"
+    ],
+    "applications": [
+      "垃圾郵件單純貝氏過濾器與醫學篩檢偽陽性分析",
+      "貝氏統計參數更新與機器人定位濾波器"
+    ],
+    "intuition": "貝氏定理是「拿到新證據 $B$ 後，如何理性更新對假設 $H$ 信念」的數學引擎：將先驗機率 $P(H)$ 乘上證據似然度 $P(B \\mid H)$，再除以由全機率公式算出的證據總機率 $P(B)$，即得後驗機率 $P(H \\mid B)$。",
+    "definition": "若 $\\{H_1, \\dots, H_n\\}$ 為樣本空間之一劃分，則全機率公式為 $P(B) = \\sum_{i=1}^n P(B \\mid H_i)P(H_i)$，貝氏定理給出 $P(H_k \\mid B) = \\frac{P(B \\mid H_k)P(H_k)}{\\sum_i P(B \\mid H_i)P(H_i)}$。",
+    "formula": "P(H_k \\mid B) = \\frac{P(B \\mid H_k) P(H_k)}{\\sum_{i=1}^{n} P(B \\mid H_i) P(H_i)}",
+    "numerical": "當疾病盛行率極低（如 $0.1\\%$）時，即使檢驗靈敏度與特異度皆達 $99\\%$，檢測呈陽性者的真實患病後驗機率仍僅約 $9\\%$（基率謬誤 Base Rate Fallacy）；數值計算多特徵貝氏分類時皆取對數機率相加防下溢。",
+    "python": "# 罕見疾病篩檢貝氏後驗機率 (盛行率 0.1%, 靈敏度 99%, 特異度 99%)\np_D, p_pos_D, p_pos_notD = 0.001, 0.99, 0.01\np_D_given_pos = (p_pos_D * p_D) / (p_pos_D * p_D + p_pos_notD * (1 - p_D))\nprint('Posterior P(Disease | +):', round(p_D_given_pos, 4))",
+    "matlab": "pD = 0.001; post = (0.99*pD) / (0.99*pD + 0.01*(1-pD)); disp(post);",
+    "latex": "P(H \\mid B) = \\frac{P(B \\mid H)P(H)}{P(B)}",
+    "relatedIds": [
+      "DISC-81",
+      "DISC-83"
+    ]
+  },
+  {
+    "id": "DISC-83",
+    "domain": "DISC",
+    "zh": "離散隨機變數與期望值線性性",
+    "en": "Discrete Random Variables & Linearity of Expectation",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-81 離散機率空間"
+    ],
+    "applications": [
+      "快速排序（Randomized Quicksort）期望比較次數 $O(n \\log n)$ 證明",
+      "優惠券收集問題（Coupon Collector）與隨機變數指示器法"
+    ],
+    "intuition": "期望值是隨機變數長期重複試驗的加權平均；其中「期望值線性性」是離散機率最強大的魔法：無論 $X_1, \\dots, X_n$ 彼此如何複雜相依，總和的期望值永遠等於各自期望值之和！將複雜計數拆為 0/1 指示器隨機變數即可秒解難題。",
+    "definition": "離散隨機變數期望值 $\\mathbb{E}[X] = \\sum_x x\\, P(X = x)$；對任意（不需獨立）隨機變數與常數恆有 $\\mathbb{E}[\\sum_i a_i X_i] = \\sum_i a_i \\mathbb{E}[X_i]$；僅當獨立時才有 $\\mathbb{E}[XY] = \\mathbb{E}[X]\\mathbb{E}[Y]$。",
+    "formula": "\\mathbb{E}\\!\\left[\\sum_{i=1}^{n} a_i X_i\\right] = \\sum_{i=1}^{n} a_i \\mathbb{E}[X_i]",
+    "numerical": "經典例子：隨機將 $n$ 頂帽子發還給 $n$ 人，設指示器 $I_k = 1$ 表第 $k$ 人拿回自己帽子（機率 $1/n$），即使各人極度相依，平均拿對人數仍瞬間得出 $\\mathbb{E}[\\sum I_k] = n \\cdot (1/n) = 1$（與 $n$ 無關）！",
+    "python": "# 計算優惠券收集問題集齊 n=50 種卡片的期望抽數: n * H_n\nn = 50\nexpected_draws = n * sum(1.0 / k for k in range(1, n + 1))\nprint(f'Expected draws for n={n}:', round(expected_draws, 2))",
+    "matlab": "n = 50; disp(n * sum(1 ./ (1:n)));",
+    "latex": "\\mathbb{E}\\!\\left[\\sum_{i=1}^{n} X_i\\right] = \\sum_{i=1}^{n} \\mathbb{E}[X_i]",
+    "relatedIds": [
+      "DISC-28",
+      "DISC-81",
+      "DISC-84",
+      "DISC-86"
+    ]
+  },
+  {
+    "id": "DISC-84",
+    "domain": "DISC",
+    "zh": "變異數、馬可夫與切比雪夫不等式",
+    "en": "Variance, Markov's & Chebyshev's Inequalities",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-83 期望值線性性"
+    ],
+    "applications": [
+      "弱大數法則（WLLN）極簡證明",
+      "拉斯維加斯隨機演算法超時機率估計與串流估計演算法"
+    ],
+    "intuition": "只知道平均數（期望值）時，馬可夫不等式保證非負隨機變數遠超平均值的尾端機率不會太大；若再多知道離散程度（變異數 $\\operatorname{Var}(X)$），切比雪夫不等式立刻將偏離均值的機率壓低至平方反比 $1/k^2$！",
+    "definition": "變異數 $\\operatorname{Var}(X) = \\mathbb{E}[(X-\\mu)^2] = \\mathbb{E}[X^2] - \\mu^2$；馬可夫不等式（$X \\ge 0, a > 0$）：$P(X \\ge a) \\le \\frac{\\mathbb{E}[X]}{a}$；切比雪夫不等式：$P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}$。",
+    "formula": "P(X \\ge a) \\le \\frac{\\mathbb{E}[X]}{a}, \\qquad P(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}",
+    "numerical": "當隨機變數僅滿足「兩兩獨立（Pairwise Independent）」而非完全獨立時，切爾諾夫界不適用，但切比雪夫不等式依然完全有效，這使它成為去隨機化與雜湊表分析的利器。",
+    "python": "# 比較二項分布 B(100, 0.5) 偏離均值 >= 15 的真實機率與切比雪夫上界\nimport math\nn, p = 100, 0.5\nmu, var = n*p, n*p*(1-p)\nchebyshev_bound = var / (15**2)\nexact = sum(math.comb(n, k) * (0.5**n) for k in range(n+1) if abs(k - mu) >= 15)\nprint(f'Exact={exact:.5f}, Chebyshev bound={chebyshev_bound:.4f}')",
+    "matlab": "var_X = 100*0.5*0.5; disp(var_X / 15^2);",
+    "latex": "P(X \\ge a) \\le \\frac{\\mathbb{E}[X]}{a}, \\qquad P(|X - \\mu| \\ge t) \\le \\frac{\\operatorname{Var}(X)}{t^2}",
+    "relatedIds": [
+      "DISC-83",
+      "DISC-85"
+    ]
+  },
+  {
+    "id": "DISC-85",
+    "domain": "DISC",
+    "zh": "切爾諾夫界與霍夫丁不等式",
+    "en": "Chernoff Bounds & Hoeffding's Inequality",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence",
+      "opt-variational"
+    ],
+    "prerequisites": [
+      "DISC-84 馬可夫與切比雪夫不等式"
+    ],
+    "applications": [
+      "隨機負載平衡（球入箱最大負載分析）與隨機化路由",
+      "機器學習 PAC 學習樣本複雜度上界證明"
+    ],
+    "intuition": "當總和 $X = \\sum_{i=1}^n X_i$ 由彼此「獨立」的隨機變數相加而成時，偏離平均值的尾端機率不再只是切比雪夫的多項式衰減，而是以「指數級速度」急速崩跌！其證明精髓是對指數動差生成函數 $e^{tX}$ 套用馬可夫不等式並對參數 $t$ 最佳化。",
+    "definition": "對獨立伯努利變數和 $X = \\sum X_i$（$\\mu = \\mathbb{E}[X]$）與 $0 < \\delta < 1$，乘法切爾諾夫界給出 $P(|X - \\mu| \\ge \\delta \\mu) \\le 2\\exp(-\\delta^2 \\mu / 3)$；霍夫丁不等式對獨立有界變數 $X_i \\in [a_i, b_i]$ 給出 $P(|X - \\mu| \\ge t) \\le 2\\exp\\!\\left(-\\frac{2t^2}{\\sum (b_i-a_i)^2}\\right)$。",
+    "formula": "P(|X - \\mu| \\ge \\delta\\mu) \\le 2e^{-\\delta^2\\mu / 3}, \\qquad P(|X - \\mu| \\ge t) \\le 2\\exp\\!\\left(-\\frac{2t^2}{\\sum_{i=1}^n (b_i - a_i)^2}\\right)",
+    "numerical": "透過切爾諾夫界可立即證明：將弱隨機演算法（如 BPP，單次正確率 $2/3$）獨立重複 $O(\\log(1/\\varepsilon))$ 次並取多數決，錯誤率即指數壓低至 $\\varepsilon$ 以下。",
+    "python": "import math\n# 比較 B(100, 0.5) 偏離均值 >= 15 的霍夫丁指數上界 (遠緊於切比雪夫 0.1111)\nn, t = 100, 15\nhoeffding = 2 * math.exp(-2 * t**2 / n)\nprint('Hoeffding bound:', round(hoeffding, 5))",
+    "matlab": "n = 100; t = 15; disp(2 * exp(-2 * t^2 / n));",
+    "latex": "P(|X - \\mu| \\ge t) \\le 2\\exp\\!\\left(-\\frac{2t^2}{\\sum (b_i - a_i)^2}\\right)",
+    "relatedIds": [
+      "DISC-84",
+      "DISC-86",
+      "DISC-100"
+    ]
+  },
+  {
+    "id": "DISC-86",
+    "domain": "DISC",
+    "zh": "機率方法與羅瓦茲局部引理",
+    "en": "The Probabilistic Method & Lovász Local Lemma",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-80 拉姆齊理論",
+      "DISC-83 期望值線性性"
+    ],
+    "applications": [
+      "厄多斯證明拉姆齊數指數下界 $R(k, k) > 2^{k/2}$",
+      "證明任何圖皆存在至少切斷半數邊的割（Max-Cut 1/2 近似）",
+      "$k$-SAT 可滿足性條件與莫澤-塔多斯構造演算法"
+    ],
+    "intuition": "保羅·厄多斯開創的革命性證明思想：要證明某個確定性組合結構「存在」，只需定義一個隨機構造並證明它滿足條件的機率嚴格大於 0（哪怕只有 $10^{-100}$），就保證它鐵定存在！羅瓦茲局部引理（LLL）更允許在大量壞事件「僅具局部稀疏相依」時，保證所有壞事件同時不發生的機率仍大於 0。",
+    "definition": "第一動差法：$P(X > 0) > 0 \\implies$ 存在滿足結構；對稱版羅瓦茲局部引理：若每個壞事件 $A_i$ 機率至多 $p$ 且最多與 $d$ 個其他壞事件相依，當 $e \\cdot p (d + 1) \\le 1$ 時，恆有 $P(\\bigcap_i \\overline{A_i}) > 0$。",
+    "formula": "e \\cdot p (d + 1) \\le 1 \\implies P\\!\\left(\\bigcap_{i=1}^{m} \\overline{A_i}\\right) > 0; \\qquad R(k, k) > \\frac{k}{e\\sqrt{2}} 2^{k/2}",
+    "numerical": "原本羅瓦茲局部引理純屬非構造性存在證明；2010 年莫澤與塔多斯（Moser-Tardos）給出極簡「遇到違反壞事件就重抽相關變數」的隨機演算法，證明其期望步數為多項式時間！",
+    "python": "import math\n# 厄多斯機率方法: 驗證隨機二著色 K_n 避免單色 K_k 的條件 C(n,k)*2^(1 - C(k,2)) < 1\nfor k in [4, 5, 6]:\n    n = int(2**(k / 2))\n    bad_expected = math.comb(n, k) * (2**(1 - math.comb(k, 2)))\n    print(f'k={k}, n={n}: E[monochromatic K_k] = {bad_expected:.4f} < 1 => R(k,k) > {n}')",
+    "matlab": "for k = [4 5 6], n = floor(2^(k/2)); fprintf('k=%d, n=%d, E=%.4f\\n', k, n, nchoosek(n,k)*2^(1-nchoosek(k,2))); end",
+    "latex": "e\\, p (d + 1) \\le 1 \\implies P\\!\\left(\\bigcap_i \\overline{A_i}\\right) > 0",
+    "relatedIds": [
+      "DISC-80",
+      "DISC-83",
+      "DISC-85",
+      "DISC-87"
+    ]
+  },
+  {
+    "id": "DISC-87",
+    "domain": "DISC",
+    "zh": "隨機圖模型（厄多斯-雷尼模型）",
+    "en": "Random Graphs: Erdős-Rényi Model",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph",
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-61 無向圖",
+      "DISC-85 切爾諾夫界"
+    ],
+    "applications": [
+      "網路相變（巨型連通分量誕生）與滲流理論（Percolation）",
+      "社交網路與小世界／無尺度網路基準對照模型"
+    ],
+    "intuition": "在 $n$ 個頂點上，讓每對頂點以機率 $p$ 獨立連邊即得隨機圖 $G(n, p)$；當連線機率 $p$ 跨越臨界閾值時，圖的宏觀拓撲性質會像水結冰般發生劇烈「相變」：在 $p = 1/n$ 處瞬間湧現涵蓋線性比例頂點的巨型連通分量，在 $p = (\\ln n)/n$ 處全圖瞬間完全連通！",
+    "definition": "在 $G(n, p)$ 中，平均度數 $c = np$：(1) $c < 1$ 時最大連通分量僅 $O(\\log n)$；(2) $c > 1$ 時幾乎必然出現唯一 $\\Theta(n)$ 巨型連通分量；(3) 連通性與無孤立點的尖銳閾值為 $p^*(n) = \\frac{\\ln n}{n}$。",
+    "formula": "G(n, p): \\quad p_{\\text{giant}} = \\frac{1}{n}, \\qquad p_{\\text{conn}} = \\frac{\\ln n}{n}",
+    "numerical": "隨機圖 $G(n, p)$ 的度數分布當 $n \\to \\infty, np = \\lambda$ 時收斂至泊松分布 $\\operatorname{Poisson}(\\lambda)$，與真實網際網路的冪律（Power-Law）長尾度數分布形成鮮明對比。",
+    "python": "import numpy as np\n# 模擬 G(n=200, p) 在 p=0.5/n (亞臨界) 與 p=2/n (超臨界) 的平均度數\nfor c in [0.5, 2.0]:\n    n = 200; p = c / n\n    A = np.triu(np.random.rand(n, n) < p, 1)\n    A = A + A.T\n    print(f'c={c}: empirical avg degree = {A.sum(axis=1).mean():.2f}')",
+    "matlab": "n = 200; p = 2/n; A = triu(rand(n) < p, 1); A = A + A';\ndisp(mean(sum(A, 2)));",
+    "latex": "p_{\\text{giant}}(n) = \\frac{1}{n}, \\qquad p_{\\text{connected}}(n) = \\frac{\\ln n}{n}",
+    "relatedIds": [
+      "DISC-64",
+      "DISC-85",
+      "DISC-86"
+    ]
+  },
+  {
+    "id": "DISC-88",
+    "domain": "DISC",
+    "zh": "離散時間馬可夫鏈與穩態分布",
+    "en": "Discrete-Time Markov Chains & Stationary Distribution",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "svd-eigen",
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "DISC-81 條件機率",
+      "LA-72 馬可夫鏈與佩龍-弗羅貝尼烏斯定理"
+    ],
+    "applications": [
+      "Google PageRank 網頁權重演算法",
+      "馬可夫鏈蒙地卡羅（MCMC / Metropolis-Hastings）高維採樣"
+    ],
+    "intuition": "「未來只取決於現在，與過去無關」的無記憶隨機狀態轉移過程；其轉移機率寫成列和為 1 的隨機矩陣 $P$，只要系統不可約且非週期，無論從哪個初始狀態出發，經過足夠多步後分布必然收斂到唯一的左特徵向量穩態分布 $\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}$！",
+    "definition": "馬可夫性質：$P(X_{t+1}=j \\mid X_t=i, \\dots, X_0) = P(X_{t+1}=j \\mid X_t=i) = P_{ij}$；不可約且非週期有限鏈存在唯一穩態分布 $\\boldsymbol{\\pi}$ 滿足 $\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}, \\sum_i \\pi_i = 1$，且 $k$ 步轉移矩陣 $P^k \\to \\mathbf{1}\\boldsymbol{\\pi}$。",
+    "formula": "\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}, \\qquad \\sum_{i} \\pi_i = 1, \\qquad \\lim_{k \\to \\infty} P^k = \\mathbf{1}\\boldsymbol{\\pi}",
+    "numerical": "收斂速度（混合時間 Mixing Time）完全由轉移矩陣第二大特徵值模長 $|\\lambda_2|$ 的譜間隙 $1 - |\\lambda_2|$ 控制（詳見擴展圖 LA-174）。",
+    "python": "import numpy as np\nP = np.array([[0.7, 0.3], [0.4, 0.6]])\n# 以冪迭代求穩態分布 pi P = pi\npi = np.array([1.0, 0.0])\nfor _ in range(50): pi = pi @ P\nprint('Stationary distribution:', np.round(pi, 6), 'exact: [4/7, 3/7]')",
+    "matlab": "P = [0.7 0.3; 0.4 0.6]; pi = [1 0] * (P^50); disp(pi);",
+    "latex": "\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}, \\qquad \\lim_{k \\to \\infty} \\boldsymbol{\\pi}^{(0)} P^k = \\boldsymbol{\\pi}",
+    "relatedIds": [
+      "DISC-81",
+      "LA-72",
+      "LA-173",
+      "LA-174"
+    ]
+  },
+  {
+    "id": "DISC-89",
+    "domain": "DISC",
+    "zh": "資訊熵與霍夫曼最佳前綴編碼",
+    "en": "Shannon Entropy & Huffman Coding",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-69 樹",
+      "DISC-83 期望值"
+    ],
+    "applications": [
+      "無損資料壓縮（ZIP / DEFLATE / JPEG / MP3 核心階段）",
+      "決策樹資訊增益分裂準則與交叉熵損失函數"
+    ],
+    "intuition": "夏農熵 $H(X)$ 量測離散隨機信源平均每個符號蘊含的「驚訝度（不確定性）」，並確立了無損壓縮不可逾越的物理極限；霍夫曼演算法每次貪婪合併機率最小的兩棵子樹，構造出的前綴二元碼保證達到所有前綴碼中最短的平均編碼長度！",
+    "definition": "夏農熵 $H(X) = -\\sum_i p_i \\log_2 p_i$（位元）；克拉夫特不等式（Kraft Inequality）$\\sum_i 2^{-l_i} \\le 1$ 刻畫前綴碼存在性；霍夫曼最佳前綴碼平均長度 $L^*$ 滿足 $H(X) \\le L^* < H(X) + 1$。",
+    "formula": "H(X) = -\\sum_{i=1}^{n} p_i \\log_2 p_i, \\qquad H(X) \\le L_{\\text{Huffman}} < H(X) + 1",
+    "numerical": "霍夫曼編碼因每個符號必須分配整數個位元而可能與熵相差至多 1 位元；現代進階壓縮（如 Zstd / AV1）常改用算術編碼或非對稱數字系統（ANS）以逼近非整數位元極限。",
+    "python": "import heapq, math\nprobs = {'A': 0.5, 'B': 0.25, 'C': 0.125, 'D': 0.125}\nH = -sum(p * math.log2(p) for p in probs.values())\nheap = [[p, [sym, '']] for sym, p in probs.items()]\nheapq.heapify(heap)\nwhile len(heap) > 1:\n    lo, hi = heapq.heappop(heap), heapq.heappop(heap)\n    for pair in lo[1:]: pair[1] = '0' + pair[1]\n    for pair in hi[1:]: pair[1] = '1' + pair[1]\n    heapq.heappush(heap, [lo[0] + hi[0]] + lo[1:] + hi[1:])\ncodes = dict(heap[0][1:])\nL = sum(probs[s] * len(c) for s, c in codes.items())\nprint(f'Entropy H={H:.3f}, Avg len L={L:.3f}, Codes={codes}')",
+    "matlab": "p = [0.5 0.25 0.125 0.125]; H = -sum(p .* log2(p)); disp(H);",
+    "latex": "H(X) = -\\sum_{i} p_i \\log_2 p_i, \\qquad \\sum_{i} 2^{-l_i} \\le 1",
+    "relatedIds": [
+      "DISC-19",
+      "DISC-69",
+      "DISC-83"
+    ]
+  },
+  {
+    "id": "DISC-90",
+    "domain": "DISC",
+    "zh": "形式語言與喬姆斯基層級體系",
+    "en": "Formal Languages & Chomsky Hierarchy",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-10 結構歸納法",
+      "DISC-11 集合運算"
+    ],
+    "applications": [
+      "編譯器詞法分析（Type 3）與語法解析（Type 2）分層架構",
+      "計算理論計算機模型能力分類藍圖"
+    ],
+    "intuition": "在有限字母表 $\\Sigma$ 上，任何字串集合 $L \\subseteq \\Sigma^*$ 即為一種形式語言；語言學家喬姆斯基將所有形式文法與對應識別機器劃分為四層嚴格包含的同心圓：正規語言（有限自動機）$\\subset$ 上下文無關（下推自動機）$\\subset$ 上下文有關（線性有界自動機）$\\subset$ 遞迴可枚舉語言（圖靈機）。",
+    "definition": "喬姆斯基層級：$\\text{Type 3 (Regular)} \\subsetneq \\text{Type 2 (CFG)} \\subsetneq \\text{Type 1 (CSG)} \\subsetneq \\text{Type 0 (RE)}$，每一層級由產生式規則限制與對應自動機的記憶體型態精確定義。",
+    "formula": "\\mathcal{L}_{\\text{REG}} \\subsetneq \\mathcal{L}_{\\text{CFL}} \\subsetneq \\mathcal{L}_{\\text{CSL}} \\subsetneq \\mathcal{L}_{\\text{RE}}",
+    "numerical": "編譯器前端精準對應此分層：詞法分析器（Lexer）用 $O(n)$ 有限自動機切分 Token，語法分析器（Parser）用下推自動機解析巢狀括號與語法樹（例如 $a^n b^n$ 非正規但屬上下文無關）。",
+    "python": "# 生成字母表 {'a', 'b'} 長度 <= 3 的 Kleene 閉包 Sigma* 子集\nimport itertools\nSigma = ['a', 'b']\nkleene = [''.join(s) for L in range(4) for s in itertools.product(Sigma, repeat=L)]\nprint('Strings of length <= 3:', kleene)",
+    "matlab": "disp('Chomsky Hierarchy: Type 3 (FA) < Type 2 (PDA) < Type 1 (LBA) < Type 0 (TM)');",
+    "latex": "\\mathcal{L}_{\\text{REG}} \\subsetneq \\mathcal{L}_{\\text{CFL}} \\subsetneq \\mathcal{L}_{\\text{CSL}} \\subsetneq \\mathcal{L}_{\\text{RE}}",
+    "relatedIds": [
+      "DISC-10",
+      "DISC-91",
+      "DISC-94",
+      "DISC-95"
+    ]
+  },
+  {
+    "id": "DISC-91",
+    "domain": "DISC",
+    "zh": "確定性與非確定性有限狀態自動機（DFA / NFA）",
+    "en": "Deterministic & Nondeterministic Finite Automata",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-11 冪集",
+      "DISC-90 形式語言"
+    ],
+    "applications": [
+      "網路協定狀態機（TCP）、硬體控制器與詞法掃描器",
+      "KMP 與 Aho-Corasick 多模式字串匹配自動機"
+    ],
+    "intuition": "有限狀態自動機是一台沒有額外記憶體、僅靠有限個狀態轉移讀入字串的極簡機器：DFA 每步轉移唯一確定；NFA 則允許同時「分身」走向多個狀態或空字元 $\\varepsilon$-跳躍——令人驚訝的是，拉賓-史考特子集構造法證明 NFA 與 DFA 的識別能力完全等價！",
+    "definition": "DFA 為五元組 $(Q, \\Sigma, \\delta, q_0, F)$，其中 $\\delta: Q \\times \\Sigma \\to Q$；NFA 之轉移函數為 $\\delta: Q \\times (\\Sigma \\cup \\{\\varepsilon\\}) \\to \\mathcal{P}(Q)$；經冪集構造（Subset Construction）可將 $n$ 狀態 NFA 轉為至多 $2^n$ 狀態的等價 DFA。",
+    "formula": "M = (Q, \\Sigma, \\delta, q_0, F), \\qquad L(\\text{NFA}) = L(\\text{DFA}) = \\mathcal{L}_{\\text{REG}}",
+    "numerical": "雖然 NFA 轉 DFA 最壞會發生 $2^n$ 狀態指數膨脹，但直接模擬 $m$ 狀態 NFA 掃描長度 $n$ 的字串（動態維護當前活躍狀態集合）僅需 $O(mn)$ 時間，這正是現代安全正規表達式引擎（如 RE2 / Rust regex）防範回溯炸彈的核心機制。",
+    "python": "# DFA 識別含偶數個 '1' 的二進位字串\ndef dfa_even_ones(s):\n    state = 0  # 0: even (accept), 1: odd\n    delta = {0: {'0': 0, '1': 1}, 1: {'0': 1, '1': 0}}\n    for ch in s: state = delta[state][ch]\n    return state == 0\nprint({s: dfa_even_ones(s) for s in ['', '101', '1101', '1100']})",
+    "matlab": "s = '1100'; state = 0; for ch = s, if ch == '1', state = 1 - state; end, end; disp(state == 0);",
+    "latex": "M = (Q, \\Sigma, \\delta, q_0, F), \\qquad \\delta_{\\text{NFA}}: Q \\times (\\Sigma \\cup \\{\\varepsilon\\}) \\to \\mathcal{P}(Q)",
+    "relatedIds": [
+      "DISC-11",
+      "DISC-90",
+      "DISC-92",
+      "DISC-93"
+    ]
+  },
+  {
+    "id": "DISC-92",
+    "domain": "DISC",
+    "zh": "正規表達式與克萊尼定理",
+    "en": "Regular Expressions & Kleene's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-91 有限狀態自動機（DFA / NFA）"
+    ],
+    "applications": [
+      "文字搜尋、日誌解析與表單格式驗證（Regex）",
+      "湯普森構造法（Thompson's Construction）編譯正規表達式為 NFA"
+    ],
+    "intuition": "正規表達式僅用三種代數運算——聯集（$|$）、串接與克萊尼星號閉包（$^*$）——就能簡潔描述字串模式；克萊尼定理確立了「代數描述（正規表達式）」與「機器識別（DFA / NFA）」兩大世界完全等價！",
+    "definition": "語言 $L$ 為正規語言若且唯若存在正規表達式 $R$ 使 $L(R) = L$，亦若且唯若存在 DFA/NFA 識別 $L$；正規語言對聯集、交集、補集、串接、反轉與克萊尼星號皆封閉。",
+    "formula": "L \\text{ 為正規語言} \\iff \\exists\\, \\text{DFA } M: L(M)=L \\iff \\exists\\, \\text{Regex } R: L(R)=L",
+    "numerical": "需注意程式語言中帶「反向引用（Backreference，如 `\\1`）」的擴展 Regex 已超越正規語言能力（甚至可表達 NP-完全問題），使用回溯引擎時若遇惡意輸入可能觸發指數級 ReDoS 拒絕服務攻擊。",
+    "python": "import re\npattern = re.compile(r'^(0|10*1)*$')  # 與偶數個 '1' DFA 完全等價的正規表達式\nprint({s: bool(pattern.match(s)) for s in ['', '101', '1101', '1100']})",
+    "matlab": "strs = {'', '101', '1101', '1100'};\ndisp(~cellfun(@isempty, regexp(strs, '^(0|10*1)*$')));",
+    "latex": "L(R_1 | R_2) = L(R_1) \\cup L(R_2), \\qquad L(R^*) = \\bigcup_{k=0}^{\\infty} L(R)^k",
+    "relatedIds": [
+      "DISC-90",
+      "DISC-91",
+      "DISC-93"
+    ]
+  },
+  {
+    "id": "DISC-93",
+    "domain": "DISC",
+    "zh": "正規語言泵引理與邁希爾-尼羅德定理",
+    "en": "Pumping Lemma & Myhill-Nerode Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-13 等價關係與商集",
+      "DISC-19 鴿籠原理",
+      "DISC-91 DFA"
+    ],
+    "applications": [
+      "證明 $L = \\{a^n b^n \\mid n \\ge 0\\}$ 與合法括號語言非正規",
+      "霍普克洛夫特 $O(n \\log n)$ DFA 最小狀態數最佳化演算法"
+    ],
+    "intuition": "有限自動機狀態數有限，依鴿籠原理讀入夠長的字串必定重複經過某狀態（走出一個環），因此該環對應的中段子字串 $y$ 可以重複泵出任意多次仍被接受（泵引理）；邁希爾-尼羅德定理更給出正規語言的精確充要條件與唯一最小 DFA！",
+    "definition": "泵引理：若 $L$ 正規，則 $\\exists p \\ge 1$ 使所有 $|s| \\ge p$ 的 $s \\in L$ 皆可拆為 $xyz$ 滿足 $|y| \\ge 1, |xy| \\le p$ 且 $\\forall i \\ge 0,\\; xy^i z \\in L$。邁希爾-尼羅德定理：$L$ 正規 $\\iff$ 不可區分等價關係 $\\equiv_L$ 之等價類數有限，且該數目精確等於最小 DFA 狀態數。",
+    "formula": "x \\equiv_L y \\iff \\bigl(\\forall z \\in \\Sigma^*,\\; xz \\in L \\iff yz \\in L\\bigr), \\qquad |\\Sigma^*/{\\equiv_L}| = |Q_{\\min}|",
+    "numerical": "泵引理僅為必要條件（存在非正規卻滿足泵引理的語言）；欲做嚴格充要判定或壓縮硬體狀態機閘數，應直接使用邁希爾-尼羅德等價類分割（Hopcroft 演算法）。",
+    "python": "# 展示為何 L = {a^n b^n} 非正規: 所有前綴 a^i 與 a^j (i != j) 必屬不同 Myhill-Nerode 等價類 (無窮多狀態)\n# 對任意 i != j，補上後綴 z = 'b'*i 使 a^i z in L 但 a^j z not in L\nis_in_L = lambda w: len(w) % 2 == 0 and w == 'a'*(len(w)//2) + 'b'*(len(w)//2)\nprint('Distinguish a^2 and a^3 by b^2:', is_in_L('aa'+'bb'), is_in_L('aaa'+'bb'))",
+    "matlab": "disp('L = {a^n b^n} has infinitely many Myhill-Nerode classes => non-regular');",
+    "latex": "x \\equiv_L y \\iff (\\forall z \\in \\Sigma^*,\\; xz \\in L \\iff yz \\in L)",
+    "relatedIds": [
+      "DISC-13",
+      "DISC-19",
+      "DISC-91",
+      "DISC-94"
+    ]
+  },
+  {
+    "id": "DISC-94",
+    "domain": "DISC",
+    "zh": "上下文無關文法（CFG）與下推自動機（PDA）",
+    "en": "Context-Free Grammars & Pushdown Automata",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-90 喬姆斯基層級",
+      "DISC-91 有限狀態自動機"
+    ],
+    "applications": [
+      "程式語言 BNF 語法規範（JSON / C / Python 語法樹解析）",
+      "CYK 動態規劃解析演算法（$O(n^3)$）與 LR / LL 編譯器解析器"
+    ],
+    "intuition": "為有限自動機加裝一個無限深度的後進先出堆疊（Stack），即升級為下推自動機（PDA），從此能精準記數並配對任意深度的巢狀結構（如 `a^n b^n`、數學括號表達式與 HTML 標籤）；其識別的語言族精確等價於上下文無關文法（CFG）生成的語言！",
+    "definition": "CFG 為四元組 $(V, \\Sigma, R, S)$，每條產生式形如 $A \\to \\alpha$（$A \\in V, \\alpha \\in (V \\cup \\Sigma)^*$）；任何 CFG 皆可化為喬姆斯基範式（CNF：$A \\to BC$ 或 $A \\to a$），並與非確定性 PDA 等價（注意：DPDA 能力嚴格弱於 NPDA）。",
+    "formula": "A \\to BC \\mid a \\;(\\text{Chomsky Normal Form}), \\qquad L(\\text{CFG}) = L(\\text{NPDA})",
+    "numerical": "對任意喬姆斯基範式 CFG，CYK（Cocke-Younger-Kasami）演算法以區間動態規劃於 $O(n^3 |R|)$ 判定字串是否屬於該語言；程式語言則刻意設計為確定性 LL(k) / LR(1) 子集以達 $O(n)$ 線性時間解析。",
+    "python": "# 用顯式堆疊模擬下推自動機 (PDA) 識別 L = {a^n b^n | n >= 1}\ndef pda_anbn(s):\n    stack, seen_b = [], False\n    for ch in s:\n        if ch == 'a':\n            if seen_b: return False\n            stack.append('A')\n        elif ch == 'b':\n            seen_b = True\n            if not stack: return False\n            stack.pop()\n        else: return False\n    return seen_b and len(stack) == 0\nprint({w: pda_anbn(w) for w in ['ab', 'aaabbb', 'aab', 'abab']})",
+    "matlab": "disp('CFG S -> aSb | ab is recognized by PDA with one stack');",
+    "latex": "S \\to aSb \\mid \\varepsilon, \\qquad \\mathcal{L}(\\text{CFG}) = \\mathcal{L}(\\text{NPDA})",
+    "relatedIds": [
+      "DISC-33",
+      "DISC-90",
+      "DISC-93",
+      "DISC-95"
+    ]
+  },
+  {
+    "id": "DISC-95",
+    "domain": "DISC",
+    "zh": "圖靈機與邱奇-圖靈論題",
+    "en": "Turing Machines & Church-Turing Thesis",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-94 下推自動機"
+    ],
+    "applications": [
+      "通用電腦（馮·諾伊曼架構）與「程式即資料」理論源頭",
+      "程式語言圖靈完備性（Turing Completeness）判準"
+    ],
+    "intuition": "1936 年艾倫·圖靈提出極致精簡卻威力無窮的計算抽象模型：一條無限長紙帶、一個可讀寫並左右移動的讀寫頭，以及有限狀態控制表；邱奇-圖靈論題斷言「任何直觀上能由演算法計算的函數，都可由圖靈機計算」（且等價於 $\\lambda$-演算與一般遞迴函數）！",
+    "definition": "單帶圖靈機 $M = (Q, \\Sigma, \\Gamma, \\delta, q_0, q_{\\text{acc}}, q_{\\text{rej}})$，轉移函數 $\\delta: Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}$；多帶圖靈機與非確定性圖靈機（僅論可計算性）皆與單帶確定性圖靈機等價；通用圖靈機 $U$ 可接收任意 $\\langle M, w \\rangle$ 模擬之。",
+    "formula": "\\delta: Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}",
+    "numerical": "一個雙堆疊 PDA 已等價於圖靈機（兩堆疊分別模擬讀寫頭左右側紙帶）；量子電腦雖能加速部分問題（如因數分解），但仍無法計算圖靈機不可計算的問題，完全遵守邱奇-圖靈論題。",
+    "python": "# 極簡圖靈機模擬器：在二進位數尾端加 1 (從最右位向左進位)\ndef tm_increment(bits):\n    tape = ['_'] + list(bits) + ['_']\n    head, state = len(tape) - 2, 'CARRY'\n    while state == 'CARRY':\n        if tape[head] == '1': tape[head] = '0'; head -= 1\n        else: tape[head] = '1'; state = 'HALT'\n    return ''.join(tape).strip('_')\nprint('1011 + 1 =', tm_increment('1011'), '| 111 + 1 =', tm_increment('111'))",
+    "matlab": "disp('Turing Machine transition: delta(q, gamma) = (q_next, gamma_write, L/R)');",
+    "latex": "\\delta : Q \\times \\Gamma \\to Q \\times \\Gamma \\times \\{L, R\\}",
+    "relatedIds": [
+      "DISC-20",
+      "DISC-90",
+      "DISC-94",
+      "DISC-96"
+    ]
+  },
+  {
+    "id": "DISC-96",
+    "domain": "DISC",
+    "zh": "可判定性、停機問題與萊斯定理",
+    "en": "Decidability, Halting Problem & Rice's Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-07 反證法",
+      "DISC-20 康托爾對角線論證",
+      "DISC-95 圖靈機"
+    ],
+    "applications": [
+      "確立靜態程式分析、完美防毒軟體與通用死迴圈偵測器之理論極限",
+      "希爾伯特第十問題（丟番圖方程整數解）與波斯特對應問題不可判定性"
+    ],
+    "intuition": "我們能不能寫一個萬能除錯程式 $H(P, x)$，對任何程式 $P$ 與輸入 $x$ 皆在有限時間內判斷它會不會陷入無窮迴圈？圖靈用康托爾對角線構造出「與 $H$ 唱反調的悖論程式 $D$」，一舉證明停機問題永遠無解！萊斯定理更將此擴張為：「任何關於程式『行為語意』的非平凡性質皆不可判定！」",
+    "definition": "停機語言 $A_{\\text{TM}} = \\{\\langle M, w \\rangle \\mid M \\text{ 接受 } w\\}$ 為圖靈可識別（半可判定）但不可判定；其補集 $\\overline{A_{\\text{TM}}}$ 甚至不可識別。萊斯定理：對任意非平凡語意語言性質 $\\mathcal{P}$，判定 $\\langle M \\rangle \\in \\{\\langle M \\rangle : L(M) \\in \\mathcal{P}\\}$ 皆不可判定。",
+    "formula": "A_{\\text{TM}} \\in \\text{RE} \\setminus \\text{R}, \\qquad \\overline{A_{\\text{TM}}} \\notin \\text{RE}",
+    "numerical": "正因萊斯定理，現實世界的編譯器型別檢查與靜態分析工具皆採取「保守近似（Sound Approximation）」——允許對部分安全程式報錯（False Positive），以換取保證終止且不漏報錯誤。",
+    "python": "# 停機問題對角線反證核心邏輯示意（若 halt_decider 存在，則 diagonal(diagonal) 必矛盾）\ndef diagonal_paradox(halt_decider, prog):\n    if halt_decider(prog, prog):\n        while True: pass  # 若預測會停機，偏要無窮迴圈\n    else:\n        return 'HALTED'   # 若預測不停機，偏要立刻停機\nprint('Diagonal contradiction proves no universal halt_decider exists.')",
+    "matlab": "disp('Halting Problem is undecidable by Cantor diagonalization.');",
+    "latex": "A_{\\mathrm{TM}} = \\{\\langle M, w \\rangle \\mid M \\text{ accepts } w\\} \\notin \\mathrm{R}",
+    "relatedIds": [
+      "DISC-07",
+      "DISC-20",
+      "DISC-95",
+      "DISC-98"
+    ]
+  },
+  {
+    "id": "DISC-97",
+    "domain": "DISC",
+    "zh": "漸近複雜度記號（Big-O、Ω、Θ）",
+    "en": "Asymptotic Complexity Notation (Big-O, Omega, Theta)",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "limit-convergence"
+    ],
+    "prerequisites": [
+      "CALC-01 極限",
+      "DISC-38 主定理"
+    ],
+    "applications": [
+      "演算法時間與空間擴展性跨硬體客觀比較",
+      "比較排序資訊論下界 $\\Omega(n \\log n)$ 證明"
+    ],
+    "intuition": "比較兩個演算法效率時，忽略硬體主頻常數倍率與低階雜項，專注於輸入規模 $n \\to \\infty$ 時的增長階數：Big-$O$ 是漸近上界（最壞不超過）、$\\Omega$ 是漸近下界（至少需要）、$\\Theta$ 則是上下夾擊的緊確階數。",
+    "definition": "$f(n) = O(g(n)) \\iff \\exists c > 0, n_0\\;\\forall n \\ge n_0,\\; 0 \\le f(n) \\le c\\,g(n)$；$f(n) = \\Omega(g(n)) \\iff g(n) = O(f(n))$；$f(n) = \\Theta(g(n)) \\iff f = O(g) \\land f = \\Omega(g)$。",
+    "formula": "f(n) = \\Theta(g(n)) \\iff \\exists\\, c_1, c_2 > 0, n_0:\\; c_1 g(n) \\le f(n) \\le c_2 g(n) \\;(\\forall n \\ge n_0)",
+    "numerical": "常見增長階數由快至慢排序：$O(1) \\prec O(\\log n) \\prec O(n) \\prec O(n \\log n) \\prec O(n^2) \\prec O(2^n) \\prec O(n!)$；但實務上仍須留意隱藏常數因子（如大常數 $O(n)$ 在中小規模可能慢於小常數 $O(n \\log n)$）。",
+    "python": "import math\n# 比較 n = 1000 時各複雜度階層的運算量級\nn = 1000\nprint({'log2(n)': round(math.log2(n),1), 'n': n, 'n*log2(n)': round(n*math.log2(n)), 'n^2': n**2})",
+    "matlab": "n = 1000; disp([log2(n), n, n*log2(n), n^2]);",
+    "latex": "f(n) = O(g(n)) \\iff \\exists\\, c > 0, n_0\\; \\forall n \\ge n_0:\\; f(n) \\le c\\,g(n)",
+    "relatedIds": [
+      "DISC-38",
+      "DISC-98",
+      "CALC-02"
+    ]
+  },
+  {
+    "id": "DISC-98",
+    "domain": "DISC",
+    "zh": "複雜度類 P、NP 與多項式時間歸約",
+    "en": "Complexity Classes P, NP & Polynomial-Time Reductions",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-95 圖靈機",
+      "DISC-97 漸近複雜度記號"
+    ],
+    "applications": [
+      "千禧年七大數學難題之首：P vs. NP 問題",
+      "判斷新問題計算難度的標準工具（多項式時間多對一歸約 $A \\le_P B$）"
+    ],
+    "intuition": "P 類是能被電腦在多項式時間內「快速求解」的判定問題；NP 類則是只要有人給你一份解的憑證（Certificate，例如數獨填完的答案），你就能在多項式時間內「快速驗證」對錯的問題！「會驗答案是否就一定會快速找答案（$\\text{P} \\stackrel{?}{=} \\text{NP}$）」是當代電腦科學最深邃的未解之謎。",
+    "definition": "$\\text{P} = \\bigcup_{k \\ge 1} \\text{TIME}(n^k)$；$L \\in \\text{NP}$ 若且唯若存在多項式時間確定性驗證器 $V$ 使 $x \\in L \\iff \\exists y\\,(|y| \\le |x|^c \\land V(x, y) = 1)$。多項式歸約 $A \\le_P B$ 表示存在多項式可計算函數 $f$ 使 $x \\in A \\iff f(x) \\in B$。",
+    "formula": "\\text{P} \\subseteq \\text{NP} \\subseteq \\text{PSPACE} \\subseteq \\text{EXPTIME}, \\qquad (A \\le_P B \\land B \\in \\text{P}) \\implies A \\in \\text{P}",
+    "numerical": "切記 NP 的全稱是「非確定性多項式時間（Nondeterministic Polynomial Time）」，絕非「非多項式時間（Not Polynomial）」——事實上所有 P 類問題皆包含於 NP 之中！",
+    "python": "# 展示 NP 驗證器: 給定圖與候選頂點子集，可在 O(k^2) 多項式時間驗證是否為 k-團 (Clique)\ndef verify_clique(adj, cand, k):\n    if len(cand) != k or len(set(cand)) != k: return False\n    return all(v in adj[u] for i, u in enumerate(cand) for v in cand[i+1:])\nadj = {0:{1,2,3}, 1:{0,2}, 2:{0,1,3}, 3:{0,2}}\nprint('Verify {0,1,2} is 3-clique:', verify_clique(adj, [0, 1, 2], 3))",
+    "matlab": "disp('P <= NP: easy to verify does not trivially imply easy to solve.');",
+    "latex": "\\mathrm{P} \\subseteq \\mathrm{NP} \\subseteq \\mathrm{PSPACE}, \\qquad A \\le_P B \\iff (x \\in A \\iff f(x) \\in B)",
+    "relatedIds": [
+      "DISC-95",
+      "DISC-97",
+      "DISC-99",
+      "DISC-100"
+    ]
+  },
+  {
+    "id": "DISC-99",
+    "domain": "DISC",
+    "zh": "NP-完全性與庫克-萊文定理",
+    "en": "NP-Completeness & Cook-Levin Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-04 布林滿足性問題（SAT）",
+      "DISC-98 P、NP 與多項式時間歸約"
+    ],
+    "applications": [
+      "卡普 21 個經典 NP-完全問題（3-SAT、團、頂點覆蓋、背包、TSP、3-著色）",
+      "工程識別難題後迅速轉向啟發式、近似或 ILP / SAT 求解器"
+    ],
+    "intuition": "NP-完全（NPC）問題是整個 NP 世界裡「最硬的一群核心問題」——它們彼此命運相連，只要其中任何一個找到多項式演算法，整個 NP 將全數崩塌進 P！1971 年庫克與萊文將任意非確定性圖靈機的整個計算表格直接編碼成布林公式，證明了第一個 NP-完全問題正是 SAT！",
+    "definition": "問題 $B$ 為 NP-困難（NP-Hard）若 $\\forall A \\in \\text{NP},\\; A \\le_P B$；若同時 $B \\in \\text{NP}$ 則稱 $B$ 為 NP-完全（NP-Complete）。庫克-萊文定理：$\\text{SAT} \\in \\text{NPC}$，其後藉歸約鏈 $\\text{SAT} \\le_P \\text{3-SAT} \\le_P \\text{CLIQUE} \\le_P \\text{VERTEX-COVER} \\le_P \\text{HAM-CYCLE} \\le_P \\text{TSP}$ 證明數千個難題。",
+    "formula": "B \\in \\text{NPC} \\iff \\bigl(B \\in \\text{NP} \\;\\land\\; \\forall A \\in \\text{NP},\\; A \\le_P B\\bigr)",
+    "numerical": "區分強 NP-完全與弱 NP-完全（如 0-1 背包與子集和問題）：弱 NP-完全問題存在關於數值大小的「偽多項式時間（Pseudo-Polynomial）」動態規劃解法 $O(nW)$，數值不大時仍極快可解。",
+    "python": "# 將 3-SAT 子句歸約驗證獨立集 / 團構造的關鍵思維，並展示經典 0-1 背包偽多項式 DP\ndef knapsack_01(weights, values, W):\n    dp = [0] * (W + 1)\n    for w, v in zip(weights, values):\n        for c in range(W, w - 1, -1):\n            dp[c] = max(dp[c], dp[c - w] + v)\n    return dp[W]\nprint('0-1 Knapsack max value:', knapsack_01([2, 3, 4, 5], [3, 4, 5, 6], 5))",
+    "matlab": "disp('Cook-Levin Theorem: SAT is NP-Complete (first NPC problem).');",
+    "latex": "B \\in \\mathrm{NPC} \\iff B \\in \\mathrm{NP} \\land \\forall A \\in \\mathrm{NP},\\; A \\le_P B",
+    "relatedIds": [
+      "DISC-04",
+      "DISC-68",
+      "DISC-77",
+      "DISC-98",
+      "DISC-100"
+    ]
+  },
+  {
+    "id": "DISC-100",
+    "domain": "DISC",
+    "zh": "近似演算法、隨機化複雜度類（RP / BPP）與 PSPACE",
+    "en": "Approximation Algorithms, Randomized Classes & PSPACE",
+    "level": "數值近似與演算法",
+    "bridges": [
+      "opt-variational",
+      "space-graph"
+    ],
+    "prerequisites": [
+      "DISC-85 切爾諾夫界",
+      "DISC-99 NP-完全性"
+    ],
+    "applications": [
+      "度量 TSP 1.5-近似（Christofides）與頂點覆蓋 2-近似演算法",
+      "多項式恆等式測試（RP / coRP）與雙人完美資訊博弈複雜度（PSPACE-完全）"
+    ],
+    "intuition": "面對無法快速求精確解的 NP-難題，演算法有三大實戰出路：(1) 退而求其次設計保證與最優解誤差在倍率 $\\alpha$ 內的「近似演算法」；(2) 引入隨機硬幣翻轉（RP / BPP，如米勒-拉賓質數測試）；(3) 若改以記憶體空間為資源門檻，薩維奇定理顯示 PSPACE 涵蓋所有雙人賽局必勝策略（TQBF）！",
+    "definition": "$\\alpha$-近似演算法保證輸出解成本 $C \\le \\alpha C^*$；BPP 為具雙側有界錯誤率 $\\le 1/3$ 之多項式隨機演算法類（普遍猜想 $\\text{BPP} = \\text{P}$）；$\\text{PSPACE} = \\bigcup_k \\text{SPACE}(n^k)$，薩維奇定理保證 $\\text{NPSPACE} = \\text{PSPACE}$。",
+    "formula": "\\frac{\\operatorname{cost}(\\text{ALG})}{\\operatorname{cost}(\\text{OPT})} \\le \\alpha; \\qquad \\text{P} \\subseteq \\text{RP} \\subseteq \\text{BPP}, \\qquad \\text{NPSPACE} = \\text{PSPACE}",
+    "numerical": "頂點覆蓋（Vertex Cover）有極簡 2-近似演算法：反覆挑選任一條未覆蓋邊 $(u, v)$ 並把兩端點同時加入覆蓋集，因任何最優覆蓋至少須選 $u$ 或 $v$ 之一，故選出的頂點數絕不超過最優解的 2 倍！",
+    "python": "# 頂點覆蓋 2-近似演算法 (保證選點數 <= 2 * OPT)\ndef vertex_cover_2approx(edges):\n    cover, rem = set(), list(edges)\n    while rem:\n        u, v = rem.pop()\n        if u not in cover and v not in cover:\n            cover.add(u); cover.add(v)\n    return cover\nprint('2-approx vertex cover:', vertex_cover_2approx([(0,1),(1,2),(2,3),(3,4),(1,4)]))",
+    "matlab": "disp('Vertex Cover 2-approximation guarantees |C| <= 2 * |OPT|.');",
+    "latex": "\\frac{C_{\\mathrm{ALG}}}{C_{\\mathrm{OPT}}} \\le \\alpha, \\qquad \\mathrm{P} \\subseteq \\mathrm{BPP} \\subseteq \\mathrm{PSPACE} = \\mathrm{NPSPACE}",
+    "relatedIds": [
+      "DISC-56",
+      "DISC-71",
+      "DISC-85",
+      "DISC-98",
+      "DISC-99"
+    ]
+  },
+  {
     "id": "DISC-101",
     "domain": "DISC",
     "zh": "群、子群與拉格朗日定理",
