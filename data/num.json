@@ -1,0 +1,1007 @@
+[
+    # 一、浮點數算術、誤差分析與數值穩定性（NUM-01 ～ NUM-20）
+    {
+        "id": "NUM-01",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "IEEE 754 浮點數標準與正規化表示",
+        "en": "IEEE 754 Floating-Point Standard & Normalization",
+        "summary": "現代電腦硬體表示實數的國際通用二進位浮點算術標準，將有限位元劃分為符號位 s、偏移指數 e 與隱含前導位 1 的尾數 f；雙精度（float64）採用 1+11+52=64 位元，提供約 15~17 位十進位有效數字與高達約 10^308 的動態範圍。",
+        "formula": r"x = (-1)^s \times (1.b_1 b_2 \dots b_p)_2 \times 2^{e - \text{bias}}, \quad \text{float64: } p=52,\; \text{bias}=1023",
+        "links_and_code": "CPU/GPU FPU 與 AI 半精度格式（float16/bfloat16/fp8）基礎；Python: sys.float_info, numpy.finfo；MATLAB: realmax, realmin。",
+        "tags": ["浮點算術", "IEEE754", "數值基礎"]
+    },
+    {
+        "id": "NUM-02",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "機器精度（機器 ε）與單位捨入誤差",
+        "en": "Machine Epsilon & Unit Roundoff",
+        "summary": "機器精度 ε_mach 為 1.0 與下一個可表示浮點數之間的間距（float64 為 2^-52 ≈ 2.22e-16）；單位捨入誤差 u = ε_mach / 2 則是任意實數經最近偶數捨入後的相對誤差上界。",
+        "formula": r"\varepsilon_{\text{mach}} = 2^{-p}, \quad u = \frac{1}{2}\varepsilon_{\text{mach}}, \quad \text{fl}(x) = x(1+\delta),\; |\delta| \le u",
+        "links_and_code": "誤差界估計與迭代停止準則設定基準；Python: np.finfo(float).eps；MATLAB: eps。",
+        "tags": ["機器精度", "捨入誤差", "誤差界"]
+    },
+    {
+        "id": "NUM-03",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "絕對誤差、相對誤差與有效數字",
+        "en": "Absolute Error, Relative Error & Significant Digits",
+        "summary": "絕對誤差衡量近似值與真值的直接差值，相對誤差則以真值尺度正規化以評估精確比例；若相對誤差小於 0.5×10^(-t)，則近似值至少具有 t 位有效數字。",
+        "formula": r"E_{\text{abs}} = |\hat{x} - x|, \quad E_{\text{rel}} = \frac{|\hat{x} - x|}{|x|} \le \frac{1}{2} \times 10^{-t}",
+        "links_and_code": "科學計算結果驗證與收斂準則（atol/rtol）設計；Python: np.isclose, np.allclose；MATLAB: isapprox。",
+        "tags": ["誤差度量", "有效數字", "驗證"]
+    },
+    {
+        "id": "NUM-04",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "捨入誤差與截斷誤差",
+        "en": "Round-off Error vs. Truncation Error",
+        "summary": "捨入誤差源於有限位元浮點表示與算術捨入，截斷誤差則源於以有限項或離散步長近似無限數學過程（如泰勒展開截斷）；縮小步長可降低截斷誤差，卻常放大捨入誤差。",
+        "formula": r"E_{\text{total}}(h) \approx C_1 h^p + C_2 \frac{u}{h^q}",
+        "links_and_code": "連結微積分泰勒餘項與數值演算法設計；決定數值微分與 ODE 步長選擇下限。",
+        "tags": ["誤差來源", "截斷誤差", "捨入誤差"]
+    },
+    {
+        "id": "NUM-05",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "災難性抵消（相近數相減）與大數吃小數",
+        "en": "Catastrophic Cancellation & Loss of Significance",
+        "summary": "兩個極為接近的浮點數相減會使高階有效位互相抵消，導致相對誤差急劇放大；大數與極小數相加時則因對階移位使小數尾數遺失。常透過代數重寫（如分子有理化或使用 expm1/log1p）避免。",
+        "formula": r"\sqrt{x+1} - \sqrt{x} = \frac{1}{\sqrt{x+1}+\sqrt{x}}, \quad \text{expm1}(x) = e^x - 1",
+        "links_and_code": "一元二次方程穩定求根公式與數值變異數計算；Python: math.expm1, np.log1p；MATLAB: expm1, log1p。",
+        "tags": ["數值穩定性", "有效位遺失", "代數重寫"]
+    },
+    {
+        "id": "NUM-06",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "病態問題與問題條件數",
+        "en": "Ill-Conditioned Problems & Problem Condition Number",
+        "summary": "條件數 κ 衡量問題輸出對輸入微擾的最大相對放大倍率，屬問題本身固有性質而非演算法缺陷；κ ≈ 10^k 意味著計算結果最多可能損失約 k 位十進位有效數字。",
+        "formula": r"\kappa(f, x) = \lim_{\delta \to 0} \sup_{\|\Delta x\| \le \delta} \frac{\|f(x+\Delta x)-f(x)\|/\|f(x)\|}{\|\Delta x\|/\|x\|}, \quad \kappa(A) = \|A\|\|A^{-1}\|",
+        "links_and_code": "連結線性代數奇異值與反問題分析；Python: np.linalg.cond；MATLAB: cond, rcond。",
+        "tags": ["條件數", "病態問題", "敏感度分析"]
+    },
+    {
+        "id": "NUM-07",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "演算法前向穩定性與後向穩定性",
+        "en": "Forward vs. Backward Numerical Stability",
+        "summary": "前向穩定性要求計算解接近真解；後向穩定性則要求計算解可視為某個微小擾動輸入問題的精確解。後向穩定演算法配合良態問題必然前向穩定，滿足「前向誤差 ≤ 條件數 × 後向誤差」。",
+        "formula": r"\hat{f}(x) = f(x + \Delta x), \quad \frac{\|\Delta x\|}{\|x\|} = O(u) \implies \frac{\|\hat{f}(x)-f(x)\|}{\|f(x)\|} \lesssim \kappa(f,x)\, O(u)",
+        "links_and_code": "評估矩陣分解（Householder QR vs. Gram-Schmidt）與線性求解器可靠性的核心準則。",
+        "tags": ["前向穩定性", "後向穩定性", "演算法分析"]
+    },
+    {
+        "id": "NUM-08",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "威爾金森後向誤差分析",
+        "en": "Wilkinson's Backward Error Analysis",
+        "summary": "由 J. H. Wilkinson 創立的現代數值分析方法論：不直接追蹤每步捨入誤差的前向傳播，而是將其等效歸結為輸入矩陣或係數上的微擾 ΔA，從而統一分離「演算法穩定性」與「問題條件數」。",
+        "formula": r"(A + \Delta A)\hat{x} = b, \quad \|\Delta A\| \le c(n)\, u\, \|A\|",
+        "links_and_code": "奠定 LAPACK 與現代數值線性代數誤差證明的理論基石。",
+        "tags": ["威爾金森", "後向誤差", "數值線性代數"]
+    },
+    {
+        "id": "NUM-09",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "收斂階數與漸近誤差常數",
+        "en": "Order of Convergence & Asymptotic Error Constant",
+        "summary": "刻畫迭代序列逼近極限的速度：p=1 為線性收斂（需漸近誤差常數 λ<1），1<p<2 為超線性收斂，p=2 為二次收斂（每步有效數字約翻倍）。",
+        "formula": r"\lim_{k \to \infty} \frac{|e_{k+1}|}{|e_k|^p} = \lambda > 0",
+        "links_and_code": "連結高等微積分極限理論與求根/最佳化演算法效率比較（如二分法 p=1、割線法 p≈1.618、牛頓法 p=2）。",
+        "tags": ["收斂階數", "迭代分析", "漸近行為"]
+    },
+    {
+        "id": "NUM-10",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "霍納法則（秦九韶演算法）與補償求和",
+        "en": "Horner's Method & Kahan Compensated Summation",
+        "summary": "霍納法則以巢狀乘加將 n 次多項式求值降至 n 次乘加並搭配 FMA 提升精度；Kahan 補償求和則以額外補償變數追蹤每次加法遺失的低位捨入誤差，將長序列求和誤差從 O(Nu) 降至 O(u)。",
+        "formula": r"P(x) = a_0 + x(a_1 + x(a_2 + \dots + x a_n)); \quad y_k = x_k - c,\; t = s + y_k,\; c = (t - s) - y_k",
+        "links_and_code": "數值積分、神經網路梯度累加與多項式求值；Python: math.fsum, np.polyval；MATLAB: polyval。",
+        "tags": ["霍納法則", "Kahan求和", "精度補償"]
+    },
+    {
+        "id": "NUM-11",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "非正規化數、漸進下溢與溢位",
+        "en": "Subnormal Numbers, Gradual Underflow & Overflow",
+        "summary": "當數值超過最大可表示浮點數時發生溢位（產生 ±Inf）；當數值小於最小正規化數時，IEEE 754 利用指數全 0 且無隱含前導 1 的非正規化數平滑過渡至 0（漸進下溢），確保 x=y 當且僅當 x-y=0。",
+        "formula": r"x_{\text{sub}} = (-1)^s \times (0.b_1 b_2 \dots b_p)_2 \times 2^{1 - \text{bias}}",
+        "links_and_code": "對數機率計算（Log-Sum-Exp 技巧）與歐氏範數防溢位縮放；Python: scipy.special.logsumexp, math.hypot；MATLAB: hypot。",
+        "tags": ["下溢", "溢位", "非正規化數"]
+    },
+    {
+        "id": "NUM-12",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "區間算術與嚴格誤差界計算",
+        "en": "Interval Arithmetic & Validated Numerics",
+        "summary": "以閉區間 [a, b] 取代單一浮點數並結合定向捨入（向下/向上捨入）進行四則運算，保證真值嚴格落於計算區間內，可用於電腦輔助數學證明與全域根驗證。",
+        "formula": r"[a,b] + [c,d] = [\nabla(a+c), \Delta(b+d)], \quad [a,b]\cdot[c,d] = [\min(ac,ad,bc,bd), \max(ac,ad,bc,bd)]",
+        "links_and_code": "認證數值計算與全域最佳化；Python: mpmath.iv, pyinterval；MATLAB: INTLAB 工具箱。",
+        "tags": ["區間算術", "嚴格誤差界", "驗證計算"]
+    },
+    {
+        "id": "NUM-13",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "理查森外推法",
+        "en": "Richardson Extrapolation",
+        "summary": "利用不同步長（如 h 與 h/2）所得近似解的線性組合，系統性消去誤差漸近展開式中的主導截斷誤差項，從低階數值方法迅速構建高階精確結果。",
+        "formula": r"A^*(h) = \frac{2^p A(h/2) - A(h)}{2^p - 1} = A_{\text{exact}} + O(h^{p+k})",
+        "links_and_code": "龍貝格積分法、Bulirsch-Stoer ODE 求解器與高精度數值微分的共同核心思想。",
+        "tags": ["外推法", "加速收斂", "截斷誤差消除"]
+    },
+    {
+        "id": "NUM-14",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "艾特肯 Δ² 加速法與史蒂芬森方法",
+        "en": "Aitken's Δ² Process & Steffensen's Method",
+        "summary": "艾特肯 Δ² 過程透過三連續項的差分比例估計線性收斂序列的極限並加速收斂；將其反覆嵌回不動點迭代即構成無須導數卻具二次收斂性的史蒂芬森方法。",
+        "formula": r"\hat{x}_n = x_n - \frac{(\Delta x_n)^2}{\Delta^2 x_n} = x_n - \frac{(x_{n+1}-x_n)^2}{x_{n+2}-2x_{n+1}+x_n}",
+        "links_and_code": "無導數求根加速與慢收斂級數求和加速。",
+        "tags": ["序列加速", "艾特肯法", "史蒂芬森法"]
+    },
+    {
+        "id": "NUM-15",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "維度災難與數值計算複雜度",
+        "en": "Curse of Dimensionality & Flop Count",
+        "summary": "網格離散化與張量積求積的節點數隨空間維度 d 呈指數爆炸 N^d，導致高維計算不可行；Flop 計數則用來衡量演算法浮點運算量階數（如 O(n^3) 與 O(n log n)）並分析記憶體頻寬瓶頸。",
+        "formula": r"N_{\text{grid}} = m^d, \quad \text{GEMM Flops} \approx 2mnp, \quad \text{Arithmetic Intensity} = \frac{\text{Flops}}{\text{Bytes}}",
+        "links_and_code": "催生高維蒙地卡羅法、稀疏網格（Sparse Grids）與 Roofline 效能模型分析。",
+        "tags": ["維度災難", "計算複雜度", "Flops"]
+    },
+    {
+        "id": "NUM-16",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "稀疏矩陣儲存格式（CSR, CSC, COO）與填零現象",
+        "en": "Sparse Matrix Formats & Fill-in",
+        "summary": "針對絕大多數元素為零的大型矩陣，僅儲存非零值與索引（COO 便於建構，CSR 利於列切片與矩陣向量乘，CSC 利於行運算與直接分解）；直接消去過程中原本為零的位置變為非零稱為填零（Fill-in）。",
+        "formula": r"\text{nnz}(A) \ll n^2, \quad \text{SpMV Cost} = O(\text{nnz}(A))",
+        "links_and_code": "有限元素/差分 PDE 離散系統與圖論鄰接矩陣；Python: scipy.sparse (csr_matrix, csc_matrix, coo_matrix)；MATLAB: sparse。",
+        "tags": ["稀疏矩陣", "CSR", "填零現象"]
+    },
+    {
+        "id": "NUM-17",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "向量化運算、BLAS 與 LAPACK 分層架構",
+        "en": "Vectorization, BLAS & LAPACK Architecture",
+        "summary": "現代高效能數值軟體依賴分層線性代數庫：BLAS 劃分 Level 1（向量-向量 O(n)）、Level 2（矩陣-向量 O(n^2)）與快取友善的 Level 3（矩陣-矩陣 O(n^3)），LAPACK 則在分塊 BLAS-3 上實作高階矩陣分解與特徵值求解。",
+        "formula": r"\text{Level 3 BLAS (GEMM): } C \leftarrow \alpha AB + \beta C",
+        "links_and_code": "NumPy、SciPy、PyTorch 與 MATLAB 底層皆調用 OpenBLAS / Intel MKL / cuBLAS；利用 SIMD 向量化取代顯式迴圈。",
+        "tags": ["BLAS", "LAPACK", "向量化", "高效能計算"]
+    },
+    {
+        "id": "NUM-18",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "自動微分（前向模式與反向模式）",
+        "en": "Automatic Differentiation: Forward & Reverse Modes",
+        "summary": "透過計算圖上對基本運算套用連鎖律，以機器精度計算任意複雜程式的精確導數（無截斷誤差）；前向模式（對偶數）適合輸入維度少（n≪m），反向模式（即反向傳播）適合純量輸出多輸入（m=1≪n）。",
+        "formula": r"\text{Forward: } \dot{v}_i = \sum_j \frac{\partial v_i}{\partial v_j}\dot{v}_j; \quad \text{Reverse: } \bar{v}_j = \sum_i \bar{v}_i \frac{\partial v_i}{\partial v_j}",
+        "links_and_code": "深度學習訓練與可微物理模擬核心；Python: JAX, PyTorch autograd, CasADi；MATLAB: dlarray / dlgradient。",
+        "tags": ["自動微分", "反向傳播", "對偶數"]
+    },
+    {
+        "id": "NUM-19",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "複數步長微分法",
+        "en": "Complex-Step Derivative Approximation",
+        "summary": "針對解析實函數 f(x)，沿虛軸施加極小純虛數擾動 ih 並泰勒展開，取虛部除以 h 即可得到無減法運算、徹底免疫災難性抵消的二階精確導數近似，即使取 h=10^-20 仍能保持滿載雙精度。",
+        "formula": r"f'(x) = \frac{\operatorname{Im}(f(x + ih))}{h} + O(h^2)",
+        "links_and_code": "在支援複數重載的 MATLAB / Python / Fortran 科學程式中驗證解析梯度與雅可比矩陣的利器。",
+        "tags": ["複數步長", "數值微分", "無抵消誤差"]
+    },
+    {
+        "id": "NUM-20",
+        "category": "浮點數算術、誤差分析與數值穩定性",
+        "zh": "數值積分與微分的漸近誤差展開（歐拉-麥克勞林公式）",
+        "en": "Euler-Maclaurin Formula in Numerical Analysis",
+        "summary": "利用白努利數 B_{2k} 與端點高階導數給出離散梯形求和與定積分間誤差的精確漸近展開；解釋了為何週期平滑函數在整週期上的梯形積分因端點導數相消而具備指數級譜收斂精度。",
+        "formula": r"\int_a^b f(x)\,dx - T_n(f) = -\sum_{k=1}^{m}\frac{B_{2k}}{(2k)!}h^{2k}\left(f^{(2k-1)}(b)-f^{(2k-1)}(a)\right) + O(h^{2m+2})",
+        "links_and_code": "連接微積分漸近級數、龍貝格積分與傅立葉譜方法高精度性的理論橋樑。",
+        "tags": ["歐拉-麥克勞林", "漸近展開", "譜精度"]
+    },
+    # 二、非線性方程與非線性系統求根（NUM-21 ～ NUM-40）
+    {
+        "id": "NUM-21",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "二分法與區間套收斂保證",
+        "en": "Bisection Method & Bracketed Convergence",
+        "summary": "依中間值定理，對連續函數在異號區間 [a, b] 上反覆取中點並保留異號半區間；雖僅為線性收斂（每步誤差減半），但具無條件全域收斂保證且不需導數。",
+        "formula": r"c_k = \frac{a_k + b_k}{2}, \quad |x^* - c_k| \le \frac{b_0 - a_0}{2^{k+1}}",
+        "links_and_code": "連結高等微積分中間值定理；Python: scipy.optimize.bisect；MATLAB: fzero（內部安全回退）。",
+        "tags": ["二分法", "求根", "全域收斂"]
+    },
+    {
+        "id": "NUM-22",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "不動點迭代法與壓縮映射收斂定理",
+        "en": "Fixed-Point Iteration & Contraction Mapping",
+        "summary": "將求根問題 f(x)=0 改寫為 x=g(x) 並反覆迭代 x_{k+1}=g(x_k)；由巴拿赫壓縮映射定理，若在區間內 |g'(x)| ≤ L < 1，則必存在唯一不動點且線性收斂，收斂速率由 |g'(x*)| 決定。",
+        "formula": r"x_{k+1} = g(x_k), \quad |x_{k+1}-x^*| \le L|x_k - x^*|, \quad L = \sup |g'(x)| < 1",
+        "links_and_code": "連結度量空間壓縮映射定理與非線性迭代分析；Python: scipy.optimize.fixed_point。",
+        "tags": ["不動點", "壓縮映射", "線性收斂"]
+    },
+    {
+        "id": "NUM-23",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "牛頓-拉弗森法與二次收斂性",
+        "en": "Newton-Raphson Method & Quadratic Convergence",
+        "summary": "利用一階泰勒切線近似原函數，以切線零點作為下一個估計值；在單根附近且初值足夠接近時具有極快的局部二次收斂（p=2），但初值不佳或導數接近零時可能發散。",
+        "formula": r"x_{k+1} = x_k - \frac{f(x_k)}{f'(x_k)}, \quad e_{k+1} \approx \frac{f''(x^*)}{2f'(x^*)} e_k^2",
+        "links_and_code": "科學計算最核心的快速求根法；Python: scipy.optimize.newton；MATLAB: fzero / 自寫迭代。",
+        "tags": ["牛頓法", "二次收斂", "切線近似"]
+    },
+    {
+        "id": "NUM-24",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "重根退化與修正牛頓法",
+        "en": "Multiple Roots Degradation & Modified Newton's Method",
+        "summary": "當根的重數 m > 1（即 f'(x*)=0）時，標準牛頓法退化為線性收斂（漸近常數 1-1/m）且條件數惡化；透過乘上已知重數 m 或改對 u(x)=f(x)/f'(x) 套用牛頓法，可恢復二次收斂。",
+        "formula": r"x_{k+1} = x_k - m\frac{f(x_k)}{f'(x_k)} \quad \text{or} \quad x_{k+1} = x_k - \frac{f(x_k)f'(x_k)}{[f'(x_k)]^2 - f(x_k)f''(x_k)}",
+        "links_and_code": "重根多項式與臨界點求解；須留意重根在浮點數下的精度上限約為 ε_mach^(1/m)。",
+        "tags": ["重根", "修正牛頓法", "收斂退化"]
+    },
+    {
+        "id": "NUM-25",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "割線法與超線性收斂階",
+        "en": "Secant Method & Superlinear Convergence",
+        "summary": "以最近兩點的差商（割線斜率）取代牛頓法中的導數 f'(x_k)，每步僅需一次函數求值，無須導數解析式，收斂階數為黃金比例 φ=(1+√5)/2 ≈ 1.618。",
+        "formula": r"x_{k+1} = x_k - f(x_k)\frac{x_k - x_{k-1}}{f(x_k) - f(x_{k-1})}, \quad p = \frac{1+\sqrt{5}}{2} \approx 1.618",
+        "links_and_code": "函數導數難以計算或代價高昂時的首選；Python: scipy.optimize.newton（未提供 fprime 時）。",
+        "tags": ["割線法", "超線性收斂", "無導數"]
+    },
+    {
+        "id": "NUM-26",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "試位法與伊利諾伊改進演算法",
+        "en": "Regula Falsi / False Position & Illinois Method",
+        "summary": "試位法結合割線公式與二分法的異號區間包夾機制，但在凸/凹函數上易出現單側端點停滯導致收斂極慢；伊利諾伊法透過將停滯端點的函數值減半，有效打破停滯並達超線性收斂。",
+        "formula": r"c = \frac{a f(b) - b f(a)}{f(b) - f(a)}, \quad \text{Illinois: } f_{\text{stale}} \leftarrow \frac{1}{2} f_{\text{stale}}",
+        "links_and_code": "確保根維持在包夾區間內的穩健一維求根方法。",
+        "tags": ["試位法", "伊利諾伊法", "區間包夾"]
+    },
+    {
+        "id": "NUM-27",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "穆勒法與逆二次插值",
+        "en": "Muller's Method & Inverse Quadratic Interpolation",
+        "summary": "穆勒法以三點構建二次拋物線並取較近的根（可自然收斂至複數根，收斂階約 1.84）；逆二次插值（IQI）則將 x 視為 y 的二次多項式在 y=0 處求值，避免開方並用於布倫特法核心。",
+        "formula": r"x_{k+1} = \sum_{i=0}^{2} x_{k-i} \prod_{j \ne i} \frac{-f(x_{k-j})}{f(x_{k-i}) - f(x_{k-j})}",
+        "links_and_code": "多項式複根搜尋與現代混合求根器核心元件。",
+        "tags": ["穆勒法", "逆二次插值", "複根"]
+    },
+    {
+        "id": "NUM-28",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "布倫特混合求根法",
+        "en": "Brent's Root-Finding Algorithm",
+        "summary": "結合二分法的無條件收斂保證、割線法與逆二次插值的快速超線性收斂：優先嘗試插值步，當步長出界或收斂過慢時自動回退至二分步，是實務中一維無導數求根的黃金標準。",
+        "formula": r"\text{Hybrid Step} \in \{\text{IQI},\; \text{Secant},\; \text{Bisection}\} \text{ inside } [a_k, b_k]",
+        "links_and_code": "工業界標準實作；Python: scipy.optimize.brentq；MATLAB: fzero。",
+        "tags": ["布倫特法", "混合演算法", "一維求根"]
+    },
+    {
+        "id": "NUM-29",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "哈雷法與豪斯霍爾德高階迭代族",
+        "en": "Halley's Method & Householder Iteration Family",
+        "summary": "利用高階導數的局部有理逼近求根方法族：二階成員即三次收斂的哈雷法（p=3），一般 d 階豪斯霍爾德法具 d+1 階收斂速率，特別適用於特殊函數反演或任意精度計算。",
+        "formula": r"x_{k+1} = x_k - \frac{2 f(x_k) f'(x_k)}{2[f'(x_k)]^2 - f(x_k) f''(x_k)}, \quad x_{k+1} = x_k + d \frac{(1/f)^{(d-1)}(x_k)}{(1/f)^{(d)}(x_k)}",
+        "links_and_code": "高精度初等/特殊函數求逆；Python: scipy.optimize.newton(fprime=..., fprime2=...)。",
+        "tags": ["哈雷法", "豪斯霍爾德迭代", "三次收斂"]
+    },
+    {
+        "id": "NUM-30",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "多項式求根與伴隨矩陣特徵值法",
+        "en": "Polynomial Root-Finding & Companion Matrix Eigenvalues",
+        "summary": "將首一多項式 p(z)=0 的求根問題轉化為其弗羅貝尼烏斯伴隨矩陣 C 的特徵值問題，藉由數值極為穩健的 QR 演算法一次求得全部實根與複根。",
+        "formula": r"\det(zI - C) = z^n + c_{n-1}z^{n-1} + \dots + c_0 = 0",
+        "links_and_code": "連結線性代數特徵多項式與數值特徵值計算；Python: np.roots, np.polynomial.polynomial.polyroots；MATLAB: roots。",
+        "tags": ["多項式求根", "伴隨矩陣", "特徵值"]
+    },
+    {
+        "id": "NUM-31",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "威爾金森多項式與多項式求根病態性",
+        "en": "Wilkinson's Polynomial & Root Ill-Conditioning",
+        "summary": "威爾金森多項式 w(x)=∏_{k=1}^{20}(x-k) 揭示了單項式基下高次多項式的極端病態性：僅在 x^19 係數引入 -2^-23 的微小擾動，便足以讓原本實數的根劇烈偏移甚至分裂為複共軛對。",
+        "formula": r"w(x) = \prod_{k=1}^{20}(x - k), \quad \Delta r_j \approx -\frac{\delta c_m r_j^m}{w'(r_j)}",
+        "links_and_code": "警示切勿隨意展開高次多項式或以單項式基做高次擬合；改用正交多項式（切比雪夫基）可大幅改善條件數。",
+        "tags": ["威爾金森多項式", "病態性", "敏感度"]
+    },
+    {
+        "id": "NUM-32",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "貝爾斯托法與詹金斯-特勞布演算法",
+        "en": "Bairstow's Method & Jenkins-Traub Algorithm",
+        "summary": "貝爾斯托法利用實數算術對實係數多項式提取二次因子 x^2+ux+v 以分離共軛複根；詹金斯-特勞布三階段位移多項式演算法則是工業界實務中長期使用的快速且高可靠專用多項式求根法。",
+        "formula": r"P(x) = (x^2 + ux + v)Q(x) + b_1(x+u) + b_0, \quad \text{solve } b_1(u,v)=0,\; b_0(u,v)=0",
+        "links_and_code": "傳統數值庫（如 R polyroot、IMSL）多項式求根核心；控制系統極零點分析。",
+        "tags": ["貝爾斯托法", "詹金斯-特勞布", "多項式因子分解"]
+    },
+    {
+        "id": "NUM-33",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "多變數牛頓法與雅可比矩陣",
+        "en": "Multivariate Newton's Method & Jacobian Matrix",
+        "summary": "將牛頓法推廣至非線性方程組 F(x)=0：每步求解線性方程組 J_F(x_k) Δx_k = -F(x_k)（實作上絕不顯式求逆 J^-1），在非奇異解附近具局部二次收斂性。",
+        "formula": r"J_F(x_k)\Delta x_k = -F(x_k), \quad x_{k+1} = x_k + \Delta x_k, \quad (J_F)_{ij} = \frac{\partial F_i}{\partial x_j}",
+        "links_and_code": "非線性有限元素法、隱式 ODE 求解器核心；Python: scipy.optimize.root；MATLAB: fsolve。",
+        "tags": ["多變數牛頓法", "雅可比矩陣", "非線性系統"]
+    },
+    {
+        "id": "NUM-34",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "擬牛頓法與布羅伊登秩一更新",
+        "en": "Quasi-Newton Methods & Broyden's Rank-One Update",
+        "summary": "割線法在高維非線性系統的推廣：無須每步重新計算與分解昂貴的雅可比矩陣，而是利用位移 s_k 與殘差差 y_k 透過最小弗羅貝尼烏斯範數秩一更新近似矩陣 B_k（或直接更新逆矩陣），達超線性收斂。",
+        "formula": r"B_{k+1} = B_k + \frac{(y_k - B_k s_k)s_k^T}{s_k^T s_k}, \quad s_k = x_{k+1}-x_k,\; y_k = F(x_{k+1})-F(x_k)",
+        "links_and_code": "大規模非線性系統求解；Python: scipy.optimize.broyden1, root(method='broyden1')。",
+        "tags": ["擬牛頓法", "布羅伊登法", "秩一更新"]
+    },
+    {
+        "id": "NUM-35",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "阻尼牛頓法與線搜尋全域化策略",
+        "en": "Damped Newton Method & Line Search Globalization",
+        "summary": "為克服純牛頓法在遠離真解時步長過大而發散的問題，引入評價函數 φ(x)=½‖F(x)‖_2^2，透過回溯線搜尋選擇阻尼步長 α_k ∈ (0,1] 滿足 Armijo 充分下降條件，擴大收斂域。",
+        "formula": r"x_{k+1} = x_k + \alpha_k \Delta x_k, \quad \phi(x_k + \alpha_k \Delta x_k) \le \phi(x_k) + c_1 \alpha_k \nabla\phi(x_k)^T \Delta x_k",
+        "links_and_code": "連結最佳化線搜尋理論；Python: scipy.optimize.line_search；PETSc SNES。",
+        "tags": ["阻尼牛頓法", "線搜尋", "全域化"]
+    },
+    {
+        "id": "NUM-36",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "信賴域求根與鮑威爾狗腿法",
+        "en": "Trust-Region Methods & Powell's Dogleg Method",
+        "summary": "將線性化模型限制在半徑 Δ_k 的信賴球內最小化殘差範數，即使雅可比矩陣接近奇異仍能穩定推進；鮑威爾狗腿法以最速下降（Cauchy 點）與完整牛頓步的折線路徑近似解信賴域子問題。",
+        "formula": r"\min_{\|p\| \le \Delta_k} \frac{1}{2}\|F(x_k) + J(x_k)p\|_2^2",
+        "links_and_code": "MINPACK hybrd/hybrj 演算法核心；Python: scipy.optimize.root(method='hybr')；MATLAB: fsolve(Algorithm='trust-region-dogleg')。",
+        "tags": ["信賴域", "狗腿法", "鮑威爾法"]
+    },
+    {
+        "id": "NUM-37",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "同倫延拓法與路徑追蹤",
+        "en": "Homotopy Continuation & Path Tracking",
+        "summary": "從已知解的簡單系統 G(x)=0 構造連續變形族 H(x, t)=(1-t)G(x)+tF(x)=0，隨參數 t 從 0 緩步追蹤至 1（常用預測-校正法與弧長參數化越過摺疊分岔點），可求解高度非線性或多解系統。",
+        "formula": r"H(x, t) = (1-t)G(x) + t F(x) = 0, \quad t \in [0, 1]",
+        "links_and_code": "連結微分拓撲、分岔分析與多項式系統全部解求解；軟體：HomotopyContinuation.jl, AUTO, Bertini。",
+        "tags": ["同倫延拓", "路徑追蹤", "分岔分析"]
+    },
+    {
+        "id": "NUM-38",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "無雅可比牛頓-克雷洛夫方法（JFNK）",
+        "en": "Jacobian-Free Newton-Krylov (JFNK)",
+        "summary": "外層以非精確牛頓法處理非線性、內層以 GMRES 等克雷洛夫法求解線性系統，且僅需計算雅可比-向量乘積 Jv ≈ [F(x+εv)-F(x)]/ε（或透過自動微分），徹底避免顯式組裝與儲存龐大雅可比矩陣。",
+        "formula": r"J(x)v \approx \frac{F(x + \varepsilon v) - F(x)}{\varepsilon}, \quad \|F(x_k) + J(x_k)\Delta x_k\| \le \eta_k \|F(x_k)\|",
+        "links_and_code": "大規模多物理場耦合 PDE（核反應爐、流體力學）標準方法；Python: scipy.optimize.newton_krylov；PETSc。",
+        "tags": ["JFNK", "無矩陣法", "克雷洛夫"]
+    },
+    {
+        "id": "NUM-39",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "安德森加速法",
+        "en": "Anderson Acceleration / Pulay Mixing",
+        "summary": "針對大規模不動點迭代 x=g(x)，在每步線性組合過去 m 步的迭代解與殘差以最小化組合殘差的 L2 範數，本質上等價於無矩陣的多割線擬牛頓更新，廣泛用於加速慢收斂的固定點求解。",
+        "formula": r"\min_{\sum \alpha_j = 1} \left\|\sum_{j=0}^{m_k} \alpha_j r_{k-m_k+j}\right\|_2, \quad x_{k+1} = \sum_{j=0}^{m_k} \alpha_j g(x_{k-m_k+j})",
+        "links_and_code": "量子化學自洽場（DIIS）、流固耦合與機器學習不動點網路；Python: scipy.optimize.anderson。",
+        "tags": ["安德森加速", "DIIS", "不動點加速"]
+    },
+    {
+        "id": "NUM-40",
+        "category": "非線性方程與非線性系統求根",
+        "zh": "區間牛頓法與全域根隔離",
+        "en": "Interval Newton Method for Global Root Isolation",
+        "summary": "將區間算術與中值定理結合形成區間牛頓算子 N(X) 並與原區間取交集；不僅能嚴格排除無根區域，若 N(X) 嚴格包含於 X 內更可數學證明該區間內存在且唯一存在一個根。",
+        "formula": r"N(X) = m(X) - \frac{f(m(X))}{F'(X)}, \quad X_{k+1} = X_k \cap N(X_k)",
+        "links_and_code": "全域非線性求根與電腦輔助存在唯一性證明；Julia: IntervalRootFinding.jl。",
+        "tags": ["區間牛頓法", "全域求根", "嚴格證明"]
+    },
+    # 三、數值線性代數：直接法、正交分解與特徵值（NUM-41 ～ NUM-60）
+    {
+        "id": "NUM-41",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "高斯消去法與運算量分析",
+        "en": "Gaussian Elimination & Operation Count",
+        "summary": "透過一系列初等列變換將稠密線性系統 Ax=b 約化為上三角系統並回代求解；前向消去耗費約 (2/3)n^3 次浮點運算，回代僅需 n^2 次，故對多右端項系統可重用分解大幅節省計算。",
+        "formula": r"\text{Flops}(\text{GE}) \approx \frac{2}{3}n^3 + O(n^2), \quad \text{Back Substitution} \approx n^2",
+        "links_and_code": "線性系統直接求解基礎；Python: np.linalg.solve；MATLAB: A \\ b。",
+        "tags": ["高斯消去", "直接法", "運算量"]
+    },
+    {
+        "id": "NUM-42",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "部分選主元法與完全選主元法",
+        "en": "Partial Pivoting vs. Complete Pivoting",
+        "summary": "為避免除以零或極小主元導致乘數爆炸，部分選主元在當前行向下選取絕對值最大者交換列（確保 |l_ij| ≤ 1，額外開銷僅 O(n^2)）；完全選主元則搜尋整個剩餘子矩陣並同時交換行列，理論穩定性更強但開銷達 O(n^3)。",
+        "formula": r"PA = LU \quad (\text{Partial}), \qquad PAQ = LU \quad (\text{Complete}), \quad |L_{ij}| \le 1",
+        "links_and_code": "實務中部分選主元已成為 LAPACK dgetrf 預設策略；Python: scipy.linalg.lu；MATLAB: [L, U, P] = lu(A)。",
+        "tags": ["選主元", "數值穩定", "列交換"]
+    },
+    {
+        "id": "NUM-43",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "LU 分解與生長因子穩定性分析",
+        "en": "LU Factorization & Growth Factor Stability",
+        "summary": "將矩陣分解為單位下三角 L 與上三角 U 之積；其後向穩定性取決於生長因子 ρ = max|u_ij| / max|a_ij|。雖然部分選主元最壞情況下 ρ 可達 2^(n-1)，但在實務矩陣上幾乎總是溫和成長（ρ = O(n^(1/2))），展現實務後向穩定性。",
+        "formula": r"\rho = \frac{\max_{i,j}|u_{ij}|}{\max_{i,j}|a_{ij}|}, \quad \frac{\|\Delta A\|_\infty}{\|A\|_\infty} \le c(n)\,\rho\, u",
+        "links_and_code": "Python: scipy.linalg.lu_factor, lu_solve；MATLAB: decomposition(A, 'lu')。",
+        "tags": ["LU分解", "生長因子", "後向誤差"]
+    },
+    {
+        "id": "NUM-44",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "楚列斯基分解",
+        "en": "Cholesky Factorization for SPD Matrices",
+        "summary": "專為對稱正定（SPD）矩陣設計的分解 A = L L^T（或 R^T R）：不需選主元即無條件後向穩定，且運算量僅為一般 LU 分解的一半（約 n^3/3 flops），亦是數值檢驗矩陣是否正定的最有效手段。",
+        "formula": r"A = L L^T, \quad L_{jj} = \sqrt{A_{jj} - \sum_{k=1}^{j-1} L_{jk}^2}, \quad \text{Flops} \approx \frac{1}{3}n^3",
+        "links_and_code": "高斯過程協方差採樣、有限元素剛度矩陣與正規方程求解；Python: scipy.linalg.cho_factor；MATLAB: chol。",
+        "tags": ["楚列斯基分解", "對稱正定", "直接法"]
+    },
+    {
+        "id": "NUM-45",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "三對角矩陣演算法（托馬斯演算法）",
+        "en": "Tridiagonal Matrix Algorithm / Thomas Algorithm",
+        "summary": "高斯消去法在三對角系統上的特化版本：不需儲存零元素，僅以一次前向掃描與一次回代即可在 O(n) 時間與 O(n) 空間內求解；若矩陣具嚴格對角優勢或對稱正定則無需選主元即穩定。",
+        "formula": r"a_i x_{i-1} + b_i x_i + c_i x_{i+1} = d_i, \quad \text{Complexity} = O(n) \approx 8n \text{ flops}",
+        "links_and_code": "三次樣條插值、1D 熱傳導 Crank-Nicolson 格式與 ADI 分裂法核心；Python: scipy.linalg.solve_banded；MATLAB: spdiags + \\。",
+        "tags": ["三對角矩陣", "托馬斯演算法", "線性複雜度"]
+    },
+    {
+        "id": "NUM-46",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "帶狀矩陣與消去樹填零最小化",
+        "en": "Banded Matrices & Fill-Reducing Orderings",
+        "summary": "帶寬為 b 的帶狀矩陣 LU 分解僅需 O(nb^2) 運算；對一般稀疏矩陣，分解前透過節點重排（如 RCM 減小帶寬、最小度數 AMD、巢狀剖分 Nested Dissection）重組消去樹，可戲劇性減少填零與記憶體消耗。",
+        "formula": r"P A P^T = L U, \quad \text{Banded Flops} \approx 2 n b_L b_U",
+        "links_and_code": "稀疏直接求解器（SuperLU, UMFPACK, CHOLMOD, MUMPS）關鍵步驟；Python: scipy.sparse.csgraph.reverse_cuthill_mckee；MATLAB: symamd, symrcm, dissect。",
+        "tags": ["帶狀矩陣", "消去樹", "節點重排"]
+    },
+    {
+        "id": "NUM-47",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "矩陣範數與線性系統殘差誤差界",
+        "en": "Matrix Norms & Residual Error Bounds",
+        "summary": "以誘導矩陣範數與條件數聯繫線性系統的「殘差 r = b - A x̂」與真實解誤差；須警惕即使殘差極小，當 κ(A) 極大時真實解誤差仍可能相當顯著。",
+        "formula": r"\frac{\|\hat{x} - x\|}{\|x\|} \le \kappa(A) \frac{\|r\|}{\|b\|}, \quad \|A\|_2 = \sigma_{\max}(A),\; \|A\|_F = \sqrt{\sum_{i,j}|a_{ij}|^2}",
+        "links_and_code": "判斷線性求解器解品質的基本不等式；Python: np.linalg.norm；MATLAB: norm。",
+        "tags": ["矩陣範數", "殘差界", "條件數"]
+    },
+    {
+        "id": "NUM-48",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "迭代精化",
+        "en": "Iterative Refinement in Mixed Precision",
+        "summary": "以較低精度（如 float16/float32）完成昂貴的 LU 分解求得初解，再以高精度（float64/float128）計算殘差 r = b - Ax 並重用原分解修正誤差，可在享受硬體 Tensor Core 高速的同時達到高精度準確度。",
+        "formula": r"r_k = b - A x_k \;(\text{high prec.}), \quad LU d_k = r_k, \quad x_{k+1} = x_k + d_k",
+        "links_and_code": "現代 GPU 混合精度科學計算（FP16-FP64 IR-GMRES）關鍵技術；LAPACK dsgesv。",
+        "tags": ["迭代精化", "混合精度", "高精度修正"]
+    },
+    {
+        "id": "NUM-49",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "豪斯霍爾德反射變換",
+        "en": "Householder Reflections",
+        "summary": "利用正交對稱反射矩陣 H = I - 2vv^T/(v^Tv) 將給定向量一次映射至座標軸方向以批次消零整行元素；具極佳無條件後向穩定性且不需顯式儲存整個矩陣 H，僅需儲存反射向量 v。",
+        "formula": r"H = I - 2 \frac{v v^T}{v^T v}, \quad v = x + \operatorname{sign}(x_1)\|x\|_2 e_1, \quad H^T = H,\; H^2 = I",
+        "links_and_code": "稠密 QR 分解、海森伯格約化與雙對角化的主力正交工具；LAPACK dgeqrf。",
+        "tags": ["豪斯霍爾德變換", "正交變換", "反射矩陣"]
+    },
+    {
+        "id": "NUM-50",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "吉文斯旋轉變換",
+        "en": "Givens Rotations",
+        "summary": "僅作用於二維座標平面的稀疏正交旋轉矩陣 G(i, j, θ)，可精準地將矩陣中單一指定元素消為零；特別適合海森伯格、三對角、帶狀矩陣的 QR 更新與並行化計算。",
+        "formula": r"\begin{bmatrix} c & s \\ -s & c \end{bmatrix} \begin{bmatrix} a \\ b \end{bmatrix} = \begin{bmatrix} \sqrt{a^2+b^2} \\ 0 \end{bmatrix}, \quad c^2 + s^2 = 1",
+        "links_and_code": "GMRES 最小平方子問題更新、隱式 QR 迭代與線上 RLS 濾波器；MATLAB: planerot。",
+        "tags": ["吉文斯旋轉", "平面旋轉", "正交消零"]
+    },
+    {
+        "id": "NUM-51",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "修正格拉姆-施密特正交化（MGS）",
+        "en": "Modified Gram-Schmidt Orthogonalization",
+        "summary": "將古典格拉姆-施密特（CGS）改寫為每次對單一已正規化基向量立即正交投影更新剩餘向量，在浮點算術下顯著減輕正交性喪失（從 O(u κ^2) 改善為 O(u κ)），再結合二次正交化即可達機器精度正交。",
+        "formula": r"v_j \leftarrow v_j - (q_i^T v_j) q_i \quad \text{for } j = i+1, \dots, n",
+        "links_and_code": "阿諾爾迪迭代與 GMRES 建構正交基的標準實作方法。",
+        "tags": ["格拉姆-施密特", "MGS", "正交化"]
+    },
+    {
+        "id": "NUM-52",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "QR 分解與線性最小平方法",
+        "en": "QR Factorization & Linear Least Squares",
+        "summary": "將 m×n 矩陣分解為正交矩陣 Q 與上三角矩陣 R，利用正交變換保歐氏範數性質將超定線性最小平方問題 min‖Ax-b‖_2 轉化為直接回代求解 R_1 x = Q_1^T b，兼具高度數值穩定性。",
+        "formula": r"A = Q R = \begin{bmatrix} Q_1 & Q_2 \end{bmatrix}\begin{bmatrix} R_1 \\ 0 \end{bmatrix} \implies R_1 x = Q_1^T b",
+        "links_and_code": "迴歸分析與資料擬合主力算法；Python: np.linalg.qr, scipy.linalg.lstsq；MATLAB: qr, A \\ b。",
+        "tags": ["QR分解", "最小平方法", "正交投影"]
+    },
+    {
+        "id": "NUM-53",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "正規方程與條件數平方效應",
+        "en": "Normal Equations & Condition Number Squaring",
+        "summary": "透過求解對稱正定系統 A^T A x = A^T b 可快速得到最小平方解（當 m≫n 時約為 QR 計算量的一半），但代價是條件數平方化 κ(A^T A)=κ(A)^2；當 κ(A) > 10^8 時在雙精度下將徹底喪失有效數字。",
+        "formula": r"A^T A x = A^T b, \qquad \kappa_2(A^T A) = [\kappa_2(A)]^2",
+        "links_and_code": "數值線性代數經典警示：除非矩陣高度良態，否則應優先採用 QR 或 SVD 求解最小平方。",
+        "tags": ["正規方程", "條件數平方", "最小平方"]
+    },
+    {
+        "id": "NUM-54",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "秩虧最小平方與列選主元 QR 分解",
+        "en": "Rank-Deficient Least Squares & Column-Pivoted QR",
+        "summary": "當設計矩陣 A 行向量近似線性相關（秩虧）時，列選主元 QR 分解 AΠ = QR 每次選取剩餘範數最大之行置於前方以揭露數值秩（Rank-Revealing QR），進一步結合完全正交分解可求得最小範數解。",
+        "formula": r"A \Pi = Q \begin{bmatrix} R_{11} & R_{12} \\ 0 & R_{22} \end{bmatrix}, \quad \|R_{22}\|_2 \approx \sigma_{r+1}(A)",
+        "links_and_code": "特徵選擇、插值分解（ID）與秩虧最小平方；Python: scipy.linalg.qr(A, pivoting=True)；MATLAB: [Q,R,P] = qr(A)。",
+        "tags": ["秩虧", "列選主元QR", "數值秩"]
+    },
+    {
+        "id": "NUM-55",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "奇異值分解（SVD）與摩爾-彭若斯偽逆",
+        "en": "Numerical SVD & Moore-Penrose Pseudoinverse",
+        "summary": "將任意矩陣分解為正交矩陣與非負奇異值對角陣之積 A = U Σ V^T，不僅揭示數值秩、四個基本子空間與最佳低秩逼近（Eckart-Young 定理），更能以最大穩定度構造偽逆 A^+ 求得最小範數最小平方解。",
+        "formula": r"A = U \Sigma V^T, \quad A^+ = V \Sigma^+ U^T, \quad x_{\text{min-norm}} = A^+ b",
+        "links_and_code": "PCA、推薦系統、反問題與病態系統終極診斷工具；Python: np.linalg.svd, pinv；MATLAB: svd, pinv。",
+        "tags": ["SVD", "偽逆", "低秩逼近"]
+    },
+    {
+        "id": "NUM-56",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "戈盧布-卡漢雙對角化與分治 SVD 演算法",
+        "en": "Golub-Kahan Bidiagonalization & Divide-and-Conquer SVD",
+        "summary": "現代稠密 SVD 計算採兩階段法：先以左右豪斯霍爾德反射將矩陣正交約化為上雙對角矩陣 B（戈盧布-卡漢雙對角化），再對 B 使用隱式零位移 QR 或更快的分治（Divide-and-Conquer）演算法求取奇異值與向量。",
+        "formula": r"U_1^T A V_1 = B \text{ (bidiagonal)}, \quad B = U_2 \Sigma V_2^T",
+        "links_and_code": "LAPACK dgesvd / dgesdd 核心演算法；Python: scipy.linalg.svd(lapack_driver='gesdd')。",
+        "tags": ["雙對角化", "分治SVD", "LAPACK"]
+    },
+    {
+        "id": "NUM-57",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "截斷奇異值分解與吉洪諾夫正則化",
+        "en": "Truncated SVD & Tikhonov Regularization",
+        "summary": "面對離散病態反問題（極小奇異值會將雜訊急劇放大），TSVD 直接捨棄小於閾值的奇異值分量，而吉洪諾夫正則化（嶺迴歸）則引入懲罰項 λ^2‖x‖^2 以平滑濾波因子 σ_i^2/(σ_i^2+λ^2) 抑制高頻雜訊。",
+        "formula": r"x_\lambda = \arg\min_x \left(\|Ax-b\|_2^2 + \lambda^2\|x\|_2^2\right) = \sum_{i=1}^r \frac{\sigma_i}{\sigma_i^2 + \lambda^2}(u_i^T b)v_i",
+        "links_and_code": "醫學影像重建、機器學習嶺迴歸（Ridge Regression）與 L-曲線法選參；Python: sklearn.linear_model.Ridge。",
+        "tags": ["TSVD", "吉洪諾夫正則化", "反問題"]
+    },
+    {
+        "id": "NUM-58",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "舒爾分解與海森伯格約化",
+        "en": "Schur Decomposition & Hessenberg Reduction",
+        "summary": "任意方陣皆可正交相似於上三角（或實準上三角）舒爾型 A = Q T Q^H，對角元即所有特徵值且避免了不可對角化矩陣的病態特徵向量基；實務上先以有限步正交變換約化為上幾乎三角的海森伯格矩陣 H 以加速後續迭代。",
+        "formula": r"Q_0^H A Q_0 = H \text{ (upper Hessenberg)}, \qquad Q^H A Q = T \text{ (Schur form)}",
+        "links_and_code": "非對稱特徵值求解與矩陣函數計算的標準正交前處理；Python: scipy.linalg.hessenberg, schur；MATLAB: hess, schur。",
+        "tags": ["舒爾分解", "海森伯格約化", "特徵值"]
+    },
+    {
+        "id": "NUM-59",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "冪次法、反冪次法與瑞利商迭代",
+        "en": "Power Method, Inverse Iteration & Rayleigh Quotient Iteration",
+        "summary": "冪次法反覆乘以 A 收斂至主特徵值（速率 |λ_2/λ_1|）；反冪次法作用於 (A-μI)^-1 可精準捕捉最接近位移 μ 的特徵對；若每步以當前瑞利商動態更新位移，對稱矩陣可達驚人的局部三次收斂（p=3）。",
+        "formula": r"\rho(v) = \frac{v^H A v}{v^H v}, \qquad (A - \rho(v_k)I)w_k = v_k,\quad v_{k+1} = \frac{w_k}{\|w_k\|_2}",
+        "links_and_code": "Google PageRank（冪次法）與特徵向量精化；構成 QR 演算法位移選擇的理論靈感。",
+        "tags": ["冪次法", "反冪次法", "瑞利商迭代"]
+    },
+    {
+        "id": "NUM-60",
+        "category": "數值線性代數：直接法、正交分解與特徵值",
+        "zh": "隱式位移 QR 特徵值演算法",
+        "en": "Implicitly Shifted QR Eigenvalue Algorithm",
+        "summary": "計算稠密方陣全部特徵值的標準主力演算法：在海森伯格型上結合威爾金森或弗朗西斯雙重位移，透過「氣泡追逐（Bulge Chasing）」隱式執行相似 QR 變換並自動收縮解耦子矩陣，平均每個特徵值僅需不到兩次迭代。",
+        "formula": r"H_k - \mu_k I = Q_k R_k, \quad H_{k+1} = R_k Q_k + \mu_k I = Q_k^H H_k Q_k",
+        "links_and_code": "LAPACK dhseqr 演算法；Python: np.linalg.eig, scipy.linalg.eig；MATLAB: eig。",
+        "tags": ["QR演算法", "弗朗西斯雙位移", "特徵值"]
+    },
+    # 四、大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數（NUM-61 ～ NUM-80）
+    {
+        "id": "NUM-61",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "矩陣分裂與定常迭代法收斂定理",
+        "en": "Matrix Splitting & Stationary Iterative Convergence",
+        "summary": "將係數矩陣分裂為易於求逆的 M 與剩餘 N（A = M - N），建構固定迭代格式 x_{k+1} = M^-1 N x_k + M^-1 b；對任意初值收斂的充要條件為迭代矩陣 G = M^-1 N 的譜半徑嚴格小於 1。",
+        "formula": r"A = M - N, \quad x_{k+1} = G x_k + c, \quad \text{converges } \forall x_0 \iff \rho(M^{-1}N) < 1",
+        "links_and_code": "統一雅可比、高斯-賽德爾與 SOR 的理論架構；亦作為多重網格法的高頻平滑器（Smoother）。",
+        "tags": ["矩陣分裂", "定常迭代", "譜半徑"]
+    },
+    {
+        "id": "NUM-62",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "雅可比迭代法",
+        "en": "Jacobi Iterative Method",
+        "summary": "取分裂矩陣 M = D（對角部分），各分量可完全依據上一步數值同時更新，極度適合 GPU/多核並行化；當矩陣嚴格對角優勢時保證收斂，但單獨使用收斂較慢，實務常以阻尼雅可比作為平滑器。",
+        "formula": r"x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j \ne i} a_{ij} x_j^{(k)}\right), \quad G_J = -D^{-1}(L+U)",
+        "links_and_code": "多重網格阻尼平滑器與並行分散式線性求解基礎。",
+        "tags": ["雅可比迭代", "並行計算", "平滑器"]
+    },
+    {
+        "id": "NUM-63",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "高斯-賽德爾迭代法",
+        "en": "Gauss-Seidel Iterative Method",
+        "summary": "取 M = D + L，更新分量 x_i 時立即使用同輪已算出的最新數值；對稱正定或嚴格對角優勢矩陣必收斂，於典型泊松離散問題上漸近收斂速度為雅可比法的兩倍。",
+        "formula": r"x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j<i} a_{ij} x_j^{(k+1)} - \sum_{j>i} a_{ij} x_j^{(k)}\right), \quad G_{GS} = -(D+L)^{-1}U",
+        "links_and_code": "結構力學、電力潮流計算與多重網格平滑器標準選擇。",
+        "tags": ["高斯-賽德爾", "循序更新", "對稱正定"]
+    },
+    {
+        "id": "NUM-64",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "逐次超鬆弛法（SOR）與最優鬆弛因子",
+        "en": "Successive Over-Relaxation & Optimal ω",
+        "summary": "對高斯-賽德爾步施以加權外推因子 ω（0<ω<2 為收斂必要條件，1<ω<2 為超鬆弛）；對具有一致排序性質的離散橢圓方程，選取最優鬆弛因子 ω_opt 可將迭代次數從 O(N^2) 大幅降至 O(N)。",
+        "formula": r"x^{(k+1)} = (1-\omega)x^{(k)} + \omega x_{\text{GS}}^{(k+1)}, \qquad \omega_{\text{opt}} = \frac{2}{1 + \sqrt{1 - \rho(G_J)^2}}",
+        "links_and_code": "古典橢圓型 PDE 快速迭代法；歷史上推動計算流體力學起飛的經典方法。",
+        "tags": ["SOR", "超鬆弛", "最優因子"]
+    },
+    {
+        "id": "NUM-65",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "對稱逐次超鬆弛法（SSOR）與紅黑著色並行化",
+        "en": "Symmetric SOR & Red-Black Ordering",
+        "summary": "SSOR 依序執行一次前向與一次後向 SOR 掃描，使迭代運算子保持對稱正定，適合作為共軛梯度法的預處理器；紅黑著色（棋盤著色）則將五點差分網格節點分成兩組互不相鄰集合，讓高斯-賽德爾與 SOR 得以大規模並行。",
+        "formula": r"M_{\text{SSOR}} = \frac{1}{\omega(2-\omega)}(D+\omega L)D^{-1}(D+\omega U)",
+        "links_and_code": "圖論二部圖著色與高效能 GPU/OpenMP PDE 迭代加速。",
+        "tags": ["SSOR", "紅黑著色", "並行迭代"]
+    },
+    {
+        "id": "NUM-66",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "克雷洛夫子空間與極小多項式",
+        "en": "Krylov Subspaces & Minimal Polynomial",
+        "summary": "由初始殘差 r_0 經矩陣重複作用生成的子空間 K_m(A, r_0) = span{r_0, Ar_0, ..., A^(m-1)r_0}；現代大型稀疏線性求解器與特徵值法皆在此子空間中尋找最佳逼近，精確算術下最多於極小多項式次數步內終止。",
+        "formula": r"\mathcal{K}_m(A, r_0) = \operatorname{span}\{r_0, A r_0, A^2 r_0, \dots, A^{m-1} r_0\} = \{p(A)r_0 : \deg(p) < m\}",
+        "links_and_code": "CG、GMRES、MINRES、Lanczos 與 Arnoldi 演算法的共同幾何與多項式逼近基石。",
+        "tags": ["克雷洛夫子空間", "極小多項式", "稀疏求解"]
+    },
+    {
+        "id": "NUM-67",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "阿諾爾迪迭代法",
+        "en": "Arnoldi Iteration",
+        "summary": "透過修正格拉姆-施密特正交化逐步構造非對稱克雷洛夫子空間的標準正交基 V_m，同時將大型矩陣 A 投影為小型 m×m 上海森伯格矩陣 H_m，其特徵值（里茲值）可快速逼近 A 的邊緣特徵值。",
+        "formula": r"A V_m = V_m H_m + h_{m+1,m} v_{m+1} e_m^T = V_{m+1}\tilde{H}_m",
+        "links_and_code": "GMRES 與大型非對稱特徵值求解器 ARPACK 的核心引擎。",
+        "tags": ["阿諾爾迪", "海森伯格投影", "非對稱矩陣"]
+    },
+    {
+        "id": "NUM-68",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "蘭索斯三對角化演算法",
+        "en": "Lanczos Tridiagonalization Algorithm",
+        "summary": "阿諾爾迪法在實對稱（或厄米特）矩陣上的特化：海森伯格矩陣簡化為對稱三對角陣 T_m，僅需「三項遞迴」即可生成正交基，大幅降低記憶體與計算量；在有限精度下常搭配選擇性或完全再正交化避免鬼特徵值。",
+        "formula": r"A V_m = V_m T_m + \beta_m v_{m+1} e_m^T, \qquad \beta_k v_{k+1} = A v_k - \alpha_k v_k - \beta_{k-1} v_{k-1}",
+        "links_and_code": "大型對稱特徵值計算（量子力學哈密頓量基態）、MINRES 與 CG；Python: scipy.sparse.linalg.eigsh；MATLAB: eigs。",
+        "tags": ["蘭索斯法", "三項遞迴", "對稱特徵值"]
+    },
+    {
+        "id": "NUM-69",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "共軛梯度法（CG）",
+        "en": "Conjugate Gradient Method",
+        "summary": "針對大型稀疏對稱正定（SPD）系統的王者演算法：將求解 Ax=b 轉化為最小化二次能量函數 φ(x)=½x^T A x - b^T x，透過沿彼此 A-共軛的搜尋方向推進，每步僅需一次矩陣向量乘與極少向量記憶體。",
+        "formula": r"\alpha_k = \frac{r_k^T r_k}{p_k^T A p_k}, \quad x_{k+1} = x_k + \alpha_k p_k, \quad \beta_k = \frac{r_{k+1}^T r_{k+1}}{r_k^T r_k}, \quad p_{k+1} = r_{k+1} + \beta_k p_k",
+        "links_and_code": "有限元素、結構分析與泊松方程主力求解器；Python: scipy.sparse.linalg.cg；MATLAB: pcg。",
+        "tags": ["共軛梯度法", "CG", "對稱正定"]
+    },
+    {
+        "id": "NUM-70",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "共軛梯度法收斂速率與有效條件數界",
+        "en": "CG Convergence Rate & Chebyshev Polynomial Bound",
+        "summary": "CG 在第 k 步於克雷洛夫子空間中達最小 A-範數誤差；利用切比雪夫多項式可導出經典最壞情況收斂界，顯示收斂速度依賴 √κ(A) 而非 κ(A)，且當特徵值成群聚集時收斂速度遠快於此上界。",
+        "formula": r"\frac{\|x_k - x^*\|_A}{\|x_0 - x^*\|_A} \le 2\left(\frac{\sqrt{\kappa(A)} - 1}{\sqrt{\kappa(A)} + 1}\right)^k",
+        "links_and_code": "揭示預處理的本質目標：縮小有效條件數或使特徵值聚集成少數叢集。",
+        "tags": ["CG收斂界", "切比雪夫多項式", "條件數"]
+    },
+    {
+        "id": "NUM-71",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "廣義最小殘差法（GMRES）與重啟策略",
+        "en": "Generalized Minimal Residual Method (GMRES)",
+        "summary": "針對任意非對稱非奇異線性系統，透過阿諾爾迪過程在克雷洛夫子空間內嚴格最小化殘差歐氏範數 ‖b - Ax_k‖_2（保證殘差單調不增）；為控制正交化開銷與記憶體，實務常採用每 m 步重啟的 GMRES(m)。",
+        "formula": r"x_m = x_0 + V_m y_m, \qquad y_m = \arg\min_{y \in \mathbb{R}^m} \left\|\beta e_1 - \tilde{H}_m y\right\|_2",
+        "links_and_code": "計算流體力學與非對稱 PDE 最泛用迭代求解器；Python: scipy.sparse.linalg.gmres；MATLAB: gmres。",
+        "tags": ["GMRES", "非對稱系統", "重啟策略"]
+    },
+    {
+        "id": "NUM-72",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "最小殘差法（MINRES）與對稱不定系統",
+        "en": "Minimal Residual Method (MINRES)",
+        "summary": "針對同時存在正負特徵值的對稱不定（Symmetric Indefinite）矩陣（如不可壓縮 Stokes 流鞍點問題），基於蘭索斯短遞迴最小化殘差 2-範數，克服 CG 在非正定矩陣上可能除零崩潰的缺點。",
+        "formula": r"x_k = \arg\min_{x \in x_0 + \mathcal{K}_k(A, r_0)} \|b - A x\|_2 \quad (A = A^T \text{ indefinite})",
+        "links_and_code": "KKT 鞍點系統與拉格朗日乘數有限元素問題；Python: scipy.sparse.linalg.minres；MATLAB: minres。",
+        "tags": ["MINRES", "對稱不定", "鞍點系統"]
+    },
+    {
+        "id": "NUM-73",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "雙共軛梯度穩定法（BiCGSTAB）",
+        "en": "Biconjugate Gradient Stabilized Method",
+        "summary": "針對大型非對稱系統的短遞迴迭代法：透過引入一維局部極小殘差平滑步結合雙共軛梯度方向，不需計算轉置矩陣 A^T 乘積，且大幅緩解原始 BiCG 劇烈震盪與記憶體隨步數增長的問題。",
+        "formula": r"s_k = r_k - \alpha_k A p_k, \quad \omega_k = \frac{(A s_k)^T s_k}{(A s_k)^T(A s_k)}, \quad x_{k+1} = x_k + \alpha_k p_k + \omega_k s_k",
+        "links_and_code": "記憶體受限的非對稱 PDE 求解首選之一；Python: scipy.sparse.linalg.bicgstab；MATLAB: bicgstab。",
+        "tags": ["BiCGSTAB", "短遞迴", "非對稱求解"]
+    },
+    {
+        "id": "NUM-74",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "預處理技術與左/右/對稱預處理",
+        "en": "Preconditioning: Left, Right & Split",
+        "summary": "將原系統等價轉化為譜分佈更集中且條件數遠低於原矩陣的系統，是讓迭代法在工程問題上實用的核心關鍵；右預處理保持真實殘差不變，對稱（分裂）預處理則為 SPD 矩陣維持對稱性以套用 PCG。",
+        "formula": r"\text{Left: } M^{-1}Ax = M^{-1}b; \quad \text{Right: } A M^{-1} u = b,\; x = M^{-1}u; \quad \text{Split: } L^{-1}A L^{-T}y = L^{-1}b",
+        "links_and_code": "所有現代科學計算庫（PETSc, Trilinos, SciPy LinearOperator）的核心模組。",
+        "tags": ["預處理", "條件數改善", "PCG"]
+    },
+    {
+        "id": "NUM-75",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "不完全 LU 分解（ILU）與不完全楚列斯基分解（IC）",
+        "en": "Incomplete LU & Incomplete Cholesky Preconditioners",
+        "summary": "在稀疏 LU 或 Cholesky 分解過程中刻意丟棄特定位置（如 ILU(0) 僅保留原稀疏結構）或低於容許閾值（ILUT）的填零元素，以極低記憶體建構高效近似逆矩陣作為通用代數預處理器。",
+        "formula": r"A \approx \tilde{L}\tilde{U} \quad (\text{or } \tilde{L}\tilde{L}^T), \qquad M = \tilde{L}\tilde{U}",
+        "links_and_code": "最常用的黑箱稀疏預處理器；Python: scipy.sparse.linalg.spilu；MATLAB: ilu, ichol。",
+        "tags": ["ILU", "不完全分解", "稀疏預處理"]
+    },
+    {
+        "id": "NUM-76",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "代數多重網格法（AMG）與幾何多重網格法（GMG）",
+        "en": "Algebraic & Geometric Multigrid Methods",
+        "summary": "透過細網格平滑器迅速消除高頻誤差，再將殘差限制（Restriction）至粗網格廉價消除低頻誤差並插值回傳（Prolongation），以 V-cycle/W-cycle 達到與網格規模無關的最優 O(N) 線性複雜度；AMG 僅依矩陣圖自動構建粗化層級。",
+        "formula": r"r_c = R (b_h - A_h x_h), \quad A_c e_c = r_c, \quad x_h \leftarrow x_h + P e_c, \quad A_c = R A_h P",
+        "links_and_code": "億級未知數橢圓 PDE 求解黃金標準；Python: pyamg；軟體：hypre BoomerAMG, PETSc GAMG。",
+        "tags": ["多重網格", "AMG", "最優複雜度"]
+    },
+    {
+        "id": "NUM-77",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "區域分解法與施瓦茨交替法",
+        "en": "Domain Decomposition & Schwarz Alternating Methods",
+        "summary": "將大幾何計算域拆分為重疊（加性/乘性施瓦茨法）或不重疊（舒爾補、FETI/BDDC）的多個子區域，使各子區域問題能在分散式叢集節點獨立並行求解，再搭配粗網格校正確保跨處理器全域擴展性。",
+        "formula": r"M_{\text{ASM}}^{-1} = \sum_{i=1}^{p} R_i^T A_i^{-1} R_i + R_0^T A_0^{-1} R_0",
+        "links_and_code": "超級電腦 MPI 分散式偏微分方程模擬架構；PETSc PCASM, BDDC。",
+        "tags": ["區域分解", "施瓦茨法", "並行PDE"]
+    },
+    {
+        "id": "NUM-78",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "隱式重啟阿諾爾迪法（IRAM / ARPACK）",
+        "en": "Implicitly Restarted Arnoldi Method",
+        "summary": "結合阿諾爾迪迭代與隱式位移 QR 演算法，透過多項式濾波在固定子空間維度 k+p 內精準保留欲求的少數極端特徵對（最大、最小或最靠近位移 σ）並壓縮濾除無關分量，是大型稀疏特徵值求解標準。",
+        "formula": r"v_1^{+} = \psi(A) v_1, \quad \psi(\lambda) = \prod_{j=1}^{p}(\lambda - \mu_j)",
+        "links_and_code": "ARPACK 函式庫核心；Python: scipy.sparse.linalg.eigs；MATLAB: eigs。",
+        "tags": ["IRAM", "ARPACK", "稀疏特徵值"]
+    },
+    {
+        "id": "NUM-79",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "隨機化奇異值分解與矩陣草圖技術",
+        "en": "Randomized SVD & Matrix Sketching",
+        "summary": "將超高維低秩矩陣乘以高斯隨機測試矩陣 Ω 壓縮成小型草圖 Y = AΩ，藉 QR 捕捉主值域子空間 Q 再對小型投影矩陣 B = Q^T A 做確定性 SVD；結合冪迭代可將計算複雜度從 O(mnk) 降至僅掃描資料數次。",
+        "formula": r"Y = (A A^T)^q A \Omega = Q R, \quad B = Q^T A = \tilde{U}\Sigma V^T, \quad A \approx (Q\tilde{U})\Sigma V^T",
+        "links_and_code": "大數據 PCA、推薦系統與壓縮感知；Python: sklearn.utils.extmath.randomized_svd。",
+        "tags": ["隨機數值線性代數", "Randomized SVD", "矩陣草圖"]
+    },
+    {
+        "id": "NUM-80",
+        "category": "大型稀疏線性系統迭代法、克雷洛夫子空間與矩陣函數",
+        "zh": "矩陣函數計算（矩陣指數與縮放平方法）",
+        "en": "Matrix Exponential & Scaling-and-Squaring Method",
+        "summary": "線性常微分系統與馬可夫鏈核心運算 e^A 切忌直接泰勒求和（易生災難性抵消）或特徵分解（非正規矩陣病態）；現代標準採用「縮放平方法」：將 A 縮小 2^s 倍使範數小於 1，以帕德逼近計算後連續平方 s 次還原。",
+        "formula": r"e^A = \left(e^{A/2^s}\right)^{2^s} \approx \left(R_{m,m}(A/2^s)\right)^{2^s}",
+        "links_and_code": "控制理論、李群積分與指數積分器；Python: scipy.linalg.expm, scipy.sparse.linalg.expm_multiply；MATLAB: expm。",
+        "tags": ["矩陣函數", "矩陣指數", "縮放平方法"]
+    },
+    # 五、插值法、函數逼近、數值微分與數值積分（NUM-81 ～ NUM-100）
+    {
+        "id": "NUM-81",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "範德蒙矩陣與多項式插值存在唯一性",
+        "en": "Vandermonde Matrix & Polynomial Interpolation Uniqueness",
+        "summary": "給定平面上 n+1 個橫座標兩兩相異的點，存在且唯一存在次數不超過 n 的多項式嚴格通過所有點；以單項式基列出的範德蒙矩陣行列式非零保證唯一解，但高階範德蒙矩陣極度病態，實務上切忌直接求解 Vc=y。",
+        "formula": r"\det(V) = \prod_{0 \le j < i \le n}(x_i - x_j) \ne 0 \implies \exists!\, P_n \in \mathbb{P}_n,\; P_n(x_i)=y_i",
+        "links_and_code": "資訊理論里德-所羅門糾錯碼與 Shamir 秘密分享基石；Python: np.vander；MATLAB: vander。",
+        "tags": ["範德蒙矩陣", "多項式插值", "唯一性"]
+    },
+    {
+        "id": "NUM-82",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "拉格朗日插值法與重心插值公式",
+        "en": "Lagrange Interpolation & Barycentric Formula",
+        "summary": "以滿足 δ_ij 性質的拉格朗日基多項式線性組合構造插值多項式；重寫為「第二類重心拉格朗日插值公式」後，求值成本從 O(n^2) 降至 O(n)，且配合切比雪夫節點展現無與倫比的數值前向穩定性。",
+        "formula": r"P_n(x) = \frac{\sum_{j=0}^{n} \frac{w_j}{x - x_j} y_j}{\sum_{j=0}^{n} \frac{w_j}{x - x_j}}, \qquad w_j = \frac{1}{\prod_{k \ne j}(x_j - x_k)}",
+        "links_and_code": "現代函數逼近軟體 Chebfun 核心算法；Python: scipy.interpolate.BarycentricInterpolator。",
+        "tags": ["拉格朗日插值", "重心公式", "數值穩定"]
+    },
+    {
+        "id": "NUM-83",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "牛頓均差插值法",
+        "en": "Newton Divided Differences Interpolation",
+        "summary": "以遞迴定義的均差表建構增量式牛頓插值多項式：新增節點時無須推翻先前計算，僅需追加一項，且求值可直接使用巢狀霍納法則在 O(n) 內完成。",
+        "formula": r"P_n(x) = \sum_{k=0}^{n} f[x_0,\dots,x_k] \prod_{j=0}^{k-1}(x - x_j), \quad f[x_0,\dots,x_k] = \frac{f[x_1,\dots,x_k]-f[x_0,\dots,x_{k-1}]}{x_k - x_0}",
+        "links_and_code": "增量數據插值、高階有限差分與自適應插值表構建。",
+        "tags": ["牛頓插值", "均差表", "增量建構"]
+    },
+    {
+        "id": "NUM-84",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "多項式插值餘項定理與龍格現象",
+        "en": "Interpolation Error Theorem & Runge's Phenomenon",
+        "summary": "多項式插值誤差正比於節點多項式 ω(x)=∏(x-x_i)；在等距節點上進行高次多項式插值時，端點附近的勒貝格常數呈指數成長，對如 f(x)=1/(1+25x^2) 等解析函數會產生劇烈邊界振盪發散（龍格現象）。",
+        "formula": r"f(x) - P_n(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^{n}(x - x_i)",
+        "links_and_code": "說明為何高次等距多項式插值不可行，進而導向切比雪夫節點或分段樣條插值。",
+        "tags": ["龍格現象", "插值餘項", "勒貝格常數"]
+    },
+    {
+        "id": "NUM-85",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "切比雪夫節點與極小極大均勻逼近",
+        "en": "Chebyshev Nodes & Minimax Uniform Approximation",
+        "summary": "選取切比雪夫多項式 T_{n+1}(x) 的零點或極值點（在區間兩端較密集）作為插值節點，可嚴格最小化節點多項式最大值 max|∏(x-x_i)| = 2^-n，徹底消除龍格現象並以對數級勒貝格常數逼近最佳均勻逼近（Remez 演算法）。",
+        "formula": r"x_k = \cos\left(\frac{(2k+1)\pi}{2(n+1)}\right), \quad k = 0,\dots,n; \qquad \max_{x\in[-1,1]}\left|\prod_{k=0}^n (x-x_k)\right| = \frac{1}{2^n}",
+        "links_and_code": "譜配置法、初等函數庫逼近與 Chebfun；Python: np.polynomial.chebyshev；MATLAB: chebfun。",
+        "tags": ["切比雪夫節點", "均勻逼近", "極小極大"]
+    },
+    {
+        "id": "NUM-86",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "埃爾米特插值（導數匹配插值）",
+        "en": "Hermite Osculating Interpolation",
+        "summary": "不僅要求插值多項式在節點處與原函數值相等，更進一步匹配各節點處的一階（或高階）導數值，可透過含重複節點的廣義牛頓均差表建構，並為高階有限元素形函數與分段三次保形插值奠定基礎。",
+        "formula": r"H_{2n+1}(x_i) = f(x_i),\; H'_{2n+1}(x_i) = f'(x_i), \quad E(x) = \frac{f^{(2n+2)}(\xi)}{(2n+2)!}\prod_{i=0}^{n}(x-x_i)^2",
+        "links_and_code": "電腦圖學三次埃爾米特曲線、PCHIP 保單調插值與梁單元有限元素；Python: scipy.interpolate.CubicHermiteSpline, PchipInterpolator。",
+        "tags": ["埃爾米特插值", "導數匹配", "PCHIP"]
+    },
+    {
+        "id": "NUM-87",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "分段線性插值與三次樣條插值",
+        "en": "Piecewise Linear & Cubic Spline Interpolation",
+        "summary": "以低次分段多項式取代單一高次多項式以免疫龍格現象；三次樣條在各子區間使用三次多項式並於節點處維持 C^2 連續，在所有通過資料點的二階可微函數中最小化彎曲能量 ∫(S''(x))^2 dx，僅需解三對角系統即可獲得。",
+        "formula": r"\min_{S \in C^2[a,b]} \int_a^b [S''(x)]^2\,dx \quad \text{s.t. } S(x_i) = y_i",
+        "links_and_code": "工程曲線擬合與軌跡規劃首選；Python: scipy.interpolate.CubicSpline；MATLAB: spline, csape。",
+        "tags": ["三次樣條", "分段插值", "最小曲率"]
+    },
+    {
+        "id": "NUM-88",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "B-樣條基函數與德布爾遞迴演算法",
+        "en": "B-Splines & Cox-de Boor Recursion",
+        "summary": "具有緊支撐性（局部控制）、非負性與單位分解性質的樣條空間基函數；透過數值極為穩健的 Cox-de Boor 遞迴公式定義與求值，修改單一控制點僅影響鄰近局部曲線，是 CAD/NURBS 與等幾何分析核心。",
+        "formula": r"B_{i,p}(x) = \frac{x - t_i}{t_{i+p} - t_i} B_{i,p-1}(x) + \frac{t_{i+p+1} - x}{t_{i+p+1} - t_{i+1}} B_{i+1,p-1}(x)",
+        "links_and_code": "CAD 幾何建模（NURBS）、統計平滑樣條與 IGA；Python: scipy.interpolate.BSpline, splrep；MATLAB: spmak, bspline。",
+        "tags": ["B-樣條", "Cox-de Boor", "緊支撐"]
+    },
+    {
+        "id": "NUM-89",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "最佳平方逼近與正交多項式族",
+        "en": "Best L² Approximation & Orthogonal Polynomials",
+        "summary": "在帶權 L^2 內積空間中求最小化加權均方誤差的逼近多項式；若選取對權重 w(x) 正交的多項式族作為基底，正規方程化為對角陣（徹底免除希爾伯特矩陣病態性），且係數獨立不隨次數增加而改變。",
+        "formula": r"\langle \phi_i, \phi_j \rangle_w = \int_a^b w(x)\phi_i(x)\phi_j(x)\,dx = 0 \; (i \ne j), \quad c_k = \frac{\langle f, \phi_k \rangle_w}{\langle \phi_k, \phi_k \rangle_w}",
+        "links_and_code": "連結希爾伯特空間正交投影、高斯求積與譜方法基函數。",
+        "tags": ["最佳平方逼近", "正交多項式", "希爾伯特空間"]
+    },
+    {
+        "id": "NUM-90",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "勒讓德、切比雪夫、拉蓋爾與埃爾米特正交多項式",
+        "en": "Classical Orthogonal Polynomial Families",
+        "summary": "四大經典正交多項式各自對應不同區間與權函數：勒讓德（[-1,1], w=1）、切比雪夫（[-1,1], w=1/√(1-x^2)）、拉蓋爾（[0,∞), w=e^-x）與埃爾米特（(-∞,∞), w=e^(-x^2)），皆滿足三項遞迴關係與 Sturm-Liouville 微分方程。",
+        "formula": r"P_{n+1}(x) = (\alpha_n x + \beta_n)P_n(x) - \gamma_n P_{n-1}(x)",
+        "links_and_code": "高斯求積族、物理特殊函數與不確定性量化多項式混沌展開（PCE）；Python: scipy.special, np.polynomial。",
+        "tags": ["勒讓德", "切比雪夫", "拉蓋爾", "埃爾米特"]
+    },
+    {
+        "id": "NUM-91",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "帕德有理逼近",
+        "en": "Padé Rational Approximation",
+        "summary": "以兩個多項式之比 R_{m,n}(x)=P_m(x)/Q_n(x) 匹配原函數在原點處高達 m+n 階的泰勒級數係數；相較於同自由度多項式，有理函數能自然捕捉極點並擁有更寬廣的收斂區域與更佳逼近精度。",
+        "formula": r"R_{m,n}(x) = \frac{\sum_{j=0}^m a_j x^j}{1 + \sum_{k=1}^n b_k x^k} = f(x) + O(x^{m+n+1})",
+        "links_and_code": "矩陣指數計算、隱式 Runge-Kutta 穩定函數與控制系統延遲近似；Python: scipy.interpolate.pade；MATLAB: pade。",
+        "tags": ["帕德逼近", "有理函數", "極點捕捉"]
+    },
+    {
+        "id": "NUM-92",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "有限差分公式與待定係數法",
+        "en": "Finite Difference Stencils & Undetermined Coefficients",
+        "summary": "藉由在離散網格模板（Stencil）上展開泰勒級數並以待定係數法（或 Fornberg 演算法）消去低階項，可為任意節點分佈構建任意精度階的前向、後向、中心及高階導數差分公式。",
+        "formula": r"f'(x) \approx \frac{f(x+h)-f(x-h)}{2h} + O(h^2), \qquad f''(x) \approx \frac{f(x+h)-2f(x)+f(x-h)}{h^2} + O(h^2)",
+        "links_and_code": "PDE 有限差分法與數值雅可比矩陣估計基礎；Python: np.gradient, findiff；MATLAB: gradient, diff。",
+        "tags": ["有限差分", "差分模板", "泰勒展開"]
+    },
+    {
+        "id": "NUM-93",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "數值微分中的截斷誤差與捨入誤差最優步長權衡",
+        "en": "Optimal Step Size Trade-off in Numerical Differentiation",
+        "summary": "有限差分隨步長 h 縮小可壓低截斷誤差 O(h^p)，但分子相近數相減導致的捨入誤差 O(u/h) 隨之暴增；最小化總誤差給出最優步長：前向差分 h_opt ≈ u^(1/2)（float64 約 10^-8），中心差分 h_opt ≈ u^(1/3)（約 6×10^-6）。",
+        "formula": r"E(h) \approx C h^p + \frac{2u|f|}{h} \implies h_{\text{opt}} \sim u^{\frac{1}{p+1}}",
+        "links_and_code": "數值最佳化有限差分梯度預設步長（如 SciPy eps≈1.49e-8）的理論依據。",
+        "tags": ["最優步長", "誤差權衡", "數值微分"]
+    },
+    {
+        "id": "NUM-94",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "牛頓-柯特斯求積公式（梯形法與辛普森法）",
+        "en": "Newton-Cotes Quadrature: Trapezoidal & Simpson's Rules",
+        "summary": "透過對等距節點上的拉格朗日插值多項式精確積分推導而得：低階成員包括梯形法（誤差 O(h^3)）與辛普森法（具意外增益一階的 O(h^5) 精度）；但階數 n ≥ 8 時將出現負權重引發數值不穩定，故實務改採複合或高斯求積。",
+        "formula": r"T = \frac{b-a}{2}[f(a)+f(b)], \qquad S = \frac{b-a}{6}\left[f(a)+4f\left(\frac{a+b}{2}\right)+f(b)\right]",
+        "links_and_code": "離散數據積分基礎；Python: scipy.integrate.trapezoid, simpson；MATLAB: trapz。",
+        "tags": ["牛頓-柯特斯", "梯形法", "辛普森法"]
+    },
+    {
+        "id": "NUM-95",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "複合求積法與龍貝格積分法",
+        "en": "Composite Quadrature & Romberg Integration",
+        "summary": "將積分區間切分為 N 段套用低階求積即得穩定收斂的複合梯形（O(h^2)）與複合辛普森（O(h^4)）法；龍貝格積分法進一步利用歐拉-麥克勞林偶次誤差展開，對加密步長的複合梯形結果反覆進行理查森外推以獲得超高精度。",
+        "formula": r"R_{k,j} = \frac{4^j R_{k,j-1} - R_{k-1,j-1}}{4^j - 1}, \qquad R_{k,j} - I = O(h_k^{2j+2})",
+        "links_and_code": "光滑函數高精度定積分；Python: scipy.integrate.romb。",
+        "tags": ["複合求積", "龍貝格積分", "理查森外推"]
+    },
+    {
+        "id": "NUM-96",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "高斯求積法與代數精確度",
+        "en": "Gaussian Quadrature & Algebraic Degree of Precision",
+        "summary": "同時最佳化選取 n 個求積節點 x_i（恰為對應正交多項式之零點）與正權重 w_i，使求積公式達到理論最高代數精確度 2n-1（對所有次數不超過 2n-1 的多項式精確成立），可由 Golub-Welsch 三對角矩陣特徵值演算法求得。",
+        "formula": r"\int_a^b w(x)f(x)\,dx \approx \sum_{i=1}^{n} w_i f(x_i), \qquad \text{Exact for } \forall f \in \mathbb{P}_{2n-1}",
+        "links_and_code": "有限元素單元剛度矩陣數值積分標準；Python: scipy.integrate.fixed_quad, np.polynomial.legendre.leggauss。",
+        "tags": ["高斯求積", "代數精確度", "Golub-Welsch"]
+    },
+    {
+        "id": "NUM-97",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "高斯-勒讓德、高斯-切比雪夫與高斯-埃爾米特求積",
+        "en": "Gauss-Legendre, Chebyshev & Hermite Quadrature",
+        "summary": "依據被積函數的積分域與權重函數特化的高斯求積族：有限區間常數權重用高斯-勒讓德、端點平方根奇異用高斯-切比雪夫、半無窮指數衰減用高斯-拉蓋爾、全實軸高斯分佈期望積分則用高斯-埃爾米特。",
+        "formula": r"\int_{-\infty}^{\infty} e^{-x^2} f(x)\,dx \approx \sum_{i=1}^n w_i^{(H)} f(x_i^{(H)}), \quad \int_{-1}^{1}\frac{f(x)}{\sqrt{1-x^2}}\,dx \approx \frac{\pi}{n}\sum_{i=1}^n f\!\left(\cos\frac{(2i-1)\pi}{2n}\right)",
+        "links_and_code": "貝氏統計期望積分、金融衍生品定價與量子力學矩陣元計算；Python: scipy.special.roots_legendre / roots_hermite / roots_laguerre。",
+        "tags": ["高斯-勒讓德", "高斯-埃爾米特", "權重求積"]
+    },
+    {
+        "id": "NUM-98",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "克倫肖-柯蒂斯求積法",
+        "en": "Clenshaw-Curtis Quadrature",
+        "summary": "在切比雪夫極值節點 x_k = cos(kπ/n) 上透過快速餘弦變換（FFT）展開被積函數並逐項積分；雖然理論代數精度為 n，但對解析函數實務收斂速度幾乎媲美高斯-勒讓德求積，且具備嵌套節點（便於重用函數值與誤差估計）與 O(n log n) 權重計算優勢。",
+        "formula": r"x_k = \cos\left(\frac{k\pi}{n}\right), \quad I_n(f) = \sum_{k=0}^{n} w_k^{\text{CC}} f(x_k) \;\; (\text{via DCT/FFT})",
+        "links_and_code": "高維稀疏網格（Smolyak Sparse Grids）與自適應求積首選之一。",
+        "tags": ["克倫肖-柯蒂斯", "嵌套節點", "FFT求積"]
+    },
+    {
+        "id": "NUM-99",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "自適應求積演算法",
+        "en": "Adaptive Quadrature Algorithms",
+        "summary": "於子區間上同時以一對嵌套求積規則（如高斯-克朗羅德 G7/K15）估計積分值與局部誤差，僅對誤差超出容限的子區間動態二分細化，自動將計算資源集中於陡峭峰值或奇異點附近。",
+        "formula": r"|I_{K15} - I_{G7}| \le \max(\varepsilon_{\text{abs}}, \varepsilon_{\text{rel}}|I_{K15}|)",
+        "links_and_code": "通用黑箱數值積分黃金標準（QUADPACK）；Python: scipy.integrate.quad；MATLAB: integral。",
+        "tags": ["自適應求積", "高斯-克朗羅德", "QUADPACK"]
+    },
+    {
+        "id": "NUM-100",
+        "category": "插值法、函數逼近、數值微分與數值積分",
+        "zh": "奇異積分處理與雙指數變換（Tanh-Sinh 求積）",
+        "en": "Singular Integrals & Tanh-Sinh Quadrature",
+        "summary": "針對端點具代數或對數奇異性（如 x^-α 或 ln x）的瑕積分，雙指數變換 x = tanh(π/2 · sinh t) 將區間 [-1,1] 映射至 (-∞,∞) 並使轉換後被積函數以雙指數速度衰減，直接套用等距梯形法則即達近指數級超高精度。",
+        "formula": r"x(t) = \tanh\left(\frac{\pi}{2}\sinh t\right), \qquad \frac{dx}{dt} = \frac{\frac{\pi}{2}\cosh t}{\cosh^2\left(\frac{\pi}{2}\sinh t\right)}",
+        "links_and_code": "高精度物理奇異積分與任意精度積分庫；Python: mpmath.quad(method='tanh-sinh'), scipy.integrate.tanhsinh。",
+        "tags": ["雙指數變換", "Tanh-Sinh", "奇異積分"]
+    },
+]
