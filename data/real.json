@@ -252,6 +252,41 @@
     "relatedIds": ["REAL-07", "REAL-08", "REAL-15", "REAL-71"]
   },
   {
+    "id": "REAL-15",
+    "domain": "REAL",
+    "zh": "緊緻性與海涅-博雷爾定理",
+    "en": "Compactness & Heine-Borel Theorem",
+    "level": "嚴格定義與證明",
+    "bridges": [
+      "compactness",
+      "heine-borel"
+    ],
+    "prerequisites": [
+      "開集與閉集拓撲概念",
+      "有界集合與實數完備性",
+      "波爾查諾-魏爾斯特拉斯定理"
+    ],
+    "applications": [
+      "極值定理（緊緻集上連續函數必達最大與最小值）",
+      "海涅-康托爾定理（緊緻集上連續必一致連續）",
+      "REAL-65 阿爾澤拉-阿斯科利定理與 REAL-103 里斯引理比較基礎"
+    ],
+    "intuition": "緊緻性是分析學中「類有限性」的終極替身：無論你用多少無窮多個開區間去覆蓋一個緊緻集，永遠只要挑出有限個就能完全包住它；在有限維歐氏空間裡，這恰巧等價於「封閉（包含所有邊界極限點）且有界（不會逃到無窮遠）」。",
+    "definition": "拓撲空間中的子集 $K$ 若滿足「任意開覆蓋 $\\{U_\\alpha\\}_{\\alpha \\in I}$（$K \\subseteq \\bigcup_{\\alpha \\in I} U_\\alpha$）皆存在有限子覆蓋 $K \\subseteq \\bigcup_{k=1}^m U_{\\alpha_k}$」，則稱 $K$ 為緊緻集。海涅-博雷爾定理指出：子集 $K \\subseteq \\mathbb{R}^n$ 為緊緻集，若且唯若 $K$ 為閉集且有界（在一般度量空間中則等價於序列緊緻，或完備且完全有界）。",
+    "formula": "K \\subseteq \\mathbb{R}^n \\text{ 緊緻} \\iff K \\text{ 為閉集且有界} \\iff \\forall \\{U_\\alpha\\} \\text{ 開覆蓋},\\; \\exists \\alpha_1, \\dots, \\alpha_m \\text{ s.t. } K \\subseteq \\bigcup_{k=1}^m U_{\\alpha_k}",
+    "numerical": "數值最佳化（如投影梯度法、線性規劃與全域最佳化）常將可行域約束為閉有界集（如箱型約束 $[a, b]^n$ 或閉球 $\\|\\mathbf{x}\\| \\le R$），以藉由海涅-博雷爾與極值定理從理論上保證連續目標函數必存在全域最佳解，防止迭代點發散或逼近開邊界漏洞。",
+    "python": "import numpy as np\n# Compact closed interval [0, 2]: continuous f attains exact min & max\nx = np.linspace(0.0, 2.0, 1001)\nf = x**3 - 2*x + 1\nprint('Min on compact [0, 2]:', np.min(f), 'Max:', np.max(f))",
+    "matlab": "x = linspace(0, 2, 1001);\nf = x.^3 - 2*x + 1;\ndisp([min(f), max(f)])",
+    "latex": "K \\subseteq \\mathbb{R}^n \\text{ 緊緻} \\iff K \\text{ 為閉集且有界} \\iff \\forall \\{U_\\alpha\\} \\text{ 開覆蓋},\\; \\exists \\alpha_1, \\dots, \\alpha_m \\text{ s.t. } K \\subseteq \\bigcup_{k=1}^m U_{\\alpha_k}",
+    "relatedIds": [
+      "REAL-61",
+      "REAL-65",
+      "REAL-75",
+      "REAL-103",
+      "REAL-110"
+    ]
+  },
+  {
     "id": "REAL-16",
     "domain": "REAL",
     "zh": "序列緊緻與完全有界性",
