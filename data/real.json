@@ -1044,6 +1044,1355 @@
     "relatedIds": ["CALC-105", "REAL-28", "REAL-56", "REAL-57", "REAL-60", "REAL-62"]
   },
   {
+    "id": "REAL-60",
+    "domain": "REAL",
+    "zh": "逐項積分與逐項微分定理",
+    "en": "Term-by-Term Integration & Differentiation",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "uniform-convergence",
+      "limit-operator-exchange"
+    ],
+    "prerequisites": [
+      "一致收斂",
+      "黎曼積分與導數定義"
+    ],
+    "applications": [
+      "REAL-62 冪級數與阿貝爾極限定理",
+      "魏爾斯特拉斯處處不可微函數構造",
+      "無窮級數解析求解微分方程"
+    ],
+    "intuition": "揭示「極限」與「積分、微分」能否安全交換順序的嚴格邊界：積分是平滑算子，只需函數列一致收斂即可交換；微分會放大高頻震盪，因此必須要求導函數列本身一致收斂才可安全逐項求導。",
+    "definition": "若黎曼可積函數列 $\\{f_n\\}$ 在 $[a, b]$ 上一致收斂於 $f$，則 $\\lim_{n\\to\\infty}\\int_a^b f_n(x)\\,dx = \\int_a^b f(x)\\,dx$。若 $\\{f_n\\} \\subset C^1[a,b]$ 至少在一點收斂且導函數列 $\\{f_n'\\}$ 在 $[a,b]$ 上一致收斂於 $g$，則 $\\{f_n\\}$ 一致收斂於 $f$ 且 $f' = g$。",
+    "formula": "\\lim_{n\\to\\infty}\\int_a^b f_n(x)\\,dx = \\int_a^b \\lim_{n\\to\\infty} f_n(x)\\,dx; \\quad \\left(\\sum_{n=1}^{\\infty} f_n(x)\\right)' = \\sum_{n=1}^{\\infty} f_n'(x)",
+    "numerical": "數值計算中，直接對截斷級數逐項求導會放大高頻截斷誤差與捨入誤差；實務上需確認導數項的尾項上界（如魏爾斯特拉斯 M-檢驗）或使用譜方法濾波穩定導數。",
+    "python": "import sympy as sp\nx, n = sp.symbols('x n')\nS = sp.Sum(x**n / sp.factorial(n), (n, 0, sp.oo))\nprint(S.diff(x).doit())  # exp(x)",
+    "matlab": "syms x n\nS = symsum(x^n / factorial(n), n, 0, inf);\ndiff(S, x)",
+    "latex": "\\lim_{n\\to\\infty}\\int_a^b f_n(x)\\,dx = \\int_a^b \\lim_{n\\to\\infty} f_n(x)\\,dx; \\quad \\left(\\sum_{n=1}^{\\infty} f_n(x)\\right)' = \\sum_{n=1}^{\\infty} f_n'(x)",
+    "relatedIds": [
+      "REAL-61",
+      "REAL-62",
+      "REAL-94",
+      "REAL-96"
+    ]
+  },
+  {
+    "id": "REAL-61",
+    "domain": "REAL",
+    "zh": "迪尼定理",
+    "en": "Dini's Theorem",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "compactness",
+      "uniform-convergence"
+    ],
+    "prerequisites": [
+      "緊緻空間",
+      "單調函數列",
+      "逐點收斂與一致收斂"
+    ],
+    "applications": [
+      "機率論格利文科-坎泰利定理（Glivenko-Cantelli）",
+      "經驗分布函數一致收斂證明",
+      "單調數值逼近收斂性分析"
+    ],
+    "intuition": "一般情況下逐點收斂遠弱於一致收斂，但當定義域緊緻、函數皆連續且朝同一方向單調逼近連續極限時，誤差無處可逃，緊緻性會強迫全域同步收斂（缺少任一條件即失效）。",
+    "definition": "設 $K$ 為緊緻拓撲空間，$\\{f_n\\} \\subset C(K)$ 為單調遞增（或遞減）的實值連續函數列，若對所有 $x \\in K$ 皆逐點收斂至連續函數 $f \\in C(K)$，則 $f_n$ 在 $K$ 上一致收斂於 $f$。",
+    "formula": "f_n \\in C(K),\\; f_n(x) \\le f_{n+1}(x),\\; f_n(x) \\to f(x) \\in C(K) \\implies \\sup_{x \\in K} |f_n(x) - f(x)| \\to 0",
+    "numerical": "在離散網格上檢驗一致收斂時，計算最大絕對誤差 $\\|f_n - f\\|_\\infty$；若極限函數出現間斷（如 $x^n$ 在 $[0,1]$ 上收斂至階梯函數），則最大誤差恆為 $1$ 而無法一致收斂。",
+    "python": "import numpy as np\nx = np.linspace(0, 1, 1000)\nf = np.exp(-x)\nerrs = [np.max(np.abs((1 - x/n)**n - f)) for n in [10, 100, 1000]]\nprint(errs)",
+    "matlab": "x = linspace(0, 1, 1000);\nf = exp(-x);\nfor n = [10, 100, 1000], disp(max(abs((1 - x/n).^n - f))); end",
+    "latex": "f_n \\in C(K),\\; f_n(x) \\le f_{n+1}(x),\\; f_n(x) \\to f(x) \\in C(K) \\implies \\sup_{x \\in K} |f_n(x) - f(x)| \\to 0",
+    "relatedIds": [
+      "REAL-60",
+      "REAL-64",
+      "REAL-65",
+      "REAL-92"
+    ]
+  },
+  {
+    "id": "REAL-62",
+    "domain": "REAL",
+    "zh": "冪級數與阿貝爾極限定理",
+    "en": "Power Series & Abel's Limit Theorem",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "power-series",
+      "boundary-continuity"
+    ],
+    "prerequisites": [
+      "收斂半徑與柯西-阿達馬公式",
+      "阿貝爾分部求和法"
+    ],
+    "applications": [
+      "REAL-63 陶伯型定理",
+      "離散數學生成函數漸近分析",
+      "複分析單位圓盤邊界行為"
+    ],
+    "intuition": "冪級數在收斂區間內部極為光滑，但端點收斂時往往只是條件收斂；阿貝爾定理確保只要級數在端點收斂，從內部沿半徑趨近端點的極限值必定無縫銜接該端點級數和。",
+    "definition": "設冪級數 $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ 收斂半徑為 $R = (\\limsup_{n\\to\\infty} |a_n|^{1/n})^{-1} > 0$。若端點級數 $\\sum_{n=0}^{\\infty} a_n R^n = S$ 收斂，則 $f(x)$ 在 $[0, R]$ 上一致收斂且 $\\lim_{x \\to R^-} f(x) = S$。",
+    "formula": "\\sum_{n=0}^{\\infty} a_n R^n = S \\implies \\lim_{x \\to R^-} \\sum_{n=0}^{\\infty} a_n x^n = S",
+    "numerical": "在端點附近（如計算 $\\ln 2 = \\sum (-1)^{n-1}/n$）直接求和收斂極慢，可透過阿貝爾轉換、歐拉變換或帕德逼近加速收斂並減少浮點數累加誤差。",
+    "python": "import numpy as np\nn = np.arange(1, 10001)\nx = 0.9999\nabel_val = np.sum(((-1)**(n-1) / n) * (x**n))\nprint(abel_val, np.log(2))",
+    "matlab": "n = 1:10000; x = 0.9999;\nabel_val = sum(((-1).^(n-1) ./ n) .* (x.^n));\ndisp([abel_val, log(2)])",
+    "latex": "\\sum_{n=0}^{\\infty} a_n R^n = S \\implies \\lim_{x \\to R^-} \\sum_{n=0}^{\\infty} a_n x^n = S",
+    "relatedIds": [
+      "REAL-60",
+      "REAL-63",
+      "REAL-66",
+      "REAL-69"
+    ]
+  },
+  {
+    "id": "REAL-63",
+    "domain": "REAL",
+    "zh": "陶伯型定理",
+    "en": "Tauberian Theorems",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "asymptotic-analysis",
+      "summability-theory"
+    ],
+    "prerequisites": [
+      "REAL-62 冪級數與阿貝爾極限定理",
+      "漸近符號 O 與 o"
+    ],
+    "applications": [
+      "解析數論質數定理證明（維納-池原定理）",
+      "量子場論發散級數重整化",
+      "Borel-Padé 求和與漸近分析"
+    ],
+    "intuition": "阿貝爾定理的條件逆命題：一般不能從「平滑後的邊界極限存在」反推原級數收斂（如格蘭迪級數），但只要加上限制係數震盪幅度的「陶伯條件」，就能將阿貝爾收斂升級回普通收斂。",
+    "definition": "若冪級數 $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ 在 $x \\to 1^-$ 時趨近有限極限 $S$，且係數滿足陶伯條件 $\\lim_{n\\to\\infty} n a_n = 0$（或利特爾伍德推廣之 $a_n = O(1/n)$），則原級數收斂且 $\\sum_{n=0}^{\\infty} a_n = S$。",
+    "formula": "\\lim_{x \\to 1^-} \\sum_{n=0}^{\\infty} a_n x^n = S \\;\\land\\; n a_n \\to 0 \\implies \\sum_{n=0}^{\\infty} a_n = S",
+    "numerical": "在數值處理慢收斂或發散漸近級數時，需先檢測係數衰減階數（$n|a_n|$ 行為），再搭配 Richardson 外推或 Borel-Padé 近似避免盲目截斷造成錯誤收斂判斷。",
+    "python": "import numpy as np\nn = np.arange(1, 5000)\na = (-1)**(n-1) / (n * np.log(n + 1))\nprint('max n|a_n| tail:', np.max(n[-100:] * np.abs(a[-100:])))",
+    "matlab": "n = 1:5000;\na = (-1).^(n-1) ./ (n .* log(n + 1));\ndisp(max(n(end-99:end) .* abs(a(end-99:end))))",
+    "latex": "\\lim_{x \\to 1^-} \\sum_{n=0}^{\\infty} a_n x^n = S \\;\\land\\; n a_n \\to 0 \\implies \\sum_{n=0}^{\\infty} a_n = S",
+    "relatedIds": [
+      "REAL-62",
+      "REAL-69",
+      "REAL-60"
+    ]
+  },
+  {
+    "id": "REAL-64",
+    "domain": "REAL",
+    "zh": "等度連續與一致有界",
+    "en": "Equicontinuity & Uniform Boundedness",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "function-family-regularity",
+      "compactness"
+    ],
+    "prerequisites": [
+      "度量空間",
+      "一致連續性"
+    ],
+    "applications": [
+      "REAL-65 阿爾澤拉-阿斯科利定理",
+      "微分方程解族緊緻性分析",
+      "神經網路利普希茨正則化"
+    ],
+    "intuition": "衡量「一整族函數」的集體平滑度：一致有界保證所有曲線被鎖在同一個水平帶狀區域內；等度連續保證沒有任何一條曲線會無限變陡，所有函數共用同一套 $\\varepsilon$-$\\delta$ 尺規。",
+    "definition": "設 $(X, d_X)$ 與 $(Y, d_Y)$ 為度量空間，函數族 $\\mathcal{F} \\subset C(X, Y)$ 若滿足對任意 $\\varepsilon > 0$ 存在 $\\delta > 0$，使得對所有 $f \\in \\mathcal{F}$ 及 $d_X(x, y) < \\delta$ 皆有 $d_Y(f(x), f(y)) < \\varepsilon$，則稱 $\\mathcal{F}$ 一致等度連續；若存在常數 $M$ 使 $\\sup_{f\\in\\mathcal{F}, x\\in X}|f(x)| \\le M$，則稱一致有界。",
+    "formula": "\\forall \\varepsilon > 0,\\; \\exists \\delta > 0,\\; \\forall f \\in \\mathcal{F},\\; \\forall x, y \\in X:\\; d_X(x, y) < \\delta \\implies d_Y(f(x), f(y)) < \\varepsilon",
+    "numerical": "數值驗證一族函數是否等度連續時，常估計其一致利普希茨常數 $L = \\sup_{f \\in \\mathcal{F}} \\|f'\\|_\\infty$；若 $L$ 有限，該族自動等度連續且數值插值誤差有統一上界。",
+    "python": "import numpy as np\nx = np.linspace(0, 1, 500)\ndx = x[1] - x[0]\nlip_est = [np.max(np.abs(np.diff(np.sin(k*x)/k) / dx)) for k in range(1, 20)]\nprint('Max Lipschitz constant:', max(lip_est))",
+    "matlab": "x = linspace(0, 1, 500); dx = x(2) - x(1);\nlip_est = arrayfun(@(k) max(abs(diff(sin(k*x)/k)/dx)), 1:19);\ndisp(max(lip_est))",
+    "latex": "\\forall \\varepsilon > 0,\\; \\exists \\delta > 0,\\; \\forall f \\in \\mathcal{F},\\; \\forall x, y \\in X:\\; d_X(x, y) < \\delta \\implies d_Y(f(x), f(y)) < \\varepsilon",
+    "relatedIds": [
+      "REAL-65",
+      "REAL-74",
+      "REAL-78",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-65",
+    "domain": "REAL",
+    "zh": "阿爾澤拉-阿斯科利定理",
+    "en": "Arzelà-Ascoli Theorem",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "compactness-in-function-space",
+      "ode-existence"
+    ],
+    "prerequisites": [
+      "REAL-64 等度連續與一致有界",
+      "緊緻度量空間",
+      "上確界範數"
+    ],
+    "applications": [
+      "佩亞諾微分方程存在性定理（Peano）",
+      "複分析蒙特爾正規族定理（Montel）",
+      "變分法極小化序列收斂性"
+    ],
+    "intuition": "無窮維連續函數空間 $C(K)$ 版本的海涅-博雷爾定理：在有限維中「有界閉集」即緊緻，但在無窮維中單靠有界會出現高頻震盪，必須額外加上「等度連續」才能保證抽得出一致收斂子序列。",
+    "definition": "設 $K$ 為緊緻度量空間，函數族 $\\mathcal{F} \\subset C(K)$ 在上確界範數 $\\|\\cdot\\|_\\infty$ 下為相對緊緻集（即任意序列皆含一致收斂子序列），若且唯若 $\\mathcal{F}$ 逐點有界（等價於一致有界）且等度連續。",
+    "formula": "\\mathcal{F} \\text{ 在 } (C(K), \\|\\cdot\\|_\\infty) \\text{ 中相對緊緻} \\iff \\mathcal{F} \\text{ 一致有界且等度連續}",
+    "numerical": "在求解常微分方程的歐拉折線逼近（Peano 構造）中，步長 $h \\to 0$ 時折線族滿足一致有界與等度連續，從而在理論上保證子序列收斂至真實解，但若無利普希茨條件則數值解可能不唯一。",
+    "python": "import numpy as np\nx = np.linspace(0, 1, 200)\nfamily = [np.cos(x) / (1 + k * x**2) for k in range(1, 6)]\nmax_norm = max(np.max(np.abs(f)) for f in family)\nprint('Uniform bound:', max_norm)",
+    "matlab": "x = linspace(0, 1, 200);\nmax_norm = max(arrayfun(@(k) max(abs(cos(x)./(1 + k*x.^2))), 1:5));\ndisp(max_norm)",
+    "latex": "\\mathcal{F} \\text{ 在 } (C(K), \\|\\cdot\\|_\\infty) \\text{ 中相對緊緻} \\iff \\mathcal{F} \\text{ 一致有界且等度連續}",
+    "relatedIds": [
+      "REAL-64",
+      "REAL-70",
+      "REAL-74",
+      "REAL-61"
+    ]
+  },
+  {
+    "id": "REAL-66",
+    "domain": "REAL",
+    "zh": "魏爾斯特拉斯逼近定理與伯恩斯坦多項式",
+    "en": "Weierstrass Approximation Theorem & Bernstein Polynomials",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "polynomial-approximation",
+      "bezier-curves"
+    ],
+    "prerequisites": [
+      "一致收斂",
+      "二項分布與期望值"
+    ],
+    "applications": [
+      "REAL-67 斯通-魏爾斯特拉斯定理",
+      "電腦圖學貝茲曲線與 B-樣條",
+      "數值函數逼近與濾波器設計"
+    ],
+    "intuition": "閉區間上任何連續曲線（即使處處不可微）都能被簡單平滑的多項式任意貼合；伯恩斯坦巧妙地用二項分布的機率加權平均構造出顯式多項式，並透過大數法則證明一致收斂。",
+    "definition": "對任意 $f \\in C[a, b]$ 與 $\\varepsilon > 0$，皆存在多項式 $P(x)$ 使得 $\\sup_{x\\in[a,b]} |f(x) - P(x)| < \\varepsilon$。在 $[0, 1]$ 上可顯式構造伯恩斯坦多項式 $B_n(f; x) = \\sum_{k=0}^{n} f(k/n)\\binom{n}{k}x^k(1-x)^{n-k}$ 一致收斂於 $f$。",
+    "formula": "B_n(f; x) = \\sum_{k=0}^{n} f\\left(\\frac{k}{n}\\right)\\binom{n}{k} x^k (1 - x)^{n-k} \\xrightarrow{\\text{一致收斂}} f(x) \\quad (x \\in [0, 1])",
+    "numerical": "伯恩斯坦多項式雖然保形且無龍格現象（Runge's Phenomenon），但收斂速度僅為 $O(1/n)$；工程上高效逼近通常改用切比雪夫多項式插值或雷梅茲最佳一致逼近演算法。",
+    "python": "import numpy as np\nfrom scipy.interpolate import BPoly\nn = 20\nc = np.abs(np.linspace(0, 1, n + 1) - 0.5)[:, None]\npoly = BPoly(c, [0, 1])\nprint(poly(0.5))",
+    "matlab": "n = 20; x = 0.5; k = 0:n;\nf = @(t) abs(t - 0.5);\nBn = sum(f(k/n) .* arrayfun(@(j) nchoosek(n, j), k) .* x.^k .* (1-x).^(n-k));\ndisp(Bn)",
+    "latex": "B_n(f; x) = \\sum_{k=0}^{n} f\\left(\\frac{k}{n}\\right)\\binom{n}{k} x^k (1 - x)^{n-k} \\xrightarrow{\\text{一致收斂}} f(x) \\quad (x \\in [0, 1])",
+    "relatedIds": [
+      "REAL-67",
+      "REAL-69",
+      "REAL-60"
+    ]
+  },
+  {
+    "id": "REAL-67",
+    "domain": "REAL",
+    "zh": "斯通-魏爾斯特拉斯定理",
+    "en": "Stone-Weierstrass Theorem",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "universal-approximation",
+      "banach-algebras"
+    ],
+    "prerequisites": [
+      "REAL-66 魏爾斯特拉斯逼近定理",
+      "緊緻豪斯多夫空間",
+      "函數代數"
+    ],
+    "applications": [
+      "傅立葉三角多項式稠密性證明",
+      "深度學習通用逼近定理（UAT）",
+      "核方法與特徵空間稠密性"
+    ],
+    "intuition": "抽象化魏爾斯特拉斯定理的本質：只要一組函數能做加減乘（構成代數）、包含常數且能區分定義域中任意兩點，它就具備足夠的表達力，能在緊緻空間上一致逼近任何連續函數。",
+    "definition": "設 $K$ 為緊緻豪斯多夫空間，$\\mathcal{A}$ 為 $C(K, \\mathbb{R})$ 的子代數。若 $\\mathcal{A}$ 包含非零常數函數且能分離點（對任意 $x \\ne y$ 存在 $g \\in \\mathcal{A}$ 使 $g(x) \\ne g(y)$），則 $\\mathcal{A}$ 在 $(C(K, \\mathbb{R}), \\|\\cdot\\|_\\infty)$ 中稠密。",
+    "formula": "\\overline{\\mathcal{A}}^{\\|\\cdot\\|_\\infty} = C(K, \\mathbb{R})",
+    "numerical": "實務中選擇滿足分離點條件的基底函數（如多項式、三角級數、徑向基函數 RBF）即可進行函數逼近，但數值條件數高度依賴基底正交性（例如單項式基底矩陣病態，正交多項式則良態）。",
+    "python": "import numpy as np\nx = np.linspace(-np.pi, np.pi, 400)\nf = np.abs(x)\nA = np.column_stack([np.ones_like(x)] + [np.cos(k*x) for k in range(1, 10)])\ncoef, *_ = np.linalg.lstsq(A, f, rcond=None)\nprint('Max error:', np.max(np.abs(A @ coef - f)))",
+    "matlab": "x = linspace(-pi, pi, 400)'; f = abs(x);\nA = [ones(size(x)), cos(x*(1:9))];\ncoef = A \\ f;\ndisp(max(abs(A*coef - f)))",
+    "latex": "\\overline{\\mathcal{A}}^{\\|\\cdot\\|_\\infty} = C(K, \\mathbb{R})",
+    "relatedIds": [
+      "REAL-66",
+      "REAL-68",
+      "REAL-69",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-68",
+    "domain": "REAL",
+    "zh": "傅立葉級數的逐點收斂與狄利克雷核",
+    "en": "Pointwise Convergence of Fourier Series & Dirichlet Kernel",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "fourier-analysis",
+      "gibbs-phenomenon"
+    ],
+    "prerequisites": [
+      "週期函數與三角級數",
+      "捲積運算"
+    ],
+    "applications": [
+      "REAL-69 費耶爾定理與切薩羅求和",
+      "數位訊號處理窗函數設計",
+      "吉布斯振鈴效應抑制"
+    ],
+    "intuition": "截斷傅立葉級數相當於將原訊號與劇烈正負震盪的狄利克雷核做捲積；因為該核函數有負旁瓣且總變差隨階數對數發散，這不僅讓某些連續函數發散，還會在方波跳躍處造成永遠消不掉的約 9% 過衝。",
+    "definition": "週期 $2\\pi$ 可積函數 $f$ 的第 $N$ 階傅立葉部分和可表為 $S_N(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x-t) D_N(t)\\,dt$，其中狄利克雷核 $D_N(t) = \\sum_{k=-N}^{N} e^{ikt} = \\frac{\\sin((N+1/2)t)}{\\sin(t/2)}$，其 $L^1$ 範數以 $\\frac{4}{\\pi^2}\\ln N$ 發散。",
+    "formula": "S_N(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x - t) D_N(t)\\,dt, \\quad D_N(t) = \\sum_{k=-N}^{N} e^{ikt} = \\frac{\\sin\\left((N + \\frac{1}{2})t\\right)}{\\sin(t/2)}",
+    "numerical": "在離散傅立葉變換（FFT）直接截斷高頻會產生顯著吉布斯振鈴，數值計算須注意 $t=0$ 處的 $0/0$ 奇點（應直接賦值 $2N+1$），並於訊號處理中使用 Hanning 或 Hamming 窗抑制旁瓣。",
+    "python": "import numpy as np\ndef dirichlet_kernel(t, N):\n    return np.where(np.isclose(np.sin(t/2), 0), 2*N + 1, np.sin((N + 0.5)*t) / np.sin(t/2))\nt = np.linspace(-np.pi, np.pi, 1000)\nprint('L1 norm approx:', np.trapezoid(np.abs(dirichlet_kernel(t, 20)), t) / (2*np.pi))",
+    "matlab": "N = 20; t = linspace(-pi, pi, 1000);\nD = diric(t, 2*N + 1) * (2*N + 1);\nL1_norm = trapz(t, abs(D)) / (2*pi); disp(L1_norm)",
+    "latex": "S_N(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x - t) D_N(t)\\,dt, \\quad D_N(t) = \\sum_{k=-N}^{N} e^{ikt} = \\frac{\\sin\\left((N + \\frac{1}{2})t\\right)}{\\sin(t/2)}",
+    "relatedIds": [
+      "REAL-69",
+      "REAL-67",
+      "REAL-98",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-69",
+    "domain": "REAL",
+    "zh": "費耶爾定理與切薩羅求和",
+    "en": "Fejér's Theorem & Cesàro Summation",
+    "level": "函數列與逼近理論",
+    "bridges": [
+      "approximate-identity",
+      "harmonic-analysis"
+    ],
+    "prerequisites": [
+      "REAL-68 傅立葉級數與狄利克雷核",
+      "捲積與良核（Good Kernels）"
+    ],
+    "applications": [
+      "無過衝訊號平滑（三角窗 / Bartlett 窗）",
+      "調和分析近似單位元理論",
+      "斯通-魏爾斯特拉斯三角逼近證明"
+    ],
+    "intuition": "把前 $N$ 階傅立葉部分和取算術平均，相當於將正負震盪的狄利克雷核換成處處非負的費耶爾核；非負性徹底消滅了吉布斯過衝，讓任何連續週期函數都能穩定一致收斂。",
+    "definition": "定義第 $N$ 階切薩羅平均 $\\sigma_N(f; x) = \\frac{1}{N}\\sum_{n=0}^{N-1} S_n(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x-t)F_N(t)\\,dt$，其中費耶爾核 $F_N(t) = \\frac{1}{N}\\left(\\frac{\\sin(Nt/2)}{\\sin(t/2)}\\right)^2 \\ge 0$。若 $f$ 連續且以 $2\\pi$ 為週期，則 $\\sigma_N(f)$ 一致收斂於 $f$。",
+    "formula": "\\sigma_N(f; x) = \\frac{1}{N}\\sum_{n=0}^{N-1} S_n(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x - t) F_N(t)\\,dt, \\quad F_N(t) = \\frac{1}{N}\\left(\\frac{\\sin(Nt/2)}{\\sin(t/2)}\\right)^2 \\ge 0",
+    "numerical": "頻域實作切薩羅平均等價於對傅立葉係數 $c_k$ 乘上線性衰減的三角權重 $1 - |k|/N$，可完全消除振鈴現象，但代價是邊緣過渡帶變寬、收斂階數降為 $O(1/N)$。",
+    "python": "import numpy as np\nx = np.linspace(-np.pi, np.pi, 500)\nN = 30\nsigma = np.zeros_like(x)\nfor k in range(1, N, 2):\n    sigma += (1 - k/N) * (4 / (np.pi * k)) * np.sin(k * x)\nprint('Max overshoot above 1:', np.max(sigma) - 1)",
+    "matlab": "x = linspace(-pi, pi, 500); N = 30; sigma = zeros(size(x));\nfor k = 1:2:N-1, sigma = sigma + (1 - k/N)*(4/(pi*k))*sin(k*x); end\ndisp(max(sigma) - 1)",
+    "latex": "\\sigma_N(f; x) = \\frac{1}{N}\\sum_{n=0}^{N-1} S_n(f; x) = \\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi} f(x - t) F_N(t)\\,dt, \\quad F_N(t) = \\frac{1}{N}\\left(\\frac{\\sin(Nt/2)}{\\sin(t/2)}\\right)^2 \\ge 0",
+    "relatedIds": [
+      "REAL-68",
+      "REAL-67",
+      "REAL-63",
+      "REAL-66"
+    ]
+  },
+  {
+    "id": "REAL-70",
+    "domain": "REAL",
+    "zh": "完備度量空間與度量空間完備化",
+    "en": "Complete Metric Spaces & Completion",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "metric-completeness",
+      "banach-hilbert-foundation"
+    ],
+    "prerequisites": [
+      "度量空間公理",
+      "柯西序列"
+    ],
+    "applications": [
+      "REAL-73 巴拿赫不動點定理",
+      "REAL-98 Lp 空間完備性",
+      "實數系從有理數的柯西完備化構造"
+    ],
+    "intuition": "完備性意指空間中「沒有任何針孔或漏洞」：只要一個點列的成員彼此越靠越近（柯西序列），它們最終一定會落在空間內部的某個真實點上，不會掉進空間之外的空洞。",
+    "definition": "若度量空間 $(X, d)$ 中每一個柯西序列 $\\{x_n\\}$ 皆收斂至某個 $x^* \\in X$，則稱 $(X, d)$ 完備。任何度量空間 $(X, d)$ 皆存在等距意義下唯一的完備化空間 $(\\widetilde{X}, \\tilde{d})$，使 $X$ 等距嵌入並稠密於 $\\widetilde{X}$。",
+    "formula": "\\forall \\{x_n\\} \\subset X,\\; \\lim_{m, n \\to \\infty} d(x_m, x_n) = 0 \\implies \\exists x^* \\in X \\text{ s.t. } \\lim_{n \\to \\infty} d(x_n, x^*) = 0",
+    "numerical": "浮點數集合本質上是有限離散集，因此在數值迭代中通常以相鄰迭代差值 $\\|x_{n+1} - x_n\\| < \\text{tol}$ 作為柯西準則的近似停止條件，但在慢收斂時可能造成偽收斂假象。",
+    "python": "x = 1.0\nfor _ in range(10):\n    x_next = 0.5 * (x + 2.0 / x)\n    if abs(x_next - x) < 1e-12: break\n    x = x_next\nprint(x)",
+    "matlab": "x = 1.0;\nfor k = 1:10\n    x_next = 0.5*(x + 2/x);\n    if abs(x_next - x) < 1e-12, break; end\n    x = x_next;\nend\ndisp(x)",
+    "latex": "\\forall \\{x_n\\} \\subset X,\\; \\lim_{m, n \\to \\infty} d(x_m, x_n) = 0 \\implies \\exists x^* \\in X \\text{ s.t. } \\lim_{n \\to \\infty} d(x_n, x^*) = 0",
+    "relatedIds": [
+      "REAL-71",
+      "REAL-72",
+      "REAL-73",
+      "REAL-98"
+    ]
+  },
+  {
+    "id": "REAL-71",
+    "domain": "REAL",
+    "zh": "康托爾區間套與閉集套定理",
+    "en": "Cantor's Intersection Theorem",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "nested-sets",
+      "bisection-convergence"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "閉集與集合直徑"
+    ],
+    "applications": [
+      "數值分析二分法收斂證明",
+      "多維自適應網格細分收斂性",
+      "REAL-72 貝爾綱定理證明"
+    ],
+    "intuition": "就像一組不斷縮小的俄羅斯套娃，只要每個盒子都是封閉且非空的，並且盒子的最大寬度趨近於零，在沒有破洞的完備空間裡，所有盒子交疊處必然精準鎖定唯一一個點。",
+    "definition": "度量空間 $(X, d)$ 完備的充要條件為：對任意單調遞減非空閉集列 $F_1 \\supseteq F_2 \\supseteq \\cdots$，若 $\\lim_{n\\to\\infty}\\operatorname{diam}(F_n) = 0$，則交集 $\\bigcap_{n=1}^{\\infty} F_n$ 非空且恰好只含單一元素 $x^*$。",
+    "formula": "F_{n+1} \\subseteq F_n \\text{（非空閉集）} \\land \\lim_{n\\to\\infty} \\operatorname{diam}(F_n) = 0 \\implies \\bigcap_{n=1}^{\\infty} F_n = \\{x^*\\}",
+    "numerical": "二分法每迭代一步將區間直徑折半，經 $n$ 步後保證誤差不超過 $(b-a)/2^n$；雖然收斂速度為線性，但無需導數且受浮點捨入影響極小，是最穩健的求根演算法。",
+    "python": "f = lambda x: x**2 - 2\na, b = 1.0, 2.0\nfor _ in range(50):\n    m = 0.5 * (a + b)\n    a, b = (m, b) if f(a) * f(m) > 0 else (a, m)\nprint(0.5 * (a + b))",
+    "matlab": "f = @(x) x^2 - 2; a = 1; b = 2;\nfor k = 1:50\n    m = 0.5*(a + b);\n    if f(a)*f(m) > 0, a = m; else, b = m; end\nend\ndisp(0.5*(a + b))",
+    "latex": "F_{n+1} \\subseteq F_n \\text{（非空閉集）} \\land \\lim_{n\\to\\infty} \\operatorname{diam}(F_n) = 0 \\implies \\bigcap_{n=1}^{\\infty} F_n = \\{x^*\\}",
+    "relatedIds": [
+      "REAL-70",
+      "REAL-72",
+      "REAL-73"
+    ]
+  },
+  {
+    "id": "REAL-72",
+    "domain": "REAL",
+    "zh": "貝爾綱定理",
+    "en": "Baire Category Theorem",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "baire-category",
+      "functional-analysis-pillars"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "REAL-71 康托爾閉集套定理",
+      "稠密集與無處稠密集"
+    ],
+    "applications": [
+      "證明 C[0,1] 中幾乎所有函數處處不可微",
+      "REAL-100 一致有界性原理與開映射定理",
+      "拓撲存在性非構造證明"
+    ],
+    "intuition": "完備空間在拓撲意義上「足夠厚實」，不可能被可數張毫無厚度的薄片（無處稠密集）完全鋪滿；反過來說，可數個幾乎佔滿整個空間的開集交集後仍然遍布整個空間。",
+    "definition": "若 $(X, d)$ 為完備度量空間（或局部緊緻豪斯多夫空間），且 $\\{U_n\\}_{n=1}^{\\infty}$ 為 $X$ 中的稠密開集列，則其交集 $\\bigcap_{n=1}^{\\infty} U_n$ 在 $X$ 中依然稠密；等價地，$X$ 不能表為可數個無處稠密集的聯集。",
+    "formula": "U_n \\text{ 為完備空間 } X \\text{ 中的稠密開集} \\implies \\overline{\\bigcap_{n=1}^{\\infty} U_n} = X",
+    "numerical": "貝爾綱定理屬於純非構造性存在證明，能揭示「典型」連續函數（如魏爾斯特拉斯型態）具有劇烈局部震盪，警示數值微分不能假設任意連續數據皆可平滑求導。",
+    "python": "import numpy as np\nx = np.linspace(0, 1, 2000)\nW = sum(0.5**n * np.cos(7**n * np.pi * x) for n in range(15))\nprint('Max finite diff slope:', np.max(np.abs(np.diff(W) / (x[1] - x[0]))))",
+    "matlab": "x = linspace(0, 1, 2000); W = zeros(size(x));\nfor n = 0:14, W = W + 0.5^n * cos(7^n * pi * x); end\ndisp(max(abs(diff(W) / (x(2) - x(1)))))",
+    "latex": "U_n \\text{ 為完備空間 } X \\text{ 中的稠密開集} \\implies \\overline{\\bigcap_{n=1}^{\\infty} U_n} = X",
+    "relatedIds": [
+      "REAL-70",
+      "REAL-71",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-73",
+    "domain": "REAL",
+    "zh": "壓縮映射原理（巴拿赫不動點定理）",
+    "en": "Contraction Mapping Principle (Banach Fixed-Point Theorem)",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "fixed-point-iteration",
+      "contraction-mapping"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "利普希茨連續映射"
+    ],
+    "applications": [
+      "REAL-74 皮卡-林德洛夫微分方程定理",
+      "REAL-80 反函數定理與 REAL-81 隱函數定理",
+      "強化學習貝爾曼最優算子值迭代收斂"
+    ],
+    "intuition": "如果把一張地圖等比例縮小後放回原本的地圖區域內，地圖上必有唯一一個點恰好落在它原本對應的位置；無論從哪裡出發，反覆執行此壓縮操作都會以幾何級數直奔該不動點。",
+    "definition": "設 $(X, d)$ 為非空完備度量空間，映射 $T: X \\to X$ 滿足 $d(Tx, Ty) \\le q\\,d(x, y)$（$0 \\le q < 1$），則 $T$ 存在唯一不動點 $x^* = T(x^*)$，且任意初值 $x_0$ 的迭代 $x_{n+1} = T(x_n)$ 滿足誤差估計 $d(x_n, x^*) \\le \\frac{q^n}{1-q} d(x_1, x_0)$。",
+    "formula": "d(Tx, Ty) \\le q\\,d(x, y)\\; (0 \\le q < 1) \\implies d(x_n, x^*) \\le \\frac{q^n}{1 - q}\\,d(x_1, x_0)",
+    "numerical": "此定理同時給出先驗與後驗誤差上界，直接決定不動點迭代（如 Jacobi、Gauss-Seidel、MDP 值迭代）所需迭代次數；當 $q$ 接近 $1$ 時收斂極慢，需採用 Anderson 加速或牛頓法。",
+    "python": "import numpy as np\nx = 0.0\nfor _ in range(40):\n    x = np.cos(x)\nprint('Fixed point of cos(x):', x)",
+    "matlab": "x = 0;\nfor k = 1:40, x = cos(x); end\ndisp(x)",
+    "latex": "d(Tx, Ty) \\le q\\,d(x, y)\\; (0 \\le q < 1) \\implies d(x_n, x^*) \\le \\frac{q^n}{1 - q}\\,d(x_1, x_0)",
+    "relatedIds": [
+      "REAL-70",
+      "REAL-74",
+      "REAL-75",
+      "REAL-80"
+    ]
+  },
+  {
+    "id": "REAL-74",
+    "domain": "REAL",
+    "zh": "皮卡-林德洛夫存在唯一性定理",
+    "en": "Picard-Lindelöf Existence & Uniqueness Theorem",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "ode-well-posedness",
+      "picard-iteration"
+    ],
+    "prerequisites": [
+      "REAL-73 巴拿赫不動點定理",
+      "局部利普希茨條件"
+    ],
+    "applications": [
+      "常微分方程初值問題適定性",
+      "動力系統相空間軌跡互不相交",
+      "物理系統決定論基礎"
+    ],
+    "intuition": "把微分方程改寫成積分算子後，只要向量場對狀態變數的變化率受控（局部利普希茨條件），在足夠小的時間區間內此積分算子就是壓縮映射，確保從同一初值出發的軌跡存在且唯一。",
+    "definition": "對初值問題 $y'(t) = f(t, y(t)),\\; y(t_0) = y_0$，若 $f$ 在 $(t_0, y_0)$ 的某閉矩形鄰域內連續且對 $y$ 滿足局部利普希茨條件 $|f(t, y_1) - f(t, y_2)| \\le L|y_1 - y_2|$，則存在 $\\delta > 0$ 使問題在 $[t_0-\\delta, t_0+\\delta]$ 上存在唯一 $C^1$ 解。",
+    "formula": "(\\mathcal{T}y)(t) = y_0 + \\int_{t_0}^{t} f(s, y(s))\\,ds, \\quad |f(t, y_1) - f(t, y_2)| \\le L|y_1 - y_2|",
+    "numerical": "當局部利普希茨常數 $L$ 極大（即剛性方程 Stiff ODE）時，顯式 Runge-Kutta 法需極小步長維持穩定，實務上需切換至隱式方法（如 BDF、Radau）；非利普希茨奇點會導致數值解分叉。",
+    "python": "import numpy as np\nfrom scipy.integrate import solve_ivp\nsol = solve_ivp(lambda t, y: -2*y + np.sin(t), [0, 5], [1.0], rtol=1e-8)\nprint(sol.y[0, -1])",
+    "matlab": "[t, y] = ode45(@(t, y) -2*y + sin(t), [0 5], 1.0);\ndisp(y(end))",
+    "latex": "(\\mathcal{T}y)(t) = y_0 + \\int_{t_0}^{t} f(s, y(s))\\,ds, \\quad |f(t, y_1) - f(t, y_2)| \\le L|y_1 - y_2|",
+    "relatedIds": [
+      "REAL-73",
+      "REAL-65",
+      "REAL-78"
+    ]
+  },
+  {
+    "id": "REAL-75",
+    "domain": "REAL",
+    "zh": "豪斯多夫距離與緊緻集空間",
+    "en": "Hausdorff Metric & Space of Compact Sets",
+    "level": "度量空間與不動點理論",
+    "bridges": [
+      "shape-distance",
+      "fractal-geometry"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "緊緻子集"
+    ],
+    "applications": [
+      "分形幾何迭代函數系統（IFS）吸引子",
+      "電腦視覺 3D 網格與點雲誤差評估",
+      "醫療影像分割輪廓比對"
+    ],
+    "intuition": "衡量兩個幾何形狀（集合）有多像的嚴格尺規：想像你站在形狀 A 上最倒霉的位置，記錄你走到形狀 B 的最短距離；反過來再從 B 測一次，取兩者較大值即為豪斯多夫距離。",
+    "definition": "在度量空間 $(X, d)$ 所有非空緊緻子集構成的超空間 $\\mathcal{K}(X)$ 上，定義豪斯多夫距離 $d_H(A, B) = \\max\\{\\sup_{a\\in A}\\inf_{b\\in B} d(a,b),\\; \\sup_{b\\in B}\\inf_{a\\in A} d(a,b)\\}$。若 $(X, d)$ 完備，則 $(\\mathcal{K}(X), d_H)$ 亦為完備度量空間。",
+    "formula": "d_H(A, B) = \\max\\left\\{\\sup_{a \\in A} \\inf_{b \\in B} d(a, b),\\; \\sup_{b \\in B} \\inf_{a \\in A} d(a, b)\\right\\}",
+    "numerical": "豪斯多夫距離對單一離群雜訊點極度敏感，實務上在點雲與影像分割評估常採用第 95 百分位豪斯多夫距離（HD95）或 Chamfer 距離，並透過 KD-Tree 將計算複雜度降至 $O(N\\log M)$。",
+    "python": "import numpy as np\nfrom scipy.spatial.distance import directed_hausdorff\nA = np.array([[0, 0], [1, 0], [0, 1]])\nB = np.array([[0, 0], [1, 0.2], [0.1, 1]])\nd_H = max(directed_hausdorff(A, B)[0], directed_hausdorff(B, A)[0])\nprint(d_H)",
+    "matlab": "A = [0 0; 1 0; 0 1]; B = [0 0; 1 0.2; 0.1 1];\nD = pdist2(A, B);\nd_H = max([max(min(D, [], 2)), max(min(D, [], 1))]); disp(d_H)",
+    "latex": "d_H(A, B) = \\max\\left\\{\\sup_{a \\in A} \\inf_{b \\in B} d(a, b),\\; \\sup_{b \\in B} \\inf_{a \\in A} d(a, b)\\right\\}",
+    "relatedIds": [
+      "REAL-70",
+      "REAL-73",
+      "REAL-71"
+    ]
+  },
+  {
+    "id": "REAL-76",
+    "domain": "REAL",
+    "zh": "弗雷歇導數與方向導數",
+    "en": "Fréchet Derivative & Directional Derivative",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "total-derivative",
+      "jacobian-operator"
+    ],
+    "prerequisites": [
+      "賦範向量空間",
+      "有界線性算子"
+    ],
+    "applications": [
+      "REAL-78 多變數連鎖律與中值不等式",
+      "REAL-80 反函數定理與 REAL-81 隱函數定理",
+      "無窮維巴拿赫空間牛頓法"
+    ],
+    "intuition": "把導數從「斜率數字」升維成「最佳局部線性近似算子」：在某點附近放大檢視非線性映射，如果它從各個方向一致地貼近同一個線性變換（有限維即雅可比矩陣），該變換便是弗雷歇導數。",
+    "definition": "設 $X, Y$ 為賦範向量空間，$U \\subset X$ 為開集。映射 $F: U \\to Y$ 在 $\\mathbf{x} \\in U$ 弗雷歇可微，是指存在有界線性算子 $A = DF(\\mathbf{x}) \\in \\mathcal{B}(X, Y)$，滿足 $\\lim_{\\|\\mathbf{h}\\|_X \\to 0} \\frac{\\|F(\\mathbf{x}+\\mathbf{h}) - F(\\mathbf{x}) - A\\mathbf{h}\\|_Y}{\\|\\mathbf{h}\\|_X} = 0$。",
+    "formula": "\\lim_{\\|\\mathbf{h}\\|_X \\to 0} \\frac{\\|F(\\mathbf{x} + \\mathbf{h}) - F(\\mathbf{x}) - DF(\\mathbf{x})\\mathbf{h}\\|_Y}{\\|\\mathbf{h}\\|_X} = 0",
+    "numerical": "高維空間中顯式組裝完整雅可比矩陣需 $O(n)$ 次函數評估；大規模問題常改用自動微分計算雅可比向量積（JVP / VJP），並避免使用有限差分引發高維誤差累積。",
+    "python": "import sympy as sp\nx, y = sp.symbols('x y')\nF = sp.Matrix([x**2 * y, sp.sin(x + y)])\nprint(F.jacobian([x, y]))",
+    "matlab": "syms x y\nF = [x^2*y; sin(x + y)];\njacobian(F, [x, y])",
+    "latex": "\\lim_{\\|\\mathbf{h}\\|_X \\to 0} \\frac{\\|F(\\mathbf{x} + \\mathbf{h}) - F(\\mathbf{x}) - DF(\\mathbf{x})\\mathbf{h}\\|_Y}{\\|\\mathbf{h}\\|_X} = 0",
+    "relatedIds": [
+      "REAL-77",
+      "REAL-78",
+      "REAL-80",
+      "REAL-81"
+    ]
+  },
+  {
+    "id": "REAL-77",
+    "domain": "REAL",
+    "zh": "加托導數（弱微分）",
+    "en": "Gateaux Derivative",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "variational-calculus",
+      "functional-gradient"
+    ],
+    "prerequisites": [
+      "單變數導數",
+      "向量空間與泛函"
+    ],
+    "applications": [
+      "變分法歐拉-拉格朗日方程推導",
+      "機器學習梯度提升（Gradient Boosting）",
+      "偏微分方程弱解與能量泛函極值"
+    ],
+    "intuition": "在函數空間裡沿著某條「微擾方向」走一小步所測得的一階變化率；它不要求在所有方向一致逼近，甚至不必對方向呈線性，因此門檻低於弗雷歇導數，是物理變分計算的首選利器。",
+    "definition": "設 $F: U \\subset X \\to Y$，$\\mathbf{x} \\in U$，若極限 $\\delta F(\\mathbf{x}; \\mathbf{h}) = \\lim_{t\\to 0}\\frac{F(\\mathbf{x}+t\\mathbf{h}) - F(\\mathbf{x})}{t}$ 存在，則稱之為 $F$ 在 $\\mathbf{x}$ 處沿方向 $\\mathbf{h}$ 的加托導數（第一變分）。",
+    "formula": "\\delta F(\\mathbf{x}; \\mathbf{h}) = \\lim_{t \\to 0} \\frac{F(\\mathbf{x} + t\\mathbf{h}) - F(\\mathbf{x})}{t}",
+    "numerical": "數值最佳化與科學計算中，常利用複步長導數 $\\operatorname{Im}(F(\\mathbf{x}+i\\epsilon\\mathbf{h}))/\\epsilon$ 或前向自動微分精確計算無抵消誤差的加托方向導數。",
+    "python": "import numpy as np\nF = lambda v: np.sum(v**3)\nx, h = np.array([1.0, 2.0]), np.array([0.5, -1.0])\neps = 1e-12\ngateaux = np.imag(F(x + 1j * eps * h)) / eps\nprint('Gateaux derivative:', gateaux)",
+    "matlab": "F = @(v) sum(v.^3); x = [1; 2]; h = [0.5; -1]; eps_c = 1e-12;\ngateaux = imag(F(x + 1i*eps_c*h)) / eps_c; disp(gateaux)",
+    "latex": "\\delta F(\\mathbf{x}; \\mathbf{h}) = \\lim_{t \\to 0} \\frac{F(\\mathbf{x} + t\\mathbf{h}) - F(\\mathbf{x})}{t}",
+    "relatedIds": [
+      "REAL-76",
+      "REAL-78",
+      "REAL-83"
+    ]
+  },
+  {
+    "id": "REAL-78",
+    "domain": "REAL",
+    "zh": "多變數連鎖律與中值不等式",
+    "en": "Multivariable Chain Rule & Mean Value Inequality",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "backpropagation",
+      "lipschitz-bound"
+    ],
+    "prerequisites": [
+      "REAL-76 弗雷歇導數",
+      "線性算子範數"
+    ],
+    "applications": [
+      "深度學習反向傳播（Reverse-Mode AD）",
+      "神經網路利普希茨常數與對抗穩健性估計",
+      "REAL-80 反函數定理證明"
+    ],
+    "intuition": "多層非線性變換的局部線性近似就是各層線性近似依序相乘；而對向量值函數，各分量達成中值的點通常不同步，所以單變數中值等式在高維會放寬為由算子範數控制的中值不等式。",
+    "definition": "若 $F$ 在 $\\mathbf{x}$ 可微且 $G$ 在 $F(\\mathbf{x})$ 可微，則 $D(G\\circ F)(\\mathbf{x}) = DG(F(\\mathbf{x})) \\circ DF(\\mathbf{x})$。若 $F$ 在連通線段 $[\\mathbf{x}, \\mathbf{y}]$ 上可微，則 $\\|F(\\mathbf{y}) - F(\\mathbf{x})\\|_Y \\le \\sup_{t\\in[0,1]}\\|DF((1-t)\\mathbf{x}+t\\mathbf{y})\\|_{\\text{op}}\\|\\mathbf{y}-\\mathbf{x}\\|_X$。",
+    "formula": "\\|F(\\mathbf{y}) - F(\\mathbf{x})\\|_Y \\le \\left(\\sup_{t \\in [0, 1]} \\|DF((1 - t)\\mathbf{x} + t\\mathbf{y})\\|_{\\text{op}}\\right) \\|\\mathbf{y} - \\mathbf{x}\\|_X",
+    "numerical": "在深層複合函數的梯度計算中，矩陣連乘順序決定計算量：當輸出維度遠小於輸入維度（如純量損失函數）時，從右到左的反向模式（VJP）效率遠高於前向模式。",
+    "python": "import numpy as np\nJ1 = np.array([[2.0, -1.0], [0.5, 3.0]])\nJ2 = np.array([[1.0, 2.0]])\nJ_comp = J2 @ J1\nprint('Composite Jacobian:', J_comp, 'Op norm:', np.linalg.norm(J_comp, 2))",
+    "matlab": "J1 = [2 -1; 0.5 3]; J2 = [1 2];\nJ_comp = J2 * J1;\ndisp(norm(J_comp, 2))",
+    "latex": "\\|F(\\mathbf{y}) - F(\\mathbf{x})\\|_Y \\le \\left(\\sup_{t \\in [0, 1]} \\|DF((1 - t)\\mathbf{x} + t\\mathbf{y})\\|_{\\text{op}}\\right) \\|\\mathbf{y} - \\mathbf{x}\\|_X",
+    "relatedIds": [
+      "REAL-76",
+      "REAL-79",
+      "REAL-80",
+      "REAL-74"
+    ]
+  },
+  {
+    "id": "REAL-79",
+    "domain": "REAL",
+    "zh": "施瓦茨定理（混合偏導數對稱性）",
+    "en": "Schwarz's / Clairaut's Theorem on Mixed Partials",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "hessian-symmetry",
+      "exterior-derivative"
+    ],
+    "prerequisites": [
+      "高階偏導數",
+      "連續性"
+    ],
+    "applications": [
+      "最佳化黑塞矩陣對稱性與譜分解",
+      "熱力學麥克斯韋關係式",
+      "微分形式外微分性質 d^2 = 0"
+    ],
+    "intuition": "只要曲面的彎曲程度連續平滑，先沿 $x$ 方向測斜率再看它沿 $y$ 方向的變化，和先 $y$ 後 $x$ 的結果必然完全一致；但若原點處扭曲不連續（如皮亞諾反例），交換求導次序就會產生差異。",
+    "definition": "若函數 $f: U \\subset \\mathbb{R}^n \\to \\mathbb{R}$ 在點 $\\mathbf{p} \\in U$ 的鄰域內二階混合偏導數存在且在 $\\mathbf{p}$ 點連續（特別地當 $f \\in C^2(U)$），則對所有 $i, j$ 皆有 $\\frac{\\partial^2 f}{\\partial x_i \\partial x_j}(\\mathbf{p}) = \\frac{\\partial^2 f}{\\partial x_j \\partial x_i}(\\mathbf{p})$。",
+    "formula": "f \\in C^2(U) \\implies \\frac{\\partial^2 f}{\\partial x_i \\partial x_j} = \\frac{\\partial^2 f}{\\partial x_j \\partial x_i}",
+    "numerical": "數值計算黑塞矩陣時利用對稱性只需計算上三角 $n(n+1)/2$ 個元素；但以有限差分近似時可能因捨入誤差輕微破對稱，實務上會取 $(H + H^T)/2$ 強制對稱化以保證實特徵值。",
+    "python": "import sympy as sp\nx, y = sp.symbols('x y')\nf = x**3 * sp.sin(y) + sp.exp(x * y)\nprint(sp.simplify(sp.diff(f, x, y) - sp.diff(f, y, x)))  # 0",
+    "matlab": "syms x y\nf = x^3*sin(y) + exp(x*y);\nsimplify(diff(diff(f, x), y) - diff(diff(f, y), x))",
+    "latex": "f \\in C^2(U) \\implies \\frac{\\partial^2 f}{\\partial x_i \\partial x_j} = \\frac{\\partial^2 f}{\\partial x_j \\partial x_i}",
+    "relatedIds": [
+      "REAL-76",
+      "REAL-87",
+      "REAL-83"
+    ]
+  },
+  {
+    "id": "REAL-80",
+    "domain": "REAL",
+    "zh": "反函數定理",
+    "en": "Inverse Function Theorem",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "local-diffeomorphism",
+      "normalizing-flows"
+    ],
+    "prerequisites": [
+      "REAL-73 巴拿赫不動點定理",
+      "REAL-76 弗雷歇導數",
+      "雅可比行列式"
+    ],
+    "applications": [
+      "REAL-81 隱函數定理與 REAL-82 常秩定理",
+      "微分流形坐標卡相容性",
+      "深度學習歸一化流可逆層設計"
+    ],
+    "intuition": "如果一個非線性變換在某一點附近的「局部線性切面」是可逆的（沒有把空間壓扁降維），那麼這個非線性變換本身在該點的小鄰域內也必定能平滑地倒回去還原。",
+    "definition": "設 $F: U \\subset \\mathbb{R}^n \\to \\mathbb{R}^n$ 為 $C^k$（$k \\ge 1$）映射。若在 $\\mathbf{p} \\in U$ 處 $\\det J_F(\\mathbf{p}) \\ne 0$，則存在 $\\mathbf{p}$ 的開鄰域 $V$ 與 $F(\\mathbf{p})$ 的開鄰域 $W$，使 $F: V \\to W$ 為雙射且反函數 $F^{-1} \\in C^k(W)$，其導數為 $D(F^{-1})(F(\\mathbf{p})) = [DF(\\mathbf{p})]^{-1}$。",
+    "formula": "\\det J_F(\\mathbf{p}) \\ne 0 \\implies D(F^{-1})(F(\\mathbf{p})) = [DF(\\mathbf{p})]^{-1}",
+    "numerical": "反函數定理僅保證「局部」可逆（如極坐標變換在原點外處處局部可逆但全域多對一）；數值求逆時若雅可比矩陣條件數 $\\kappa(J_F)$ 過大，微小輸入雜訊會被劇烈放大。",
+    "python": "import numpy as np\nfrom scipy.optimize import root\nF = lambda v: np.array([v[0]**2 - v[1]**2 - 1, 2*v[0]*v[1] - 2])\nsol = root(F, [1.0, 1.0])\nprint('Local inverse solution:', sol.x)",
+    "matlab": "F = @(v) [v(1)^2 - v(2)^2 - 1; 2*v(1)*v(2) - 2];\nx_sol = fsolve(F, [1; 1]); disp(x_sol)",
+    "latex": "\\det J_F(\\mathbf{p}) \\ne 0 \\implies D(F^{-1})(F(\\mathbf{p})) = [DF(\\mathbf{p})]^{-1}",
+    "relatedIds": [
+      "REAL-81",
+      "REAL-82",
+      "REAL-73",
+      "REAL-86"
+    ]
+  },
+  {
+    "id": "REAL-81",
+    "domain": "REAL",
+    "zh": "隱函數定理",
+    "en": "Implicit Function Theorem",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "implicit-differentiation",
+      "differentiable-optimization"
+    ],
+    "prerequisites": [
+      "REAL-80 反函數定理",
+      "偏雅可比矩陣"
+    ],
+    "applications": [
+      "REAL-83 拉格朗日乘數法證明",
+      "深度均衡模型（DEQ）反向傳播",
+      "可微分最佳化層（OptNet）敏感度分析"
+    ],
+    "intuition": "即使無法用代數解析式把 $y$ 顯式解成 $x$ 的公式，只要約束方程組對 $y$ 的局部變化率矩陣可逆，就能確保在解點附近 $y$ 唯一且平滑地隨 $x$ 變動，並直接算出精確的靈敏度導數。",
+    "definition": "設 $F \\in C^k(U, \\mathbb{R}^m)$（$U \\subset \\mathbb{R}^n \\times \\mathbb{R}^m$），滿足 $F(\\mathbf{x}_0, \\mathbf{y}_0) = \\mathbf{0}$ 且偏雅可比矩陣 $D_{\\mathbf{y}}F(\\mathbf{x}_0, \\mathbf{y}_0)$ 可逆，則存在 $\\mathbf{x}_0$ 鄰域上的唯一 $C^k$ 映射 $\\mathbf{g}$ 使 $F(\\mathbf{x}, \\mathbf{g}(\\mathbf{x})) = \\mathbf{0}$，且 $D\\mathbf{g}(\\mathbf{x}_0) = -[D_{\\mathbf{y}}F]^{-1} D_{\\mathbf{x}}F$。",
+    "formula": "F(\\mathbf{x}, \\mathbf{g}(\\mathbf{x})) = \\mathbf{0} \\implies D\\mathbf{g}(\\mathbf{x}_0) = -[D_{\\mathbf{y}}F(\\mathbf{x}_0, \\mathbf{y}_0)]^{-1} D_{\\mathbf{x}}F(\\mathbf{x}_0, \\mathbf{y}_0)",
+    "numerical": "計算隱函數梯度時，無需顯式求逆 $[D_{\\mathbf{y}}F]^{-1}$，而是直接解線性系統 $(D_{\\mathbf{y}}F) (D\\mathbf{g}) = -D_{\\mathbf{x}}F$（或在 DEQ 中用伴隨線性方程求解），大幅節省記憶體與計算成本。",
+    "python": "import numpy as np\nx0, y0 = 1.0, 1.0\n# F(x, y) = x^2 + y^3 - 2 = 0\nDF_x = 2 * x0\nDF_y = 3 * y0**2\ndy_dx = -DF_x / DF_y\nprint('Implicit dy/dx:', dy_dx)",
+    "matlab": "syms x y\nF = x^2 + y^3 - 2;\ndy_dx = -diff(F, x) / diff(F, y);\nsubs(dy_dx, {x, y}, {1, 1})",
+    "latex": "F(\\mathbf{x}, \\mathbf{g}(\\mathbf{x})) = \\mathbf{0} \\implies D\\mathbf{g}(\\mathbf{x}_0) = -[D_{\\mathbf{y}}F(\\mathbf{x}_0, \\mathbf{y}_0)]^{-1} D_{\\mathbf{x}}F(\\mathbf{x}_0, \\mathbf{y}_0)",
+    "relatedIds": [
+      "REAL-80",
+      "REAL-82",
+      "REAL-83",
+      "REAL-76"
+    ]
+  },
+  {
+    "id": "REAL-82",
+    "domain": "REAL",
+    "zh": "常秩定理",
+    "en": "Constant Rank Theorem",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "manifold-immersion-submersion",
+      "local-normal-form"
+    ],
+    "prerequisites": [
+      "REAL-80 反函數定理",
+      "REAL-81 隱函數定理",
+      "矩陣的秩"
+    ],
+    "applications": [
+      "微分幾何浸入（Immersion）與淹沒（Submersion）",
+      "正則值原像定理（Preimage Theorem）",
+      "非線性控制系統局部線性化"
+    ],
+    "intuition": "反函數定理與隱函數定理的終極大一統：只要一個光滑映射在某點附近不發生秩的突變（維度不突然折疊或崩塌），換上適當的彎曲坐標系後，任何複雜非線性映射局部看起來都只是最單純的坐標投影。",
+    "definition": "設 $F: U \\subset \\mathbb{R}^n \\to \\mathbb{R}^m$ 為 $C^k$ 映射，若雅可比矩陣 $DF(\\mathbf{x})$ 在 $\\mathbf{p} \\in U$ 的鄰域內恆保持常數秩 $r$，則存在 $\\mathbf{p}$ 與 $F(\\mathbf{p})$ 附近的局部 $C^k$ 微分同胚 $\\varphi, \\psi$，使 $(\\psi \\circ F \\circ \\varphi^{-1})(x_1,\\dots,x_n) = (x_1,\\dots,x_r,0,\\dots,0)$。",
+    "formula": "(\\psi \\circ F \\circ \\varphi^{-1})(x_1, \\dots, x_n) = (x_1, \\dots, x_r, 0, \\dots, 0)",
+    "numerical": "數值上判定雅可比矩陣的局部秩須透過奇異值分解（SVD）檢查小奇異值的門檻；若最小非零奇異值在鄰域內趨近於零，代表接近奇異點或分支點，局部常秩結構將破裂。",
+    "python": "import numpy as np\nx, y, z = 1.0, 2.0, 3.0\n# F(x, y, z) = (x+y, (x+y)^2) has constant rank 1 away from x+y=0\nJ = np.array([[1.0, 1.0, 0.0], [2*(x+y), 2*(x+y), 0.0]])\nprint('Numerical rank:', np.linalg.matrix_rank(J))",
+    "matlab": "x = 1; y = 2;\nJ = [1, 1, 0; 2*(x+y), 2*(x+y), 0];\ndisp(rank(J))",
+    "latex": "(\\psi \\circ F \\circ \\varphi^{-1})(x_1, \\dots, x_n) = (x_1, \\dots, x_r, 0, \\dots, 0)",
+    "relatedIds": [
+      "REAL-80",
+      "REAL-81",
+      "REAL-83",
+      "REAL-87"
+    ]
+  },
+  {
+    "id": "REAL-83",
+    "domain": "REAL",
+    "zh": "拉格朗日乘數法的嚴格證明",
+    "en": "Rigorous Lagrange Multiplier Theorem",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "constrained-optimization",
+      "orthogonal-complement"
+    ],
+    "prerequisites": [
+      "REAL-81 隱函數定理",
+      "正交補空間與滿秩條件"
+    ],
+    "applications": [
+      "非線性等式約束最佳化（SQP 與 KKT 條件）",
+      "特徵值問題的瑞利商極值推導",
+      "統計力學最大熵原理"
+    ],
+    "intuition": "在約束曲面上走到最高或最低點時，目標函數沿曲面任何切線方向都不能再上升或下降，意味著梯度必須垂直於整個切空間；而當約束梯度線性獨立時，法空間恰好由它們張成。",
+    "definition": "設 $f \\in C^1(U, \\mathbb{R})$、$\\mathbf{g} \\in C^1(U, \\mathbb{R}^m)$，若 $\\mathbf{x}^*$ 為 $f$ 在約束集 $M = \\{\\mathbf{x} \\mid \\mathbf{g}(\\mathbf{x}) = \\mathbf{0}\\}$ 上的局部極值點，且 $D\\mathbf{g}(\\mathbf{x}^*)$ 滿列秩（LICQ），則存在唯一乘數向量 $\\boldsymbol{\\lambda} \\in \\mathbb{R}^m$ 使 $\\nabla f(\\mathbf{x}^*) = [D\\mathbf{g}(\\mathbf{x}^*)]^T \\boldsymbol{\\lambda}$。",
+    "formula": "\\nabla f(\\mathbf{x}^*) = \\sum_{i=1}^{m} \\lambda_i \\nabla g_i(\\mathbf{x}^*) = [D\\mathbf{g}(\\mathbf{x}^*)]^T \\boldsymbol{\\lambda}",
+    "numerical": "數值求解約束極值時常組裝 KKT 鞍點系統或使用增廣拉格朗日法（ALM）；若違反 LICQ 滿秩規範（例如約束曲面有尖點），乘數可能不存在或不唯一，導致求解器發散。",
+    "python": "from scipy.optimize import minimize\nres = minimize(lambda x: x[0]**2 + x[1]**2, [2.0, 2.0],\n               constraints={'type': 'eq', 'fun': lambda x: x[0] + 2*x[1] - 5})\nprint('Optimum:', res.x)",
+    "matlab": "f = @(x) x(1)^2 + x(2)^2;\nnonlcon = @(x) deal([], x(1) + 2*x(2) - 5);\nx_opt = fmincon(f, [2; 2], [], [], [], [], [], [], nonlcon); disp(x_opt)",
+    "latex": "\\nabla f(\\mathbf{x}^*) = \\sum_{i=1}^{m} \\lambda_i \\nabla g_i(\\mathbf{x}^*) = [D\\mathbf{g}(\\mathbf{x}^*)]^T \\boldsymbol{\\lambda}",
+    "relatedIds": [
+      "REAL-81",
+      "REAL-82",
+      "REAL-77",
+      "REAL-79"
+    ]
+  },
+  {
+    "id": "REAL-84",
+    "domain": "REAL",
+    "zh": "若爾當測度與黎曼可積的勒貝格準則",
+    "en": "Jordan Measure & Lebesgue's Criterion for Riemann Integrability",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "riemann-integrability",
+      "measure-zero"
+    ],
+    "prerequisites": [
+      "黎曼積分與達布和",
+      "零測度集"
+    ],
+    "applications": [
+      "REAL-89 勒貝格外測度過渡橋樑",
+      "判定奇異函數是否黎曼可積",
+      "多維黎曼可積區域邊界分析"
+    ],
+    "intuition": "經典黎曼積分能容忍函數有跳躍或斷裂，但這些「壞點」的總體長度必須小到可以忽略（零測度）；一旦不連續點稠密且佔據正測度（如狄利克雷函數），上下黎曼和就永遠無法合攏。",
+    "definition": "有界集合若其邊界勒貝格測度為零則稱若爾當可測。對有界函數 $f: [a, b] \\to \\mathbb{R}$，$f$ 在 $[a, b]$ 上黎曼可積的充要條件是其所有不連續點集合 $D_f = \\{x \\in [a, b] \\mid f \\text{ 在 } x \\text{ 不連續}\\}$ 的勒貝格測度 $m(D_f) = 0$。",
+    "formula": "f \\in \\mathcal{R}[a, b] \\iff m\\left(\\{x \\in [a, b] \\mid f \\text{ 在 } x \\text{ 處不連續}\\}\\right) = 0",
+    "numerical": "數值積分（如自適應辛普森法、高斯求積）對具零測度有限個跳躍點的函數仍可收斂，但若不知跳躍點位置直接積分會導致收斂階數大幅下降，應先定位不連續點並分段積分。",
+    "python": "from scipy.integrate import quad\n# Piecewise smooth function with jump at x=0.5\nf = lambda x: x**2 if x < 0.5 else x**2 + 1.0\nval, err = quad(f, 0, 1, points=[0.5])\nprint(val, err)",
+    "matlab": "f = @(x) x.^2 + (x >= 0.5);\nval = integral(f, 0, 1, 'Waypoints', 0.5); disp(val)",
+    "latex": "f \\in \\mathcal{R}[a, b] \\iff m\\left(\\{x \\in [a, b] \\mid f \\text{ 在 } x \\text{ 處不連續}\\}\\right) = 0",
+    "relatedIds": [
+      "REAL-89",
+      "REAL-93",
+      "REAL-85"
+    ]
+  },
+  {
+    "id": "REAL-85",
+    "domain": "REAL",
+    "zh": "富比尼定理與托內利定理",
+    "en": "Fubini's & Tonelli's Theorems",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "iterated-integrals",
+      "product-measure"
+    ],
+    "prerequisites": [
+      "乘積測度",
+      "REAL-93 勒貝格積分"
+    ],
+    "applications": [
+      "機率論聯合分布與邊際密度積分",
+      "高斯積分推導與捲積性質",
+      "高維數值張量積求積法"
+    ],
+    "intuition": "把高維體積切成一層層切片來算：如果高度永遠非負（托內利定理），不管怎麼切總體積都一致；若正負抵消，則必須先確保正負總量各自有限（富比尼定理），否則改變切片方向會得出不同答案。",
+    "definition": "設 $(X, \\mu)$ 與 $(Y, \\nu)$ 為 $\\sigma$-有限測度空間。托內利定理指出任何非負可測函數 $f \\ge 0$ 的雙重積分等於兩個累次積分；富比尼定理指出若 $f \\in L^1(X \\times Y, \\mu \\times \\nu)$，則兩次累次積分幾乎處處存在且相等於雙重積分。",
+    "formula": "\\int_{X \\times Y} |f|\\,d(\\mu \\times \\nu) < \\infty \\implies \\int_X \\left(\\int_Y f(x, y)\\,d\\nu\\right) d\\mu = \\int_Y \\left(\\int_X f(x, y)\\,d\\mu\\right) d\\nu",
+    "numerical": "實務驗證是否可交換積分次序的標準流程為「先套托內利檢驗 $|f|$ 積分有限，再套富比尼交換」；高維數值累次積分受維度災難限制，維度超過 $d \\ge 5$ 通常改用蒙地卡羅或準蒙地卡羅法。",
+    "python": "from scipy.integrate import dblquad\nval1, _ = dblquad(lambda y, x: x * y**2, 0, 1, 0, 2)\nval2, _ = dblquad(lambda x, y: x * y**2, 0, 2, 0, 1)\nprint(val1, val2)",
+    "matlab": "val1 = integral2(@(x, y) x .* y.^2, 0, 1, 0, 2);\nval2 = integral2(@(y, x) x .* y.^2, 0, 2, 0, 1);\ndisp([val1, val2])",
+    "latex": "\\int_{X \\times Y} |f|\\,d(\\mu \\times \\nu) < \\infty \\implies \\int_X \\left(\\int_Y f(x, y)\\,d\\nu\\right) d\\mu = \\int_Y \\left(\\int_X f(x, y)\\,d\\mu\\right) d\\nu",
+    "relatedIds": [
+      "REAL-86",
+      "REAL-93",
+      "REAL-94",
+      "REAL-96"
+    ]
+  },
+  {
+    "id": "REAL-86",
+    "domain": "REAL",
+    "zh": "多重積分變數變換定理",
+    "en": "Change of Variables Theorem in R^n",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "jacobian-determinant",
+      "density-transformation"
+    ],
+    "prerequisites": [
+      "REAL-80 反函數定理",
+      "線性變換行列式與體積縮放"
+    ],
+    "applications": [
+      "極坐標、柱坐標與球坐標積分",
+      "機率論隨機變數變換密度公式",
+      "深度學習歸一化流（Normalizing Flows）對數似然"
+    ],
+    "intuition": "把原本歪斜的積分區域透過光滑映射拉成方正網格時，每個微小方格都會被拉伸或壓縮，而雅可比行列式的絕對值就是每個局部微小體積的精確縮放倍率。",
+    "definition": "設 $U, V \\subset \\mathbb{R}^n$ 為開集，$\\Phi: U \\to V$ 為 $C^1$ 微分同胚，若 $f$ 在 $V$ 上勒貝格可積，則 $(f \\circ \\Phi)|\\det J_\\Phi|$ 在 $U$ 上可積，且 $\\int_{\\Phi(U)} f(\\mathbf{x})\\,d\\mathbf{x} = \\int_U f(\\Phi(\\mathbf{u}))|\\det J_\\Phi(\\mathbf{u})|\\,d\\mathbf{u}$。",
+    "formula": "\\int_{\\Phi(U)} f(\\mathbf{x})\\,d\\mathbf{x} = \\int_U f(\\Phi(\\mathbf{u}))\\,|\\det J_\\Phi(\\mathbf{u})|\\,d\\mathbf{u}",
+    "numerical": "在歸一化流模型與高維統計計算中，直接計算一般 $n\\times n$ 雅可比行列式需 $O(n^3)$ 成本；工程上刻意設計三角結構映射（如耦合層），使雅可比行列式退化為對角元素乘積（$O(n)$），並以對數空間累加避免數值溢位。",
+    "python": "import numpy as np\nfrom scipy.integrate import dblquad\n# Unit disk integral of exp(-(x^2+y^2)) via polar coordinates (Jacobian = r)\nval, _ = dblquad(lambda r, th: np.exp(-r**2) * r, 0, 2*np.pi, 0, 1)\nprint(val, np.pi * (1 - np.exp(-1)))",
+    "matlab": "val = integral2(@(r, th) exp(-r.^2) .* r, 0, 1, 0, 2*pi);\ndisp([val, pi*(1 - exp(-1))])",
+    "latex": "\\int_{\\Phi(U)} f(\\mathbf{x})\\,d\\mathbf{x} = \\int_U f(\\Phi(\\mathbf{u}))\\,|\\det J_\\Phi(\\mathbf{u})|\\,d\\mathbf{u}",
+    "relatedIds": [
+      "REAL-80",
+      "REAL-85",
+      "REAL-87"
+    ]
+  },
+  {
+    "id": "REAL-87",
+    "domain": "REAL",
+    "zh": "單位分解與流形上的廣義斯托克斯定理",
+    "en": "Partitions of Unity & Generalized Stokes' Theorem",
+    "level": "多變數嚴格分析",
+    "bridges": [
+      "differential-forms",
+      "manifold-integration"
+    ],
+    "prerequisites": [
+      "微分流形與坐標卡",
+      "外微分與微分形式",
+      "REAL-86 變數變換定理"
+    ],
+    "applications": [
+      "統一微積分基本定理、格林、散度與旋度定理",
+      "電磁學馬克士威方程微分形式表記",
+      "有限元素法與離散外微積分（DEC）"
+    ],
+    "intuition": "「單位分解」像一組平滑過渡的權重貼紙，把流形上局部平直坐標卡的積分無縫拼貼成全域積分；在此基礎上，廣義斯托克斯定理宣告：區域內部所有微觀變化（外微分）的總和，必然精確抵消並等於流形邊界上的淨通量。",
+    "definition": "從屬於開覆蓋 $\\{U_\\alpha\\}$ 的光滑單位分解是一組非負光滑函數 $\\{\\rho_\\alpha\\}$，滿足支集 $\\operatorname{supp}(\\rho_\\alpha) \\subset U_\\alpha$、局部有限且 $\\sum_\\alpha \\rho_\\alpha(x) = 1$。對定向 $n$ 維帶邊光滑流形 $M$ 與緊支 $(n-1)$-形式 $\\omega$，恆有 $\\int_M d\\omega = \\int_{\\partial M} \\omega$。",
+    "formula": "\\int_M d\\omega = \\int_{\\partial M} \\omega",
+    "numerical": "在計算物理與離散幾何中，有限體積法（FVM）與離散外微積分（DEC）直接於離散網格胞元上嚴格保持斯托克斯守恆律，確保質量、電荷或動量在數值時間步進中不出現人為漂移。",
+    "python": "import numpy as np\n# Verify Green's theorem (2D Stokes) on unit disk for omega = -y dx + x dy (d omega = 2 dx^dy)\nt = np.linspace(0, 2*np.pi, 1000)\nboundary_int = np.trapezoid((-np.sin(t))*(-np.sin(t)) + np.cos(t)*np.cos(t), t)\narea_int = 2 * np.pi * 1**2\nprint('Boundary:', boundary_int, 'Interior:', area_int)",
+    "matlab": "t = linspace(0, 2*pi, 1000);\nboundary_int = trapz(t, (-sin(t)).*(-sin(t)) + cos(t).*cos(t));\narea_int = 2 * pi;\ndisp([boundary_int, area_int])",
+    "latex": "\\int_M d\\omega = \\int_{\\partial M} \\omega",
+    "relatedIds": [
+      "REAL-79",
+      "REAL-82",
+      "REAL-86"
+    ]
+  },
+  {
+    "id": "REAL-88",
+    "domain": "REAL",
+    "zh": "σ-代數與博雷爾集",
+    "en": "σ-Algebra & Borel Sets",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "sigma-algebra",
+      "probability-space"
+    ],
+    "prerequisites": [
+      "集合運算與可數無窮",
+      "拓撲開集"
+    ],
+    "applications": [
+      "柯爾莫哥洛夫公理化機率空間",
+      "隨機過程資訊濾子（Filtration）",
+      "REAL-89 勒貝格測度與 REAL-91 可測函數"
+    ],
+    "intuition": "並非所有子集都能合理賦予長度或機率，因此我們劃定一個對「取補集」與「可數個集合取聯集」封閉的合法事件家族（$\\sigma$-代數）；從實數所有開區間出發生成的最小家族就是博雷爾集，涵蓋所有日常分析用到的集合。",
+    "definition": "集合 $X$ 的子集族 $\\Sigma \\subseteq 2^X$ 若包含 $X$、對補集封閉且對可數聯集封閉，則稱 $\\sigma$-代數。拓撲空間 $X$ 中包含所有開集的最小 $\\sigma$-代數稱為博雷爾 $\\sigma$-代數 $\\mathcal{B}(X)$。",
+    "formula": "A_1, A_2, \\dots \\in \\Sigma \\implies \\bigcup_{n=1}^{\\infty} A_n \\in \\Sigma \\;\\land\\; X \\setminus A_1 \\in \\Sigma",
+    "numerical": "在離散時間金融與隨機控制模擬中，濾子 $\\{\\mathcal{F}_t\\}$ 透過決策樹或情境分割（Partition）來表示不同時刻已觀測到的資訊集合，作為計算條件期望的離散 $\\sigma$-代數模型。",
+    "python": "X = {1, 2, 3}\n# Smallest sigma-algebra generated by {{1}}\nsigma_alg = [set(), {1}, {2, 3}, X]\nprint('Closed under complement:', all((X - A) in sigma_alg for A in sigma_alg))",
+    "matlab": "X = [1 2 3];\nA = [1]; compA = setdiff(X, A);\ndisp(compA)",
+    "latex": "A_1, A_2, \\dots \\in \\Sigma \\implies \\bigcup_{n=1}^{\\infty} A_n \\in \\Sigma \\;\\land\\; X \\setminus A_1 \\in \\Sigma",
+    "relatedIds": [
+      "REAL-89",
+      "REAL-90",
+      "REAL-91",
+      "REAL-99"
+    ]
+  },
+  {
+    "id": "REAL-89",
+    "domain": "REAL",
+    "zh": "勒貝格外測度與卡拉西奧多里可測性準則",
+    "en": "Lebesgue Outer Measure & Carathéodory Criterion",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "lebesgue-measure",
+      "caratheodory-extension"
+    ],
+    "prerequisites": [
+      "REAL-88 σ-代數與博雷爾集",
+      "REAL-84 若爾當測度"
+    ],
+    "applications": [
+      "REAL-93 勒貝格積分構造",
+      "胖康托爾集與碎形集合測度分析",
+      "公理化機率測度擴張定理"
+    ],
+    "intuition": "先用無數個小開箱盡量緊貼包覆任意集合得到「外測度」，但外測度只具次可加性；卡拉西奧多里準則篩選出能像鋒利手術刀般乾淨切開任何測試集而不留毛邊的集合，構成完美的勒貝格可測集。",
+    "definition": "集合 $E \\subseteq \\mathbb{R}^n$ 的勒貝格外測度為 $m^*(E) = \\inf\\{\\sum_{k=1}^{\\infty} \\operatorname{vol}(I_k) \\mid E \\subseteq \\bigcup_{k=1}^{\\infty} I_k\\}$。若對任意測試集 $T \\subseteq \\mathbb{R}^n$ 恆有 $m^*(T) = m^*(T \\cap E) + m^*(T \\setminus E)$，則稱 $E$ 勒貝格可測。",
+    "formula": "m^*(E) = \\inf\\left\\{\\sum_{k=1}^{\\infty} \\operatorname{vol}(I_k) \\,\\middle|\\, E \\subseteq \\bigcup_{k=1}^{\\infty} I_k\\right\\}; \\quad m^*(T) = m^*(T \\cap E) + m^*(T \\setminus E)",
+    "numerical": "勒貝格測度允許任意可數個點集（如有理數）測度為零，這意味著在蒙地卡羅抽樣或連續機率模擬中，抽中單點或任何可數集合的事件機率嚴格為零，無需擔心端點開閉區間差異。",
+    "python": "import numpy as np\n# Remaining measure of Smith-Volterra-Cantor (fat Cantor) set after n steps\nn = np.arange(1, 20)\nremoved = np.sum(2**(n - 1) / (4**n))\nprint('Fat Cantor measure:', 1.0 - removed)  # 0.5",
+    "matlab": "n = 1:20;\nremoved = sum(2.^(n-1) ./ 4.^n);\ndisp(1 - removed)",
+    "latex": "m^*(E) = \\inf\\left\\{\\sum_{k=1}^{\\infty} \\operatorname{vol}(I_k) \\,\\middle|\\, E \\subseteq \\bigcup_{k=1}^{\\infty} I_k\\right\\}; \\quad m^*(T) = m^*(T \\cap E) + m^*(T \\setminus E)",
+    "relatedIds": [
+      "REAL-88",
+      "REAL-90",
+      "REAL-84",
+      "REAL-93"
+    ]
+  },
+  {
+    "id": "REAL-90",
+    "domain": "REAL",
+    "zh": "維塔利不可測集",
+    "en": "Vitali Non-Measurable Set",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "axiom-of-choice",
+      "non-measurable-sets"
+    ],
+    "prerequisites": [
+      "REAL-89 勒貝格外測度",
+      "等價類與選擇公理"
+    ],
+    "applications": [
+      "揭示測度論必須限制於 σ-代數的根本原因",
+      "巴拿赫-塔斯基分球悖論理論同源",
+      "集合論與公理化機率論邊界"
+    ],
+    "intuition": "如果承認選擇公理，就能把 $[0,1]$ 按有理數平移切碎並各挑一點拼出奇異集合 $V$；它的可數個平移拷貝互不相交卻能鋪滿 $[0,1]$，若它有長度，總長只能是 $0$ 或 $\\infty$，直接與區間長度 $1$ 矛盾。",
+    "definition": "在 $[0, 1]$ 上定義等價關係 $x \\sim y \\iff x - y \\in \\mathbb{Q}$，由選擇公理於每個等價類中恰選一點構成維塔利集 $V$。因 $[0,1] \\subseteq \\bigsqcup_{q\\in\\mathbb{Q}\\cap[-1,1]}(V+q) \\subseteq [-1,2]$，故 $V$ 不可能具備平移不變且可數可加的測度。",
+    "formula": "V \\subset [0, 1], \\quad [0, 1] \\subseteq \\bigsqcup_{q \\in \\mathbb{Q} \\cap [-1, 1]} (V + q) \\subseteq [-1, 2]",
+    "numerical": "維塔利集無法由任何有限演算法顯式構造，因此所有工程、統計與數值計算中出現的實際集合皆為博雷爾集或勒貝格可測集，不會在計算機表示中遭遇不可測集悖論。",
+    "python": "# Illustration of rational equivalence classes on a discrete grid\nfrom fractions import Fraction\ngrid = [Fraction(k, 12) for k in range(13)]\nprint('All grid points are rational -> single equivalence class size:', len(grid))",
+    "matlab": "grid_pts = (0:12)/12;\ndisp(['Rational grid points count: ', num2str(length(grid_pts))])",
+    "latex": "V \\subset [0, 1], \\quad [0, 1] \\subseteq \\bigsqcup_{q \\in \\mathbb{Q} \\cap [-1, 1]} (V + q) \\subseteq [-1, 2]",
+    "relatedIds": [
+      "REAL-88",
+      "REAL-89",
+      "REAL-91"
+    ]
+  },
+  {
+    "id": "REAL-91",
+    "domain": "REAL",
+    "zh": "可測函數與簡單函數逼近定理",
+    "en": "Measurable Functions & Simple Function Approximation",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "measurable-functions",
+      "lebesgue-slicing"
+    ],
+    "prerequisites": [
+      "REAL-88 σ-代數與博雷爾集",
+      "示性函數（Indicator Function）"
+    ],
+    "applications": [
+      "REAL-93 勒貝格積分的標準構造步驟",
+      "機率論隨機變數的嚴格定義",
+      "數位量化（Quantization）數學模型"
+    ],
+    "intuition": "黎曼積分沿水平 $x$ 軸切蛋糕，而勒貝格積分則沿垂直 $y$ 軸按高度分層數硬幣；簡單函數逼近定理保證任何非負可測函數都能從下方被一列越來越精細的水平階梯（簡單函數）單調貼近。",
+    "definition": "若對任意博雷爾集 $B \\in \\mathcal{B}(\\mathbb{R})$ 皆有 $f^{-1}(B) \\in \\Sigma$，則稱 $f: (X, \\Sigma) \\to \\mathbb{R}$ 可測。對任意非負可測函數 $f \\ge 0$，存在單調遞增非負簡單函數列 $0 \\le \\phi_1 \\le \\phi_2 \\le \\cdots$ 逐點收斂於 $f$（若 $f$ 有界則一致收斂）。",
+    "formula": "0 \\le \\phi_1(x) \\le \\phi_2(x) \\le \\cdots \\to f(x), \\quad \\phi_n(x) = \\sum_{k=1}^{m_n} c_k \\mathbf{1}_{E_k}(x)",
+    "numerical": "標準二進位構造 $\\phi_n(x) = \\min(n, \\lfloor 2^n f(x) \\rfloor / 2^n)$ 正是類比訊號轉數位量化（ADC）的數學原型，每增加 1 bit 解析度即讓均勻逼近誤差折半。",
+    "python": "import numpy as np\ndef simple_approx(f_val, n):\n    return np.minimum(n, np.floor(2**n * f_val) / (2**n))\nx = np.linspace(0, 2, 100)\nprint('Max error at n=6:', np.max(np.abs(x**2 - simple_approx(x**2, 6))))",
+    "matlab": "x = linspace(0, 2, 100); n = 6;\nphi = min(n, floor(2^n * x.^2) / 2^n);\ndisp(max(abs(x.^2 - phi)))",
+    "latex": "0 \\le \\phi_1(x) \\le \\phi_2(x) \\le \\cdots \\to f(x), \\quad \\phi_n(x) = \\sum_{k=1}^{m_n} c_k \\mathbf{1}_{E_k}(x)",
+    "relatedIds": [
+      "REAL-88",
+      "REAL-92",
+      "REAL-93",
+      "REAL-94"
+    ]
+  },
+  {
+    "id": "REAL-92",
+    "domain": "REAL",
+    "zh": "葉戈羅夫定理與盧津定理",
+    "en": "Egorov's Theorem & Lusin's Theorem",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "littlewood-three-principles",
+      "almost-uniform-convergence"
+    ],
+    "prerequisites": [
+      "REAL-91 可測函數",
+      "有限測度空間與一致收斂"
+    ],
+    "applications": [
+      "機率論幾乎必然收斂與依機率收斂關係",
+      "可測函數用連續函數逼近分析",
+      "實分析估計技術（李特爾伍德三原則）"
+    ],
+    "intuition": "體現李特爾伍德的深刻直覺：在有限測度空間上，只要願意捨棄一個小到微不足道的「壞角落」，任何幾乎處處收斂其實就是一致收斂（葉戈羅夫），任何狂野的可測函數其實就是連續函數（盧津）。",
+    "definition": "（葉戈羅夫定理）設 $\\mu(X) < \\infty$ 且可測函數列 $f_n \\to f$ 幾乎處處成立，則對任意 $\\varepsilon > 0$ 存在可測集 $E$ 使 $\\mu(E) < \\varepsilon$ 且 $f_n$ 在 $X \\setminus E$ 上一致收斂於 $f$。（盧津定理）對可測函數 $f$ 與任意 $\\varepsilon > 0$，存在閉集 $F$ 使 $\\mu(X\\setminus F) < \\varepsilon$ 且 $f|_F$ 連續。",
+    "formula": "f_n \\to f \\text{ a.e.},\\; \\mu(X) < \\infty \\implies \\forall \\varepsilon > 0,\\; \\exists E \\text{ s.t. } \\mu(E) < \\varepsilon \\land f_n \\xrightarrow{\\text{一致}} f \\text{ on } X \\setminus E",
+    "numerical": "葉戈羅夫定理的有限測度條件不可省略（如移動波 $\\mathbf{1}_{[n,n+1]}$ 在 $\\mathbb{R}$ 上失效）；在統計與機器學習中，此概念對應排除極端尾部機率事件 $\\varepsilon$ 後，在剩餘高機率事件集上達成一致誤差收斂。",
+    "python": "import numpy as np\n# f_n(x) = x^n on [0, 1] converges uniformly on [0, 1 - eps]\neps = 0.05\nx = np.linspace(0, 1 - eps, 500)\nprint('Sup norm on [0, 0.95] at n=100:', np.max(x**100))",
+    "matlab": "eps_cut = 0.05; x = linspace(0, 1 - eps_cut, 500);\ndisp(max(x.^100))",
+    "latex": "f_n \\to f \\text{ a.e.},\\; \\mu(X) < \\infty \\implies \\forall \\varepsilon > 0,\\; \\exists E \\text{ s.t. } \\mu(E) < \\varepsilon \\land f_n \\xrightarrow{\\text{一致}} f \\text{ on } X \\setminus E",
+    "relatedIds": [
+      "REAL-61",
+      "REAL-91",
+      "REAL-93",
+      "REAL-96"
+    ]
+  },
+  {
+    "id": "REAL-93",
+    "domain": "REAL",
+    "zh": "勒貝格積分的構造與性質",
+    "en": "Lebesgue Integral Construction & Properties",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "lebesgue-integration",
+      "almost-everywhere"
+    ],
+    "prerequisites": [
+      "REAL-89 勒貝格測度",
+      "REAL-91 簡單函數逼近定理"
+    ],
+    "applications": [
+      "REAL-94 單調收斂定理與 REAL-96 控制收斂定理",
+      "REAL-98 Lp 函數空間完備性",
+      "現代機率論數學期望值統一框架"
+    ],
+    "intuition": "透過「簡單函數 $\\to$ 非負函數取上確界 $\\to$ 拆分正負部」三步曲建構的現代積分；它對零測度集上的數值修改完全免疫，能輕鬆積分狄利克雷函數並使積分空間達到完備。",
+    "definition": "對非負簡單函數 $\\phi = \\sum c_k \\mathbf{1}_{E_k}$ 定義 $\\int \\phi\\,d\\mu = \\sum c_k \\mu(E_k)$；對非負可測函數定義 $\\int f\\,d\\mu = \\sup\\{\\int \\phi\\,d\\mu \\mid 0 \\le \\phi \\le f\\}$；一般可測函數若 $\\int |f|\\,d\\mu < \\infty$，則拆為 $f = f^+ - f^-$ 並定義 $\\int f\\,d\\mu = \\int f^+\\,d\\mu - \\int f^-\\,d\\mu$。",
+    "formula": "\\int_X f\\,d\\mu = \\int_X f^+\\,d\\mu - \\int_X f^-\\,d\\mu \\quad \\left(\\int_X |f|\\,d\\mu < \\infty\\right)",
+    "numerical": "勒貝格積分在數值計算上特別契合蒙地卡羅積分（以機率測度隨機抽樣求平均），因為樣本幾乎必然避開任何零測度奇異集，且收斂率 $O(N^{-1/2})$ 不受空間維度影響。",
+    "python": "import numpy as np\nrng = np.random.default_rng(42)\nx = rng.uniform(0, 1, 100000)\nf_vals = np.sin(np.pi * x)\nprint('MC Lebesgue integral:', np.mean(f_vals), 'Exact:', 2 / np.pi)",
+    "matlab": "rng(42); x = rand(100000, 1);\ndisp([mean(sin(pi*x)), 2/pi])",
+    "latex": "\\int_X f\\,d\\mu = \\int_X f^+\\,d\\mu - \\int_X f^-\\,d\\mu \\quad \\left(\\int_X |f|\\,d\\mu < \\infty\\right)",
+    "relatedIds": [
+      "REAL-91",
+      "REAL-94",
+      "REAL-95",
+      "REAL-96"
+    ]
+  },
+  {
+    "id": "REAL-94",
+    "domain": "REAL",
+    "zh": "單調收斂定理（貝波-列維定理）",
+    "en": "Monotone Convergence Theorem (Beppo Levi's Theorem)",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "limit-integral-exchange",
+      "monotone-convergence"
+    ],
+    "prerequisites": [
+      "REAL-93 勒貝格積分"
+    ],
+    "applications": [
+      "非負函數級數積分與求和無條件交換",
+      "REAL-85 托內利定理證明",
+      "REAL-95 法圖引理與 REAL-96 控制收斂定理基礎"
+    ],
+    "intuition": "勒貝格積分相較黎曼積分的第一大威力：只要一列非負函數不斷往上長高，完全不需要一致收斂，極限與積分就能毫無條件直接交換（甚至兩邊同時發散到 $+\\infty$ 也完全成立）。",
+    "definition": "設 $\\{f_n\\}$ 為 $(X, \\Sigma, \\mu)$ 上的非負可測函數列，若幾乎處處滿足 $0 \\le f_1(x) \\le f_2(x) \\le \\cdots$ 且 $f_n(x) \\to f(x)$，則 $\\lim_{n\\to\\infty}\\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu$（允許值為 $+\\infty$）。",
+    "formula": "0 \\le f_1 \\le f_2 \\le \\cdots \\to f \\implies \\lim_{n \\to \\infty} \\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu",
+    "numerical": "計算非負無窮級數的積分或期望值時（如計算幾何分布或伽瑪函數展開），可直接逐項積分再加總；但須確認所有項皆非負，否則單調遞減時（如 $f_n = \\mathbf{1}_{[n,\\infty)}$）可能失效。",
+    "python": "import numpy as np\nfrom scipy.integrate import quad\n# Int_0^1 sum_{k=1}^inf x^k / k^2 dx = sum 1 / (k^2 (k+1))\nterms = [quad(lambda x, k=k: x**k / k**2, 0, 1)[0] for k in range(1, 50)]\nprint('Sum of integrals:', sum(terms))",
+    "matlab": "s = 0;\nfor k = 1:50, s = s + integral(@(x) x.^k / k^2, 0, 1); end\ndisp(s)",
+    "latex": "0 \\le f_1 \\le f_2 \\le \\cdots \\to f \\implies \\lim_{n \\to \\infty} \\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu",
+    "relatedIds": [
+      "REAL-93",
+      "REAL-95",
+      "REAL-96",
+      "REAL-60"
+    ]
+  },
+  {
+    "id": "REAL-95",
+    "domain": "REAL",
+    "zh": "法圖引理",
+    "en": "Fatou's Lemma",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "lower-semicontinuity",
+      "mass-escape"
+    ],
+    "prerequisites": [
+      "REAL-94 單調收斂定理",
+      "上極限與下極限（liminf）"
+    ],
+    "applications": [
+      "變分法直接方法證明極小元存在性",
+      "REAL-96 勒貝格控制收斂定理證明",
+      "最佳傳輸與偏微分方程弱收斂能量下界"
+    ],
+    "intuition": "對任意一列非負質量分布，取極限過程中可能有一部分質量「逃到無窮遠」或「劇烈壓縮消失」，但絕不會憑空變出多餘質量；因此極限函數的總積分只會小於或等於各步驟積分的下極限。",
+    "definition": "設 $\\{f_n\\}$ 為 $(X, \\Sigma, \\mu)$ 上任意非負可測函數列（無需單調或收斂），則恆有 $\\int_X (\\liminf_{n\\to\\infty} f_n)\\,d\\mu \\le \\liminf_{n\\to\\infty} \\int_X f_n\\,d\\mu$。",
+    "formula": "f_n \\ge 0 \\implies \\int_X \\left(\\liminf_{n \\to \\infty} f_n\\right) d\\mu \\le \\liminf_{n \\to \\infty} \\int_X f_n\\,d\\mu",
+    "numerical": "經典嚴格小於案例為寬度 $1/n$、高度 $n$ 的脈衝 $n\\mathbf{1}_{(0, 1/n)}$（積分恆為 $1$，逐點極限為 $0$）；在數值模擬中若網格解析度不足，極窄尖峰會直接漏掉造成質量守恆嚴重失真。",
+    "python": "import numpy as np\n# Moving box f_n = 1_{[n, n+1]}: integral is always 1, pointwise liminf is 0\nints = [1.0 for _ in range(1, 10)]\nliminf_pointwise_int = 0.0\nprint('Int(liminf) <= liminf(Int):', liminf_pointwise_int, '<=', min(ints))",
+    "matlab": "ints = ones(1, 10);\ndisp(['Int(liminf)=0 <= liminf(Int)=', num2str(min(ints))])",
+    "latex": "f_n \\ge 0 \\implies \\int_X \\left(\\liminf_{n \\to \\infty} f_n\\right) d\\mu \\le \\liminf_{n \\to \\infty} \\int_X f_n\\,d\\mu",
+    "relatedIds": [
+      "REAL-94",
+      "REAL-96",
+      "REAL-93",
+      "REAL-98"
+    ]
+  },
+  {
+    "id": "REAL-96",
+    "domain": "REAL",
+    "zh": "勒貝格控制收斂定理",
+    "en": "Lebesgue Dominated Convergence Theorem (DCT)",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "dominated-convergence",
+      "leibniz-integral-rule"
+    ],
+    "prerequisites": [
+      "REAL-93 勒貝格積分",
+      "REAL-95 法圖引理"
+    ],
+    "applications": [
+      "積分號下求導（萊布尼茲規則）",
+      "傅立葉變換與特徵函數連續性",
+      "機器學習隨機梯度無偏性證明"
+    ],
+    "intuition": "分析學最萬能的極限交換引擎：只要有一把固定的「可積天花板」$g$ 牢牢壓住整個函數列，防止任何質量逃逸到無窮遠或爆衝成無限高尖峰，單靠逐點收斂就能保證極限與積分安全交換。",
+    "definition": "設可測函數列 $\\{f_n\\}$ 幾乎處處逐點收斂於 $f$，且存在非負可積函數 $g \\in L^1(X, \\mu)$ 使得對所有 $n$ 幾乎處處有 $|f_n(x)| \\le g(x)$，則 $f \\in L^1(X, \\mu)$ 且 $\\lim_{n\\to\\infty}\\int_X |f_n - f|\\,d\\mu = 0$，進而 $\\lim_{n\\to\\infty}\\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu$。",
+    "formula": "f_n \\to f \\text{ a.e.} \\land |f_n| \\le g \\in L^1 \\implies \\lim_{n\\to\\infty} \\int_X |f_n - f|\\,d\\mu = 0 \\implies \\lim_{n\\to\\infty} \\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu",
+    "numerical": "在無窮區間數值積分截斷（將 $\\int_0^\\infty$ 截為 $\\int_0^R$）或隨機優化交換期望與梯度時，尋找合適的控制函數 $g \\in L^1$ 可直接給出尾項截斷誤差的嚴格解析上界。",
+    "python": "import numpy as np\nfrom scipy.integrate import quad\n# f_n(x) = exp(-x) * sin(x/n) / (x/n) dominated by g(x) = exp(-x)\nfor n in [5, 20, 100]:\n    val, _ = quad(lambda x: np.exp(-x) * np.sinc(x / (n * np.pi)), 0, np.inf)\n    print(f'n={n}: {val:.6f} (limit=1.0)')",
+    "matlab": "for n = [5, 20, 100]\n    val = integral(@(x) exp(-x) .* sin(x/n) ./ (x/n), 0, inf);\n    fprintf('n=%d: %.6f\\n', n, val);\nend",
+    "latex": "f_n \\to f \\text{ a.e.} \\land |f_n| \\le g \\in L^1 \\implies \\lim_{n\\to\\infty} \\int_X |f_n - f|\\,d\\mu = 0 \\implies \\lim_{n\\to\\infty} \\int_X f_n\\,d\\mu = \\int_X f\\,d\\mu",
+    "relatedIds": [
+      "REAL-94",
+      "REAL-95",
+      "REAL-60",
+      "REAL-98"
+    ]
+  },
+  {
+    "id": "REAL-97",
+    "domain": "REAL",
+    "zh": "赫爾德不等式與閔可夫斯基不等式",
+    "en": "Hölder's & Minkowski's Inequalities",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "lp-inequalities",
+      "dual-norms"
+    ],
+    "prerequisites": [
+      "楊氏不等式（Young's Inequality）",
+      "REAL-93 勒貝格積分"
+    ],
+    "applications": [
+      "REAL-98 Lp 空間範數公理建立",
+      "偏微分方程先驗估計與索博列夫嵌入",
+      "凸最佳化對偶範數與正則化分析"
+    ],
+    "intuition": "柯西-施瓦茨不等式與歐氏三角不等式在一般 $L^p$ 空間的全面推廣：赫爾德不等式用互補指數 $p, q$ 控制兩函數乘積的總量，閔可夫斯基不等式則確保 $L^p$ 長度滿足「兩邊之和不小於第三邊」。",
+    "definition": "設 $1 \\le p, q \\le \\infty$ 滿足共軛條件 $\\frac{1}{p} + \\frac{1}{q} = 1$。若 $f \\in L^p, g \\in L^q$，則（赫爾德不等式）$\\|fg\\|_1 \\le \\|f\\|_p \\|g\\|_q$；若 $f, g \\in L^p$（$1 \\le p \\le \\infty$），則（閔可夫斯基不等式）$\\|f + g\\|_p \\le \\|f\\|_p + \\|g\\|_p$。",
+    "formula": "\\|fg\\|_1 \\le \\|f\\|_p \\|g\\|_q \\;\\left(\\frac{1}{p} + \\frac{1}{q} = 1\\right); \\quad \\|f + g\\|_p \\le \\|f\\|_p + \\|g\\|_p",
+    "numerical": "計算大指數 $p$ 的 $\\|x\\|_p = (\\sum |x_i|^p)^{1/p}$ 時直接取次方極易發生浮點數溢位（Overflow），實務上必先除以最大元素 $M = \\max |x_i|$，改算 $M (\\sum (|x_i|/M)^p)^{1/p}$。",
+    "python": "import numpy as np\nf = np.array([1.0, 2.0, 3.0])\ng = np.array([4.0, 0.5, 2.0])\np = 3.0; q = p / (p - 1)\nlhs = np.sum(np.abs(f * g))\nrhs = np.linalg.norm(f, p) * np.linalg.norm(g, q)\nprint(f'Holder: {lhs:.4f} <= {rhs:.4f}')",
+    "matlab": "f = [1 2 3]; g = [4 0.5 2]; p = 3; q = p/(p-1);\ndisp([sum(abs(f.*g)), norm(f, p)*norm(g, q)])",
+    "latex": "\\|fg\\|_1 \\le \\|f\\|_p \\|g\\|_q \\;\\left(\\frac{1}{p} + \\frac{1}{q} = 1\\right); \\quad \\|f + g\\|_p \\le \\|f\\|_p + \\|g\\|_p",
+    "relatedIds": [
+      "REAL-98",
+      "REAL-93",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-98",
+    "domain": "REAL",
+    "zh": "Lp 空間與里斯-費雪完備性定理",
+    "en": "Lp Spaces & Riesz-Fischer Theorem",
+    "level": "測度論與勒貝格積分",
+    "bridges": [
+      "lp-spaces",
+      "hilbert-space-l2"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "REAL-93 勒貝格積分",
+      "REAL-97 赫爾德與閔可夫斯基不等式"
+    ],
+    "applications": [
+      "量子力學平方可積波函數空間 L^2",
+      "傅立葉變換普朗歇爾等距理論",
+      "有限能量訊號處理與偏微分方程弱解空間"
+    ],
+    "intuition": "把僅在零測度集上不同的函數視為同一對象後，用 $p$ 次方積分定義距離便構成 $L^p$ 空間；里斯-費雪定理宣告這套空間完全沒有漏洞（完備），其中 $L^2$ 更具備內積與正交幾何，成為現代物理與訊號處理的主舞台。",
+    "definition": "對測度空間 $(X, \\Sigma, \\mu)$ 與 $1 \\le p < \\infty$，定義 $L^p(X, \\mu)$ 為滿足 $\\|f\\|_p = (\\int_X |f|^p\\,d\\mu)^{1/p} < \\infty$ 的可測函數幾乎處處等價類空間（$p=\\infty$ 為本質上確界範數）。里斯-費雪定理證明對所有 $1 \\le p \\le \\infty$，$L^p(X, \\mu)$ 皆為完備的巴拿赫空間（$p=2$ 時為希爾伯特空間）。",
+    "formula": "\\|f\\|_p = \\left(\\int_X |f|^p\\,d\\mu\\right)^{1/p} < \\infty \\implies L^p(X, \\mu) \\text{ 是完備空間}",
+    "numerical": "$L^p$ 收斂並不直接蘊含逐點收斂（但存在幾乎處處收斂的子序列）；數值分析中常用 $L^2$ 誤差評估整體能量偏差、$L^1$ 評估守恆誤差、$L^\\infty$ 評估最壞單點誤差。",
+    "python": "import numpy as np\nx = np.linspace(0, 1, 1000)\nf = np.sin(2 * np.pi * x)\nl2_norm = np.sqrt(np.trapezoid(np.abs(f)**2, x))\nprint('L2 norm:', l2_norm, 'Exact:', np.sqrt(0.5))",
+    "matlab": "x = linspace(0, 1, 1000); f = sin(2*pi*x);\nl2_norm = sqrt(trapz(x, abs(f).^2));\ndisp([l2_norm, sqrt(0.5)])",
+    "latex": "\\|f\\|_p = \\left(\\int_X |f|^p\\,d\\mu\\right)^{1/p} < \\infty \\implies L^p(X, \\mu) \\text{ 是完備空間}",
+    "relatedIds": [
+      "REAL-97",
+      "REAL-70",
+      "REAL-100",
+      "REAL-68"
+    ]
+  },
+  {
+    "id": "REAL-99",
+    "domain": "REAL",
+    "zh": "拉東-尼科迪姆定理與勒貝格分解",
+    "en": "Radon-Nikodym Theorem & Lebesgue Decomposition",
+    "level": "泛函分析與現代分析",
+    "bridges": [
+      "radon-nikodym-derivative",
+      "change-of-measure"
+    ],
+    "prerequisites": [
+      "REAL-88 σ-代數",
+      "REAL-93 勒貝格積分",
+      "絕對連續與奇異測度"
+    ],
+    "applications": [
+      "機率密度函數（PDF）與條件期望值嚴格定義",
+      "計量金融風險中性測度變換（吉爾薩諾夫定理）",
+      "資訊理論 KL 散度與重要性抽樣（Importance Sampling）"
+    ],
+    "intuition": "如果測度 $\\nu$ 在測度 $\\mu$ 為零的地方也絕不分配任何重量（絕對連續），那麼 $\\nu$ 就可以精確看成 $\\mu$ 乘上一個逐點變化的局部權重密度 $f = \\frac{d\\nu}{d\\mu}$，這正是現代機率密度與測度變換的本質。",
+    "definition": "設 $\\mu, \\nu$ 為 $(X, \\Sigma)$ 上的 $\\sigma$-有限測度。勒貝格分解定理指出 $\\nu$ 可唯一拆為 $\\nu = \\nu_{ac} + \\nu_s$（分別對 $\\mu$ 絕對連續與相互奇異）。若 $\\nu \\ll \\mu$（即 $\\mu(E)=0 \\implies \\nu(E)=0$），則拉東-尼科迪姆定理保證存在幾乎處處唯一的非負可測函數 $f = \\frac{d\\nu}{d\\mu}$ 使 $\\nu(E) = \\int_E f\\,d\\mu$。",
+    "formula": "\\nu \\ll \\mu \\implies \\exists!\\, f = \\frac{d\\nu}{d\\mu} \\in L^1_{\\text{loc}}(\\mu) \\text{ s.t. } \\nu(E) = \\int_E f\\,d\\mu",
+    "numerical": "在蒙地卡羅重要性抽樣中，拉東-尼科迪姆導數 $w(x) = p(x)/q(x)$ 作為似然比權重；若提議分布 $q$ 的尾部比目標分布 $p$ 衰減得快，權重變異數會爆炸導致有效樣本數（ESS）驟降。",
+    "python": "import numpy as np\nfrom scipy.stats import norm\nrng = np.random.default_rng(0)\n# Importance sampling: estimate E_P[X^2] for P=N(1,1) using Q=N(0,2^2)\nx = rng.normal(0, 2, 100000)\nw = norm.pdf(x, 1, 1) / norm.pdf(x, 0, 2)\nprint('Estimate:', np.mean(w * x**2), 'Exact:', 2.0)",
+    "matlab": "rng(0); x = normrnd(0, 2, 100000, 1);\nw = normpdf(x, 1, 1) ./ normpdf(x, 0, 2);\ndisp([mean(w .* x.^2), 2.0])",
+    "latex": "\\nu \\ll \\mu \\implies \\exists!\\, f = \\frac{d\\nu}{d\\mu} \\in L^1_{\\text{loc}}(\\mu) \\text{ s.t. } \\nu(E) = \\int_E f\\,d\\mu",
+    "relatedIds": [
+      "REAL-88",
+      "REAL-93",
+      "REAL-98",
+      "REAL-100"
+    ]
+  },
+  {
+    "id": "REAL-100",
+    "domain": "REAL",
+    "zh": "巴拿赫與希爾伯特空間五大基石定理鳥瞰",
+    "en": "Banach & Hilbert Spaces: Five Cornerstone Theorems",
+    "level": "泛函分析與現代分析",
+    "bridges": [
+      "functional-analysis",
+      "riesz-representation"
+    ],
+    "prerequisites": [
+      "REAL-70 完備度量空間",
+      "REAL-72 貝爾綱定理",
+      "REAL-98 Lp 空間與希爾伯特空間"
+    ],
+    "applications": [
+      "有限元素法拉克斯-米爾格拉姆（Lax-Milgram）弱解理論",
+      "量子力學狄拉克左右矢（Bra-Ket）對偶結構",
+      "再生核希爾伯特空間（RKHS）與支持向量機"
+    ],
+    "intuition": "支撐現代泛函分析的五座支柱：哈恩-巴拿赫確保局部測量能保長度延伸至全空間；開映射、閉圖像與一致有界性藉完備性鎖住算子穩定性；里斯表示定理則讓希爾伯特空間的任何線性觀測都能化身為與某向量的內積。",
+    "definition": "包含：1. 哈恩-巴拿赫定理（連續線性泛函保範數延拓）；2. 開映射定理（巴拿赫空間間滿射有界線性算子為開映射）；3. 閉圖像定理（圖像封閉等價於算子有界）；4. 一致有界性原理（逐點有界算子族必一致有界）；5. 里斯表示定理（希爾伯特空間 $\\mathcal{H}$ 上任意 $f \\in \\mathcal{H}^*$ 皆存在唯一 $\\mathbf{y}_f \\in \\mathcal{H}$ 使 $f(\\mathbf{x}) = \\langle \\mathbf{x}, \\mathbf{y}_f \\rangle$ 且 $\\|f\\|_{\\mathcal{H}^*} = \\|\\mathbf{y}_f\\|_{\\mathcal{H}}$）。",
+    "formula": "\\mathcal{H}^* \\cong \\mathcal{H}: \\forall f \\in \\mathcal{H}^*,\\; \\exists!\\, \\mathbf{y}_f \\in \\mathcal{H} \\text{ s.t. } f(\\mathbf{x}) = \\langle \\mathbf{x}, \\mathbf{y}_f \\rangle \\land \\|f\\|_{\\mathcal{H}^*} = \\|\\mathbf{y}_f\\|_{\\mathcal{H}}",
+    "numerical": "有限元素法（FEM）將偏微分方程轉化為希爾伯特空間的弱形式雙線性泛函 $a(u, v) = f(v)$，由里斯表示與 Lax-Milgram 定理保證離散剛度矩陣可逆，並以伽遼金正交性確保數值解為能量範數下的最佳逼近。",
+    "python": "import numpy as np\n# Finite-dim Riesz representation in weighted inner product <x, y>_W = x^T W y\nW = np.array([[2.0, 0.5], [0.5, 3.0]])\nf_vec = np.array([1.0, -2.0])  # f(x) = f_vec^T x\ny_f = np.linalg.solve(W, f_vec)\nx = np.array([0.7, 1.3])\nprint('f(x):', f_vec @ x, '<x, y_f>_W:', x @ W @ y_f)",
+    "matlab": "W = [2 0.5; 0.5 3]; f_vec = [1; -2];\ny_f = W \\ f_vec; x = [0.7; 1.3];\ndisp([f_vec' * x, x' * W * y_f])",
+    "latex": "\\mathcal{H}^* \\cong \\mathcal{H}: \\forall f \\in \\mathcal{H}^*,\\; \\exists!\\, \\mathbf{y}_f \\in \\mathcal{H} \\text{ s.t. } f(\\mathbf{x}) = \\langle \\mathbf{x}, \\mathbf{y}_f \\rangle \\land \\|f\\|_{\\mathcal{H}^*} = \\|\\mathbf{y}_f\\|_{\\mathcal{H}}",
+    "relatedIds": [
+      "REAL-70",
+      "REAL-72",
+      "REAL-98",
+      "REAL-99"
+    ]
+  },
+  {
     "id": "REAL-101",
     "domain": "REAL",
     "zh": "賦範向量空間與等價範數定理",
