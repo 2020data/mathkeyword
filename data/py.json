@@ -1061,9 +1061,6 @@
     "latex": "\\mathrm{Reactor}: \\mathrm{poll}(E) \\to \\mathrm{resume}(\\mathrm{Task})",
     "relatedIds": ["PY-58", "PY-60", "PY-194"]
   },
-import json
-
-chunk1 = [
   {
     "id": "PY-21",
     "domain": "PY",
