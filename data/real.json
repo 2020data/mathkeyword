@@ -539,7 +539,6 @@
     "latex": "\\forall S \\in \\mathbb{R},\\; \\exists\\, \\sigma \\in \\mathrm{Bij}(\\mathbb{N}):\\; \\sum_{n=1}^{\\infty} a_{\\sigma(n)} = S",
     "relatedIds": ["CALC-85", "CALC-86", "REAL-26", "REAL-30", "REAL-114"]
   },
-  [
   {
     "id": "REAL-32",
     "domain": "REAL",
@@ -1403,8 +1402,7 @@
     "matlab": "A = [0.6 0.3; 0.2 0.5];\n[max(abs(eig(A))), norm(A^20, 2)^(1/20)]",
     "latex": "\\hat{a}(h) = h(a), \\qquad r(a) = \\lim_{n \\to \\infty} \\|a^n\\|^{1/n}",
     "relatedIds": ["LA-66", "REAL-102", "REAL-110", "REAL-132", "REAL-140", "REAL-141"]
-  }
-[
+  },
   {
     "id": "REAL-121",
     "domain": "REAL",
